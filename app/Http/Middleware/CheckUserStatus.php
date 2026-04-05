@@ -26,7 +26,19 @@ class CheckUserStatus
         }
 
         $statuses = $allowedStatuses === [] ? [UserStatus::Active->value] : $allowedStatuses;
-        $userStatus = is_string($user->status) ? $user->status : $user->status->value;
+        $userStatusAttribute = $user->status;
+
+        if ($userStatusAttribute === null) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Your account is pending approval or has been suspended.',
+            ]);
+        }
+
+        $userStatus = is_string($userStatusAttribute) ? $userStatusAttribute : $userStatusAttribute->value;
 
         if (! in_array($userStatus, $statuses, true)) {
             Auth::logout();
