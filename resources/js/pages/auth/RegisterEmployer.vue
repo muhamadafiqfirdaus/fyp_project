@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -9,6 +10,58 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+
+const currentStep = ref<1 | 2>(1);
+
+const page = usePage();
+const errorKeys = computed(() =>
+    Object.keys((page.props.errors ?? {}) as Record<string, string>),
+);
+
+const stepOneErrorFields = ['first_name', 'last_name', 'company_name'];
+const stepOneFieldIds = ['first_name', 'last_name', 'company_name'];
+
+const validateFieldIds = (ids: string[]) => {
+    for (const id of ids) {
+        const field = document.getElementById(id) as HTMLInputElement | null;
+
+        if (!field) {
+            continue;
+        }
+
+        if (!field.checkValidity()) {
+            field.reportValidity();
+            field.focus();
+            return false;
+        }
+    }
+
+    return true;
+};
+
+const goToStepTwo = () => {
+    if (validateFieldIds(stepOneFieldIds)) {
+        currentStep.value = 2;
+    }
+};
+
+const goToStepOne = () => {
+    currentStep.value = 1;
+};
+
+watch(
+    errorKeys,
+    (keys) => {
+        if (!keys.length) {
+            return;
+        }
+
+        currentStep.value = keys.some((key) => stepOneErrorFields.includes(key))
+            ? 1
+            : 2;
+    },
+    { immediate: true },
+);
 
 defineOptions({
     layout: {
@@ -33,7 +86,24 @@ defineOptions({
     >
         <input type="hidden" name="role" value="employer" />
 
-        <div class="grid gap-6">
+        <div class="rounded-md border border-border bg-card p-4">
+            <div class="flex items-center justify-between text-sm">
+                <span class="font-medium">Registration steps</span>
+                <span class="text-muted-foreground">Step {{ currentStep }} of 2</span>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+                <div
+                    class="h-1.5 rounded-full"
+                    :class="currentStep >= 1 ? 'bg-primary' : 'bg-muted'"
+                />
+                <div
+                    class="h-1.5 rounded-full"
+                    :class="currentStep >= 2 ? 'bg-primary' : 'bg-muted'"
+                />
+            </div>
+        </div>
+
+        <div v-show="currentStep === 1" class="grid gap-6">
             <div class="grid gap-2 sm:grid-cols-2 sm:gap-4">
                 <div class="grid gap-2">
                     <Label for="first_name">First name</Label>
@@ -42,7 +112,6 @@ defineOptions({
                         type="text"
                         required
                         autofocus
-                        :tabindex="1"
                         autocomplete="given-name"
                         name="first_name"
                         placeholder="First name"
@@ -56,7 +125,6 @@ defineOptions({
                         id="last_name"
                         type="text"
                         required
-                        :tabindex="2"
                         autocomplete="family-name"
                         name="last_name"
                         placeholder="Last name"
@@ -71,26 +139,29 @@ defineOptions({
                     id="company_name"
                     type="text"
                     required
-                    :tabindex="3"
                     name="company_name"
                     placeholder="Your company name"
                 />
                 <InputError :message="errors.company_name" />
             </div>
 
+            <Button type="button" class="w-full" @click="goToStepTwo">
+                Continue
+            </Button>
+        </div>
+
+        <div v-show="currentStep === 2" class="grid gap-6">
             <div class="grid gap-2">
                 <Label for="support_document">Support document</Label>
                 <Input
                     id="support_document"
                     type="file"
                     required
-                    :tabindex="4"
                     name="support_document"
                     accept=".pdf,.jpg,.jpeg,.png"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Upload a company verification document (PDF/JPG/PNG, max
-                    5MB).
+                    Upload a company verification document (PDF/JPG/PNG, max 5MB).
                 </p>
                 <InputError :message="errors.support_document" />
             </div>
@@ -101,7 +172,6 @@ defineOptions({
                     id="email"
                     type="email"
                     required
-                    :tabindex="5"
                     autocomplete="email"
                     name="email"
                     placeholder="email@example.com"
@@ -114,7 +184,6 @@ defineOptions({
                 <PasswordInput
                     id="password"
                     required
-                    :tabindex="6"
                     autocomplete="new-password"
                     name="password"
                     placeholder="Password"
@@ -127,7 +196,6 @@ defineOptions({
                 <PasswordInput
                     id="password_confirmation"
                     required
-                    :tabindex="7"
                     autocomplete="new-password"
                     name="password_confirmation"
                     placeholder="Confirm password"
@@ -135,15 +203,15 @@ defineOptions({
                 <InputError :message="errors.password_confirmation" />
             </div>
 
-            <Button
-                type="submit"
-                class="mt-2 w-full"
-                tabindex="8"
-                :disabled="processing"
-            >
-                <Spinner v-if="processing" />
-                Create employer account
-            </Button>
+            <div class="grid grid-cols-2 gap-2">
+                <Button type="button" variant="secondary" @click="goToStepOne">
+                    Back
+                </Button>
+                <Button type="submit" :disabled="processing">
+                    <Spinner v-if="processing" />
+                    Create employer account
+                </Button>
+            </div>
         </div>
 
         <div class="rounded-md border p-4 text-sm">
