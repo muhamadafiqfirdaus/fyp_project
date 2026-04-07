@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified', 'status:active'])->group(function () {
 Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('user-approvals', [UserApprovalController::class, 'index'])->name('user-approvals.index');
     Route::patch('user-approvals/{user}', [UserApprovalController::class, 'update'])->name('user-approvals.update');
+    Route::get('user-approvals/{user}/support-document', [UserApprovalController::class, 'document'])->name('user-approvals.document');
 });
 
 require __DIR__.'/settings.php';

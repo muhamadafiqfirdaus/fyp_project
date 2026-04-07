@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 type UserApproval = {
     id: number;
@@ -12,6 +20,12 @@ type UserApproval = {
     role: 'student' | 'alumni' | 'employer' | 'admin';
     status: 'pending' | 'active' | 'suspended';
     created_at: string | null;
+    first_name: string | null;
+    last_name: string | null;
+    graduation_year: number | null;
+    company_name: string | null;
+    support_document_path: string | null;
+    support_document_url: string | null;
     update_url: string;
 };
 
@@ -37,6 +51,14 @@ const badgeVariantByStatus = {
     active: 'default',
     suspended: 'destructive',
 } as const;
+
+const selectedUser = ref<UserApproval | null>(null);
+const isReviewOpen = ref(false);
+
+const openReview = (user: UserApproval) => {
+    selectedUser.value = user;
+    isReviewOpen.value = true;
+};
 </script>
 
 <template>
@@ -82,6 +104,15 @@ const badgeVariantByStatus = {
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap items-start gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    @click="openReview(user)"
+                                >
+                                    Review
+                                </Button>
+
                                 <Form
                                     :action="user.update_url"
                                     method="post"
@@ -190,5 +221,69 @@ const badgeVariantByStatus = {
                 </tbody>
             </table>
         </div>
+
+        <Dialog :open="isReviewOpen" @update:open="isReviewOpen = $event">
+            <DialogContent class="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>User information</DialogTitle>
+                    <DialogDescription>
+                        Review user details before approving or suspending.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div v-if="selectedUser" class="grid gap-3 text-sm">
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Name</span>
+                        <span>{{ selectedUser.name }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Email</span>
+                        <span>{{ selectedUser.email }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">First name</span>
+                        <span>{{ selectedUser.first_name ?? '-' }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Last name</span>
+                        <span>{{ selectedUser.last_name ?? '-' }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Role</span>
+                        <span class="capitalize">{{ selectedUser.role }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Status</span>
+                        <span class="capitalize">{{ selectedUser.status }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Graduation year</span>
+                        <span>{{ selectedUser.graduation_year ?? '-' }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Company</span>
+                        <span>{{ selectedUser.company_name ?? '-' }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Support document</span>
+                        <span>
+                            <a
+                                v-if="selectedUser.support_document_url"
+                                :href="selectedUser.support_document_url"
+                                target="_blank"
+                                class="text-primary underline underline-offset-4"
+                            >
+                                View document
+                            </a>
+                            <span v-else>-</span>
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Registered</span>
+                        <span>{{ selectedUser.created_at ?? '-' }}</span>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

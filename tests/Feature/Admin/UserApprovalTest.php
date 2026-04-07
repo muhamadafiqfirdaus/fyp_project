@@ -27,13 +27,22 @@ test('admin can view user approvals page', function () {
         'email' => 'pending@example.com',
         'role' => UserRole::Employer->value,
         'status' => UserStatus::Pending->value,
+        'first_name' => 'Pending',
+        'last_name' => 'User',
+        'company_name' => 'Pending Co',
+        'support_document_path' => 'support-documents/pending.pdf',
     ]);
 
     $response = $this->actingAs($admin)->get(route('admin.user-approvals.index'));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('admin/UserApprovals')
-        ->where('users.0.id', $pendingUser->id));
+        ->where('users.0.id', $pendingUser->id)
+        ->where('users.0.company_name', 'Pending Co')
+        ->where('users.0.first_name', 'Pending')
+        ->where('users.0.last_name', 'User')
+        ->where('users.0.support_document_path', 'support-documents/pending.pdf')
+        ->where('users.0.support_document_url', route('admin.user-approvals.document', $pendingUser)));
 });
 
 test('admin can approve pending users', function () {

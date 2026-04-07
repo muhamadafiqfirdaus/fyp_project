@@ -8,9 +8,11 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserApprovalController extends Controller
 {
@@ -31,6 +33,14 @@ class UserApprovalController extends Controller
                 'role' => is_string($user->role) ? $user->role : $user->role->value,
                 'status' => is_string($user->status) ? $user->status : $user->status->value,
                 'created_at' => $user->created_at?->toDateTimeString(),
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'graduation_year' => $user->graduation_year,
+                'company_name' => $user->company_name,
+                'support_document_path' => $user->support_document_path,
+                'support_document_url' => $user->support_document_path
+                    ? route('admin.user-approvals.document', $user)
+                    : null,
                 'update_url' => route('admin.user-approvals.update', $user),
             ]);
 
@@ -59,5 +69,16 @@ class UserApprovalController extends Controller
         ]);
 
         return back()->with('status', 'User status updated.');
+    }
+
+    /**
+     * Download a user's support document.
+     */
+    public function document(User $user): StreamedResponse
+    {
+        abort_unless($user->support_document_path, 404);
+        abort_unless(Storage::disk('local')->exists($user->support_document_path), 404);
+
+        return Storage::disk('local')->download($user->support_document_path);
     }
 }
