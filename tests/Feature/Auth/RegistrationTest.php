@@ -28,8 +28,9 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertGuest();
+    $response->assertRedirect(route('login', absolute: false));
+    $response->assertSessionHas('status', 'Thank you for registering. The admin will review your registration.');
 
     $user = User::where('email', 'test@example.com')->first();
 
@@ -54,6 +55,59 @@ test('alumni registration requires graduation year', function () {
 
     $response->assertRedirect(route('register'));
     $response->assertSessionHasErrors('graduation_year');
+});
+
+test('student registration requires MMU student email', function () {
+    $response = $this->from(route('register'))->post(route('register.store'), [
+        'first_name' => 'Student',
+        'last_name' => 'User',
+        'email' => 'student@gmail.com',
+        'role' => UserRole::Student->value,
+        'support_document' => UploadedFile::fake()->create('student-card.jpg', 300, 'image/jpeg'),
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertRedirect(route('register'));
+    $response->assertSessionHasErrors('email');
+});
+
+test('student registration requires support document', function () {
+    $response = $this->from(route('register'))->post(route('register.store'), [
+        'first_name' => 'Student',
+        'last_name' => 'NoDocument',
+        'email' => '123456@student.mmu.edu.my',
+        'role' => UserRole::Student->value,
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertRedirect(route('register'));
+    $response->assertSessionHasErrors('support_document');
+});
+
+test('student can register with support document', function () {
+    Storage::fake('local');
+
+    $response = $this->post(route('register.store'), [
+        'first_name' => 'Student',
+        'last_name' => 'Verified',
+        'email' => '123456@student.mmu.edu.my',
+        'role' => UserRole::Student->value,
+        'support_document' => UploadedFile::fake()->create('student-card.jpg', 300, 'image/jpeg'),
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertRedirect(route('login', absolute: false));
+
+    $user = User::where('email', '123456@student.mmu.edu.my')->first();
+    expect($user)->not->toBeNull();
+    expect($user?->role)->toBe(UserRole::Student);
+    expect($user?->status)->toBe(UserStatus::Pending);
+    expect($user?->support_document_path)->not->toBeNull();
+    Storage::disk('local')->assertExists($user?->support_document_path);
 });
 
 test('employer registration page can be rendered', function () {
@@ -90,8 +144,9 @@ test('employers can register with a support document', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertGuest();
+    $response->assertRedirect(route('login', absolute: false));
+    $response->assertSessionHas('status', 'Thank you for registering. The admin will review your registration.');
 
     $user = User::where('email', 'employer@example.com')->first();
 

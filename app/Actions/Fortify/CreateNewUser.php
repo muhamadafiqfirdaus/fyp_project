@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -26,7 +27,18 @@ class CreateNewUser implements CreatesNewUsers
         $validated = Validator::make($input, [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'email' => $this->emailRules(),
+            'email' => [
+                ...$this->emailRules(),
+                function (string $attribute, mixed $value, Closure $fail) use ($input): void {
+                    if (($input['role'] ?? null) !== UserRole::Student->value) {
+                        return;
+                    }
+
+                    if (! preg_match('/^[a-z0-9._-]+@student\.mmu\.edu\.my$/i', (string) $value)) {
+                        $fail('Students must register using their university email (<studentid>@student.mmu.edu.my).');
+                    }
+                },
+            ],
             'password' => $this->passwordRules(),
             'role' => ['required', Rule::in([
                 UserRole::Student->value,
@@ -52,7 +64,10 @@ class CreateNewUser implements CreatesNewUsers
                 'file',
                 'mimes:pdf,jpg,jpeg,png',
                 'max:5120',
-                Rule::requiredIf(fn (): bool => ($input['role'] ?? null) === UserRole::Employer->value),
+                Rule::requiredIf(fn (): bool => in_array($input['role'] ?? null, [
+                    UserRole::Student->value,
+                    UserRole::Employer->value,
+                ], true)),
             ],
         ])->validate();
 

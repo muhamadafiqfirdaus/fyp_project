@@ -160,7 +160,11 @@ defineOptions({
                     required
                     autocomplete="email"
                     name="email"
-                    placeholder="email@example.com"
+                    :placeholder="
+                        selectedRole === 'student'
+                            ? 'studentid@student.mmu.edu.my'
+                            : 'email@example.com'
+                    "
                 />
                 <InputError :message="errors.email" />
             </div>
@@ -183,6 +187,21 @@ defineOptions({
                     placeholder="e.g. 2024"
                 />
                 <InputError :message="errors.graduation_year" />
+            </div>
+
+            <div v-if="selectedRole === 'student'" class="grid gap-2">
+                <Label for="support_document">Student card / support document</Label>
+                <Input
+                    id="support_document"
+                    type="file"
+                    :required="selectedRole === 'student'"
+                    name="support_document"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                />
+                <p class="text-xs text-muted-foreground">
+                    Upload your student card or official student proof (PDF/JPG/PNG, max 5MB).
+                </p>
+                <InputError :message="errors.support_document" />
             </div>
 
             <div class="grid gap-2">
