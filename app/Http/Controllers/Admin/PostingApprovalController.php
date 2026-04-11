@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\PostingStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Posting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PostingApprovalController extends Controller
+{
+    /**
+     * Display postings requiring moderation.
+     */
+    public function index(): Response
+    {
+        $postings = Posting::query()
+            ->with('user:id,name,company_name,email')
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->latest('created_at')
+            ->get()
+            ->map(fn (Posting $posting): array => [
+                'id' => $posting->id,
+                'type' => $posting->type,
+                'title' => $posting->title,
+                'description' => $posting->description,
+                'location' => $posting->location,
+                'application_url' => $posting->application_url,
+                'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
+                'rejection_reason' => $posting->rejection_reason,
+                'created_at' => $posting->created_at?->toDateTimeString(),
+                'employer_name' => $posting->user?->name,
+                'company_name' => $posting->user?->company_name,
+                'employer_email' => $posting->user?->email,
+                'update_url' => route('admin.posting-approvals.update', $posting),
+            ]);
+
+        return Inertia::render('admin/PostingApprovals', [
+            'postings' => $postings,
+        ]);
+    }
+
+    /**
+     * Update posting moderation status.
+     */
+    public function update(Request $request, Posting $posting): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(array_column(PostingStatus::cases(), 'value'))],
+            'rejection_reason' => ['nullable', 'string', 'max:2000', Rule::requiredIf(
+                fn () => $request->input('status') === PostingStatus::Rejected->value
+            )],
+        ]);
+
+        $posting->update([
+            'status' => $validated['status'],
+            'rejection_reason' => $validated['status'] === PostingStatus::Rejected->value
+                ? $validated['rejection_reason']
+                : null,
+        ]);
+
+        return back()->with('status', 'Posting status updated.');
+    }
+}

@@ -38,6 +38,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             href: '/admin/user-approvals',
             icon: UserCheck,
         });
+        items.push({
+            title: 'Posting approvals',
+            href: '/admin/posting-approvals',
+            icon: BriefcaseBusiness,
+        });
     }
 
     if (user.role === 'employer') {

@@ -25,6 +25,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'graduation_year',
     'company_name',
     'support_document_path',
+    'company_logo_path',
 ])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable

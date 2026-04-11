@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -82,4 +85,28 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('employer can upload company logo from profile settings', function () {
+    Storage::fake('public');
+
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+    ]);
+
+    $response = $this
+        ->actingAs($employer)
+        ->patch(route('profile.update'), [
+            'name' => $employer->name,
+            'email' => $employer->email,
+            'company_logo' => UploadedFile::fake()->image('company-logo.png', 120, 120),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $employer->refresh();
+    expect($employer->company_logo_path)->not->toBeNull();
+    Storage::disk('public')->assertExists($employer->company_logo_path);
 });

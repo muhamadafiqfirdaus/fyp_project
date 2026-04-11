@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 type Posting = {
     id: number;
@@ -10,12 +12,37 @@ type Posting = {
     location: string | null;
     application_url: string | null;
     company_name: string | null;
+    company_logo_url: string | null;
     created_at: string | null;
+    show_url: string;
 };
 
-defineProps<{
+const props = defineProps<{
     postings: Posting[];
+    filters: {
+        search: string;
+    };
 }>();
+
+const searchForm = useForm({
+    search: props.filters.search ?? '',
+});
+
+const submitSearch = () => {
+    router.get(
+        '/postings',
+        { search: searchForm.search || undefined },
+        {
+            preserveState: true,
+            replace: true,
+        },
+    );
+};
+
+const clearSearch = () => {
+    searchForm.search = '';
+    submitSearch();
+};
 
 defineOptions({
     layout: {
@@ -38,21 +65,51 @@ defineOptions({
             description="Browse opportunities shared by employers."
         />
 
-        <section class="space-y-3">
+        <section class="rounded-lg border bg-card p-4 md:p-5">
+            <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="submitSearch">
+                <div class="grid flex-1 gap-2">
+                    <label for="search" class="text-sm font-medium">Search jobs & internships</label>
+                    <Input
+                        id="search"
+                        v-model="searchForm.search"
+                        placeholder="Search title, company, location, or keyword"
+                    />
+                </div>
+                <div class="flex gap-2">
+                    <Button type="submit">Search</Button>
+                    <Button type="button" variant="secondary" @click="clearSearch">Clear</Button>
+                </div>
+            </form>
+        </section>
+
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="rounded-lg border bg-card p-4 md:p-5"
+                class="rounded-lg border bg-card p-4 transition hover:border-primary/40 hover:shadow-sm"
             >
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div
+                        v-if="posting.company_logo_url"
+                        class="h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-background"
+                    >
+                        <img
+                            :src="posting.company_logo_url"
+                            alt="Company logo"
+                            class="h-full w-full object-cover"
+                        />
+                    </div>
                     <h2 class="text-base font-medium">{{ posting.title }}</h2>
                     <span class="rounded-md bg-secondary px-2 py-1 text-xs capitalize">
                         {{ posting.type }}
                     </span>
                 </div>
-                <p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-                    {{ posting.description }}
-                </p>
+                <div class="mt-2 space-y-1">
+                    <p class="text-sm font-medium">Description</p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ posting.description }}
+                    </p>
+                </div>
                 <p class="mt-3 text-sm">
                     <span class="font-medium">Company:</span>
                     {{ posting.company_name || '-' }}
@@ -61,23 +118,19 @@ defineOptions({
                     <span class="font-medium">Location:</span>
                     {{ posting.location || '-' }}
                 </p>
-                <p class="text-sm">
-                    <span class="font-medium">Application URL:</span>
-                    <a
-                        v-if="posting.application_url"
-                        :href="posting.application_url"
-                        target="_blank"
-                        class="text-primary underline underline-offset-4"
+                <div class="mt-4">
+                    <Link
+                        :href="posting.show_url"
+                        class="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4"
                     >
-                        {{ posting.application_url }}
-                    </a>
-                    <span v-else>-</span>
-                </p>
+                        View details
+                    </Link>
+                </div>
             </article>
 
             <div
                 v-if="postings.length === 0"
-                class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+                class="col-span-full rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
             >
                 No postings available yet.
             </div>

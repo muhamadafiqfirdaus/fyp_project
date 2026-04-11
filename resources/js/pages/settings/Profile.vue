@@ -14,6 +14,7 @@ import { send } from '@/routes/verification';
 type Props = {
     mustVerifyEmail: boolean;
     status?: string;
+    companyLogoUrl?: string | null;
 };
 
 defineProps<Props>();
@@ -77,6 +78,27 @@ const user = computed(() => page.props.auth.user);
                     placeholder="Email address"
                 />
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div v-if="user.role === 'employer'" class="grid gap-3">
+                <Label for="company_logo">Company logo</Label>
+                <div
+                    v-if="companyLogoUrl"
+                    class="h-20 w-20 overflow-hidden rounded-md border bg-background"
+                >
+                    <img
+                        :src="companyLogoUrl"
+                        alt="Company logo"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
+                <Input
+                    id="company_logo"
+                    type="file"
+                    name="company_logo"
+                    accept="image/png,image/jpeg,image/webp"
+                />
+                <InputError class="mt-2" :message="errors.company_logo" />
             </div>
 
             <div v-if="mustVerifyEmail && !user.email_verified_at">

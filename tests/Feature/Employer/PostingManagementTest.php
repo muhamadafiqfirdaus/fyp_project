@@ -2,8 +2,10 @@
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Http\Middleware\CheckUserStatus;
 use App\Models\Posting;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('non-employer users cannot access employer postings page', function () {
@@ -30,13 +32,15 @@ test('employer can view their postings page', function () {
         'description' => 'Build and maintain APIs.',
         'location' => 'Cyberjaya',
         'application_url' => 'https://example.com/jobs/backend-engineer',
+        'status' => 'pending',
     ]);
 
     $response = $this->actingAs($employer)->get(route('employer.postings.index'));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('employer/Postings')
-        ->where('postings.0.id', $posting->id));
+        ->where('postings.0.id', $posting->id)
+        ->where('postings.0.status', 'pending'));
 });
 
 test('student can view jobs and internship postings', function () {
@@ -58,6 +62,7 @@ test('student can view jobs and internship postings', function () {
         'description' => 'Build features with the team.',
         'location' => 'Cyberjaya',
         'application_url' => 'https://example.com/intern',
+        'status' => 'approved',
     ]);
 
     $response = $this->actingAs($student)->get(route('postings.index'));
@@ -65,7 +70,47 @@ test('student can view jobs and internship postings', function () {
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('postings/Index')
         ->where('postings.0.id', $posting->id)
-        ->where('postings.0.company_name', 'Acme Corp'));
+        ->where('postings.0.company_name', 'Acme Corp')
+        ->where('postings.0.show_url', route('postings.show', $posting)));
+});
+
+test('student can search jobs and internship postings', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => 'Acme Corp',
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Backend Engineer',
+        'description' => 'Build APIs.',
+        'location' => 'Cyberjaya',
+        'status' => 'approved',
+    ]);
+
+    $matched = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'internship',
+        'title' => 'Data Analyst Intern',
+        'description' => 'Analyze alumni data.',
+        'location' => 'Melaka',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.index', ['search' => 'analyst']));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('postings/Index')
+        ->where('filters.search', 'analyst')
+        ->has('postings', 1)
+        ->where('postings.0.id', $matched->id));
 });
 
 test('alumni can view jobs and internship postings', function () {
@@ -85,6 +130,7 @@ test('alumni can view jobs and internship postings', function () {
         'type' => 'job',
         'title' => 'Graduate Engineer',
         'description' => 'Work on backend systems.',
+        'status' => 'approved',
     ]);
 
     $response = $this->actingAs($alumni)->get(route('postings.index'));
@@ -92,6 +138,94 @@ test('alumni can view jobs and internship postings', function () {
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('postings/Index')
         ->where('postings.0.company_name', 'Bright Labs'));
+});
+
+test('student can open posting details page', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => 'Acme Corp',
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Backend Engineer',
+        'description' => 'Build robust APIs.',
+        'location' => 'Remote',
+        'application_url' => 'https://example.com/jobs/backend',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.show', $posting));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('postings/Show')
+        ->where('posting.id', $posting->id)
+        ->where('posting.title', 'Backend Engineer')
+        ->where('posting.company_name', 'Acme Corp'));
+});
+
+test('student sees company logo on jobs and internship postings', function () {
+    Storage::fake('public');
+
+    $logoPath = 'company-logos/acme-logo.png';
+    Storage::disk('public')->put($logoPath, 'logo-bytes');
+
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => 'Acme Corp',
+        'company_logo_path' => $logoPath,
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'QA Engineer',
+        'description' => 'Test features.',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('postings.0.id', $posting->id)
+        ->where('postings.0.company_logo_url', Storage::disk('public')->url($logoPath)));
+});
+
+test('employer cannot access student and alumni posting details page', function () {
+    $owner = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $otherEmployer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $owner->id,
+        'type' => 'internship',
+        'title' => 'Intern Role',
+        'description' => 'Intern opportunity.',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($otherEmployer)->get(route('postings.show', $posting));
+
+    $response->assertForbidden();
 });
 
 test('employer can create job or internship posting', function () {
@@ -115,6 +249,26 @@ test('employer can create job or internship posting', function () {
     expect($posting)->not->toBeNull();
     expect($posting?->type)->toBe('internship');
     expect($posting?->title)->toBe('Software Engineering Intern');
+    expect($posting?->status?->value ?? $posting?->status)->toBe('pending');
+});
+
+test('unapproved employer cannot create posting before admin approval', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Pending->value,
+    ]);
+
+    $response = $this
+        ->withoutMiddleware(CheckUserStatus::class)
+        ->actingAs($employer)
+        ->post(route('employer.postings.store'), [
+            'type' => 'job',
+            'title' => 'Blocked Post',
+            'description' => 'Should not be created.',
+        ]);
+
+    $response->assertForbidden();
+    expect(Posting::query()->where('title', 'Blocked Post')->exists())->toBeFalse();
 });
 
 test('employer can edit their own posting', function () {
@@ -128,6 +282,7 @@ test('employer can edit their own posting', function () {
         'type' => 'job',
         'title' => 'Original Title',
         'description' => 'Original description.',
+        'status' => 'approved',
     ]);
 
     $response = $this->actingAs($employer)->patch(route('employer.postings.update', $posting), [
@@ -143,6 +298,36 @@ test('employer can edit their own posting', function () {
 
     expect($posting->title)->toBe('Updated Title');
     expect($posting->location)->toBe('Remote');
+    expect($posting->status?->value ?? $posting->status)->toBe('pending');
+});
+
+test('editing rejected posting resubmits it for review and clears rejection reason', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Rejected Title',
+        'description' => 'Rejected description.',
+        'status' => 'rejected',
+        'rejection_reason' => 'Please add clearer scope and qualifications.',
+    ]);
+
+    $response = $this->actingAs($employer)->patch(route('employer.postings.update', $posting), [
+        'type' => 'job',
+        'title' => 'Updated Resubmission',
+        'description' => 'Updated details for review.',
+        'location' => 'Remote',
+    ]);
+
+    $response->assertRedirect();
+    $posting->refresh();
+
+    expect($posting->status?->value ?? $posting->status)->toBe('pending');
+    expect($posting->rejection_reason)->toBeNull();
 });
 
 test('employer cannot edit another employer posting', function () {
@@ -161,6 +346,7 @@ test('employer cannot edit another employer posting', function () {
         'type' => 'job',
         'title' => 'Owner Post',
         'description' => 'Owner description.',
+        'status' => 'approved',
     ]);
 
     $response = $this->actingAs($otherEmployer)->patch(route('employer.postings.update', $posting), [
@@ -171,4 +357,39 @@ test('employer cannot edit another employer posting', function () {
 
     $response->assertForbidden();
     expect($posting->refresh()->title)->toBe('Owner Post');
+});
+
+test('pending posting is hidden from student listing until admin approval', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => 'Hidden Co',
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $pendingPosting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Pending Job',
+        'description' => 'Awaiting review.',
+        'status' => 'pending',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('postings/Index')
+        ->has('postings', 0));
+
+    $pendingPosting->update(['status' => 'approved']);
+
+    $responseAfterApproval = $this->actingAs($student)->get(route('postings.index'));
+
+    $responseAfterApproval->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('postings', 1)
+        ->where('postings.0.title', 'Pending Job'));
 });
