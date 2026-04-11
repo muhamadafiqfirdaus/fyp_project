@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\UserApprovalController;
+use App\Http\Controllers\Admin\PostingApprovalController;
+use App\Http\Controllers\Employer\PostingController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -16,10 +18,24 @@ Route::middleware(['auth', 'verified', 'status:active'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });
 
+Route::middleware(['auth', 'verified', 'status:active', 'role:student,alumni'])->group(function () {
+    Route::get('postings', [PostingController::class, 'browse'])->name('postings.index');
+    Route::get('postings/{posting}', [PostingController::class, 'showBrowse'])->name('postings.show');
+});
+
 Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('user-approvals', [UserApprovalController::class, 'index'])->name('user-approvals.index');
     Route::patch('user-approvals/{user}', [UserApprovalController::class, 'update'])->name('user-approvals.update');
     Route::get('user-approvals/{user}/support-document', [UserApprovalController::class, 'document'])->name('user-approvals.document');
+    Route::get('posting-approvals', [PostingApprovalController::class, 'index'])->name('posting-approvals.index');
+    Route::patch('posting-approvals/{posting}', [PostingApprovalController::class, 'update'])->name('posting-approvals.update');
+});
+
+Route::middleware(['auth', 'verified', 'status:active', 'role:employer'])->prefix('employer')->name('employer.')->group(function () {
+    Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
+    Route::post('postings', [PostingController::class, 'store'])->name('postings.store');
+    Route::patch('postings/{posting}', [PostingController::class, 'update'])->name('postings.update');
+    Route::delete('postings/{posting}', [PostingController::class, 'destroy'])->name('postings.destroy');
 });
 
 require __DIR__.'/settings.php';

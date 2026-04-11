@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, UserCheck } from 'lucide-vue-next';
+import { BookOpen, BriefcaseBusiness, FolderGit2, LayoutGrid, UserCheck } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -37,6 +37,27 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: 'User approvals',
             href: '/admin/user-approvals',
             icon: UserCheck,
+        });
+        items.push({
+            title: 'Posting approvals',
+            href: '/admin/posting-approvals',
+            icon: BriefcaseBusiness,
+        });
+    }
+
+    if (user.role === 'employer') {
+        items.push({
+            title: 'My postings',
+            href: '/employer/postings',
+            icon: BriefcaseBusiness,
+        });
+    }
+
+    if (user.role === 'student' || user.role === 'alumni') {
+        items.push({
+            title: 'Jobs & internships',
+            href: '/postings',
+            icon: BriefcaseBusiness,
         });
     }
 

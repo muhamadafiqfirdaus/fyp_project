@@ -9,6 +9,7 @@ export type User = {
     graduation_year?: number | null;
     company_name?: string | null;
     support_document_path?: string | null;
+    company_logo_path?: string | null;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;
