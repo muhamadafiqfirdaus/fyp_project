@@ -1,9 +1,13 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\AlumniProfile;
+use App\Models\EmployerProfile;
+use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -12,7 +16,11 @@ test('profile page is displayed', function () {
         ->actingAs($user)
         ->get(route('profile.edit'));
 
-    $response->assertOk();
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('settings/Profile')
+        ->where('profileCompletion.required', 7)
+        ->where('profileCompletion.filled', 1)
+    );
 });
 
 test('profile information can be updated', function () {
@@ -21,7 +29,8 @@ test('profile information can be updated', function () {
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
-            'name' => 'Test User',
+            'first_name' => 'Test',
+            'last_name' => 'User',
             'email' => 'test@example.com',
         ]);
 
@@ -32,6 +41,8 @@ test('profile information can be updated', function () {
     $user->refresh();
 
     expect($user->name)->toBe('Test User');
+    expect($user->first_name)->toBe('Test');
+    expect($user->last_name)->toBe('User');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
@@ -42,7 +53,8 @@ test('email verification status is unchanged when the email address is unchanged
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
-            'name' => 'Test User',
+            'first_name' => 'Test',
+            'last_name' => 'User',
             'email' => $user->email,
         ]);
 
@@ -92,13 +104,18 @@ test('employer can upload company logo from profile settings', function () {
 
     $employer = User::factory()->create([
         'role' => UserRole::Employer->value,
+        'first_name' => 'Emp',
+        'last_name' => 'Loyer',
+        'company_name' => 'Acme Sdn Bhd',
     ]);
 
     $response = $this
         ->actingAs($employer)
         ->patch(route('profile.update'), [
-            'name' => $employer->name,
+            'first_name' => $employer->first_name,
+            'last_name' => $employer->last_name,
             'email' => $employer->email,
+            'company_name' => $employer->company_name,
             'company_logo' => UploadedFile::fake()->image('company-logo.png', 120, 120),
         ]);
 
@@ -109,4 +126,111 @@ test('employer can upload company logo from profile settings', function () {
     $employer->refresh();
     expect($employer->company_logo_path)->not->toBeNull();
     Storage::disk('public')->assertExists($employer->company_logo_path);
+});
+
+test('student can update role-specific profile and photo', function () {
+    Storage::fake('public');
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'first_name' => 'Stu',
+        'last_name' => 'Dent',
+    ]);
+
+    $response = $this
+        ->actingAs($student)
+        ->patch(route('profile.update'), [
+            'first_name' => 'Stu',
+            'last_name' => 'Dent',
+            'email' => $student->email,
+            'student_id' => '123456',
+            'student_faculty' => 'Computing',
+            'student_program' => 'Software Engineering',
+            'profile_photo' => UploadedFile::fake()->image('profile.png', 200, 200),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $profile = StudentProfile::query()->where('user_id', $student->id)->first();
+
+    expect($profile)->not->toBeNull();
+    expect($profile?->student_id)->toBe('123456');
+    expect($profile?->faculty)->toBe('Computing');
+    expect($profile?->program)->toBe('Software Engineering');
+    expect($profile?->profile_photo_path)->not->toBeNull();
+    Storage::disk('public')->assertExists($profile?->profile_photo_path);
+});
+
+test('alumni profile update stores role-specific details', function () {
+    Storage::fake('public');
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'first_name' => 'Al',
+        'last_name' => 'Umni',
+        'graduation_year' => 2020,
+    ]);
+
+    $response = $this
+        ->actingAs($alumni)
+        ->patch(route('profile.update'), [
+            'first_name' => 'Al',
+            'last_name' => 'Umni',
+            'email' => $alumni->email,
+            'graduation_year' => 2020,
+            'alumni_current_company' => 'Globex',
+            'alumni_job_title' => 'Engineer',
+            'alumni_industry' => 'Technology',
+            'profile_photo' => UploadedFile::fake()->image('alumni.png', 120, 120),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $profile = AlumniProfile::query()->where('user_id', $alumni->id)->first();
+
+    expect($profile)->not->toBeNull();
+    expect($profile?->current_company)->toBe('Globex');
+    expect($profile?->job_title)->toBe('Engineer');
+    expect($profile?->industry)->toBe('Technology');
+    expect($profile?->profile_photo_path)->not->toBeNull();
+    Storage::disk('public')->assertExists($profile?->profile_photo_path);
+});
+
+test('employer can upload verification document from profile settings', function () {
+    Storage::fake('local');
+
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'first_name' => 'Emp',
+        'last_name' => 'Loyer',
+        'company_name' => 'Acme Sdn Bhd',
+    ]);
+
+    $response = $this
+        ->actingAs($employer)
+        ->patch(route('profile.update'), [
+            'first_name' => $employer->first_name,
+            'last_name' => $employer->last_name,
+            'email' => $employer->email,
+            'company_name' => $employer->company_name,
+            'employer_website' => 'https://acme.test',
+            'employer_industry' => 'Technology',
+            'employer_verification_document' => UploadedFile::fake()->create('company-proof.pdf', 200, 'application/pdf'),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $profile = EmployerProfile::query()->where('user_id', $employer->id)->first();
+
+    expect($profile)->not->toBeNull();
+    expect($profile?->company_website)->toBe('https://acme.test');
+    expect($profile?->industry)->toBe('Technology');
+    expect($profile?->verification_document_path)->not->toBeNull();
+    Storage::disk('local')->assertExists($profile?->verification_document_path);
 });

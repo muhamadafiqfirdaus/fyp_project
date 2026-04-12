@@ -10,6 +10,37 @@ export type User = {
     company_name?: string | null;
     support_document_path?: string | null;
     company_logo_path?: string | null;
+    profile_completion?: {
+        required: number;
+        filled: number;
+        percentage: number;
+        complete: boolean;
+    };
+    student_profile?: {
+        student_id?: string | null;
+        faculty?: string | null;
+        program?: string | null;
+        bio?: string | null;
+        linkedin_url?: string | null;
+        profile_photo_path?: string | null;
+    } | null;
+    alumni_profile?: {
+        current_company?: string | null;
+        job_title?: string | null;
+        industry?: string | null;
+        location?: string | null;
+        bio?: string | null;
+        linkedin_url?: string | null;
+        profile_photo_path?: string | null;
+    } | null;
+    employer_profile?: {
+        company_website?: string | null;
+        industry?: string | null;
+        company_size?: string | null;
+        company_description?: string | null;
+        verification_document_path?: string | null;
+        profile_photo_path?: string | null;
+    } | null;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;
