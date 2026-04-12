@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Models\User;
 use App\Services\PointsLogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,6 +30,7 @@ class AlumniDirectoryController extends Controller
             ->where('role', UserRole::Alumni->value)
             ->where('status', UserStatus::Active->value)
             ->with('alumniProfile');
+        $hasMentorshipColumn = Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship');
 
         if ($filters['search'] !== '') {
             $search = $filters['search'];
@@ -67,7 +69,7 @@ class AlumniDirectoryController extends Controller
             }
         }
 
-        if ($filters['mentorship'] === '1') {
+        if ($filters['mentorship'] === '1' && $hasMentorshipColumn) {
             $query->whereHas('alumniProfile', function ($profileQuery): void {
                 $profileQuery->where('is_open_to_mentorship', true);
             });

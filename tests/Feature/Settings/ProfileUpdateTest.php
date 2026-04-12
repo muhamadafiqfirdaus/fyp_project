@@ -182,7 +182,11 @@ test('alumni profile update stores role-specific details', function () {
             'graduation_year' => 2020,
             'alumni_current_company' => 'Globex',
             'alumni_job_title' => 'Engineer',
+            'alumni_faculty' => 'FCI',
             'alumni_industry' => 'Technology',
+            'alumni_location' => 'Cyberjaya',
+            'alumni_linkedin_url' => 'linkedin.com/in/alumni-user',
+            'alumni_open_to_mentorship' => '1',
             'profile_photo' => UploadedFile::fake()->image('alumni.png', 120, 120),
         ]);
 
@@ -194,8 +198,14 @@ test('alumni profile update stores role-specific details', function () {
 
     expect($profile)->not->toBeNull();
     expect($profile?->current_company)->toBe('Globex');
+    expect($profile?->company)->toBe('Globex');
     expect($profile?->job_title)->toBe('Engineer');
+    expect($profile?->faculty)->toBe('FCI');
+    expect((int) $profile?->grad_year)->toBe(2020);
     expect($profile?->industry)->toBe('Technology');
+    expect($profile?->location)->toBe('Cyberjaya');
+    expect($profile?->linkedin_url)->toBe('https://linkedin.com/in/alumni-user');
+    expect((bool) $profile?->is_open_to_mentorship)->toBeTrue();
     expect($profile?->profile_photo_path)->not->toBeNull();
     Storage::disk('public')->assertExists($profile?->profile_photo_path);
 });

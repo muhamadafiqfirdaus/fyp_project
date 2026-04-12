@@ -194,3 +194,52 @@ test('directory and profile views award points once per day', function () {
             ->count()
     )->toBe(1);
 });
+
+test('alumni profile information is reflected in alumni directory and profile views', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'first_name' => 'Aina',
+        'last_name' => 'Rahman',
+        'graduation_year' => 2021,
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $this->actingAs($alumni)->patch(route('profile.update'), [
+        'first_name' => 'Aina',
+        'last_name' => 'Rahman',
+        'email' => $alumni->email,
+        'graduation_year' => 2021,
+        'alumni_current_company' => 'Finexus',
+        'alumni_job_title' => 'Software Engineer',
+        'alumni_faculty' => 'FCI',
+        'alumni_industry' => 'IT',
+        'alumni_location' => 'Cyberjaya',
+        'alumni_open_to_mentorship' => '1',
+    ])->assertRedirect(route('profile.edit'));
+
+    $directoryResponse = $this->actingAs($student)->get(route('alumni-directory.index', [
+        'search' => 'Aina',
+    ]));
+
+    $directoryResponse->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('alumni.total', 1)
+        ->where('alumni.data.0.name', 'Aina Rahman')
+        ->where('alumni.data.0.company', 'Finexus')
+        ->where('alumni.data.0.faculty', 'FCI')
+        ->where('alumni.data.0.graduation_year', 2021)
+        ->where('alumni.data.0.is_open_to_mentorship', true));
+
+    $showResponse = $this->actingAs($student)->get(route('alumni-directory.show', $alumni));
+
+    $showResponse->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('alumni.name', 'Aina Rahman')
+        ->where('alumni.company', 'Finexus')
+        ->where('alumni.faculty', 'FCI')
+        ->where('alumni.location', 'Cyberjaya')
+        ->where('alumni.is_open_to_mentorship', true));
+});
