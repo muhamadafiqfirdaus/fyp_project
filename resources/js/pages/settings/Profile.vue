@@ -10,14 +10,42 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
+import type { Auth } from '@/types/auth';
+
+type RoleProfile = {
+    student_id?: string | null;
+    student_faculty?: string | null;
+    student_program?: string | null;
+    student_bio?: string | null;
+    student_linkedin_url?: string | null;
+    alumni_current_company?: string | null;
+    alumni_job_title?: string | null;
+    alumni_industry?: string | null;
+    alumni_location?: string | null;
+    alumni_bio?: string | null;
+    alumni_linkedin_url?: string | null;
+    employer_website?: string | null;
+    employer_industry?: string | null;
+    employer_company_size?: string | null;
+    employer_company_description?: string | null;
+};
 
 type Props = {
     mustVerifyEmail: boolean;
     status?: string;
     companyLogoUrl?: string | null;
+    profilePhotoUrl?: string | null;
+    employerVerificationDocumentName?: string | null;
+    roleProfile: RoleProfile;
+    profileCompletion: {
+        required: number;
+        filled: number;
+        percentage: number;
+        complete: boolean;
+    };
 };
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 defineOptions({
     layout: {
@@ -30,8 +58,11 @@ defineOptions({
     },
 });
 
-const page = usePage();
+const page = usePage<{ auth: Auth }>();
 const user = computed(() => page.props.auth.user);
+const completionLabel = computed(() =>
+    props.profileCompletion.complete ? 'Complete' : 'Incomplete',
+);
 </script>
 
 <template>
@@ -43,26 +74,48 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Profile information"
-            description="Update your name and email address"
+            description="Update your account and role-specific profile details"
         />
+
+        <div class="rounded-md border p-4 text-sm text-muted-foreground">
+            Profile completion: {{ profileCompletion.percentage }}% ({{
+                completionLabel
+            }})
+        </div>
 
         <Form
             v-bind="ProfileController.update.form()"
             class="space-y-6"
             v-slot="{ errors, processing, recentlySuccessful }"
         >
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    class="mt-1 block w-full"
-                    name="name"
-                    :default-value="user.name"
-                    required
-                    autocomplete="name"
-                    placeholder="Full name"
-                />
-                <InputError class="mt-2" :message="errors.name" />
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="first_name">First name</Label>
+                    <Input
+                        id="first_name"
+                        class="mt-1 block w-full"
+                        name="first_name"
+                        :default-value="user.first_name ?? ''"
+                        required
+                        autocomplete="given-name"
+                        placeholder="First name"
+                    />
+                    <InputError class="mt-2" :message="errors.first_name" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="last_name">Last name</Label>
+                    <Input
+                        id="last_name"
+                        class="mt-1 block w-full"
+                        name="last_name"
+                        :default-value="user.last_name ?? ''"
+                        required
+                        autocomplete="family-name"
+                        placeholder="Last name"
+                    />
+                    <InputError class="mt-2" :message="errors.last_name" />
+                </div>
             </div>
 
             <div class="grid gap-2">
@@ -80,25 +133,207 @@ const user = computed(() => page.props.auth.user);
                 <InputError class="mt-2" :message="errors.email" />
             </div>
 
-            <div v-if="user.role === 'employer'" class="grid gap-3">
-                <Label for="company_logo">Company logo</Label>
+            <div class="grid gap-3">
+                <Label for="profile_photo">Profile photo</Label>
                 <div
-                    v-if="companyLogoUrl"
+                    v-if="profilePhotoUrl"
                     class="h-20 w-20 overflow-hidden rounded-md border bg-background"
                 >
                     <img
-                        :src="companyLogoUrl"
-                        alt="Company logo"
+                        :src="profilePhotoUrl"
+                        alt="Profile photo"
                         class="h-full w-full object-cover"
                     />
                 </div>
                 <Input
-                    id="company_logo"
+                    id="profile_photo"
                     type="file"
-                    name="company_logo"
+                    name="profile_photo"
                     accept="image/png,image/jpeg,image/webp"
                 />
-                <InputError class="mt-2" :message="errors.company_logo" />
+                <InputError class="mt-2" :message="errors.profile_photo" />
+            </div>
+
+            <div v-if="user.role === 'student'" class="space-y-4">
+                <h3 class="text-sm font-medium">Student profile</h3>
+
+                <div class="grid gap-2">
+                    <Label for="student_id">Student ID</Label>
+                    <Input
+                        id="student_id"
+                        name="student_id"
+                        :default-value="roleProfile.student_id ?? ''"
+                        placeholder="e.g. 123456"
+                    />
+                    <InputError class="mt-2" :message="errors.student_id" />
+                </div>
+
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="student_faculty">Faculty</Label>
+                        <Input
+                            id="student_faculty"
+                            name="student_faculty"
+                            :default-value="roleProfile.student_faculty ?? ''"
+                            placeholder="Faculty"
+                        />
+                        <InputError class="mt-2" :message="errors.student_faculty" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="student_program">Program</Label>
+                        <Input
+                            id="student_program"
+                            name="student_program"
+                            :default-value="roleProfile.student_program ?? ''"
+                            placeholder="Program"
+                        />
+                        <InputError class="mt-2" :message="errors.student_program" />
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="user.role === 'alumni'" class="space-y-4">
+                <h3 class="text-sm font-medium">Alumni profile</h3>
+
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="graduation_year">Graduation year</Label>
+                        <Input
+                            id="graduation_year"
+                            type="number"
+                            name="graduation_year"
+                            :default-value="user.graduation_year ?? ''"
+                            placeholder="e.g. 2024"
+                        />
+                        <InputError class="mt-2" :message="errors.graduation_year" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="alumni_job_title">Job title</Label>
+                        <Input
+                            id="alumni_job_title"
+                            name="alumni_job_title"
+                            :default-value="roleProfile.alumni_job_title ?? ''"
+                            placeholder="Job title"
+                        />
+                        <InputError class="mt-2" :message="errors.alumni_job_title" />
+                    </div>
+                </div>
+
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="alumni_current_company">Current company</Label>
+                        <Input
+                            id="alumni_current_company"
+                            name="alumni_current_company"
+                            :default-value="roleProfile.alumni_current_company ?? ''"
+                            placeholder="Company"
+                        />
+                        <InputError class="mt-2" :message="errors.alumni_current_company" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="alumni_industry">Industry</Label>
+                        <Input
+                            id="alumni_industry"
+                            name="alumni_industry"
+                            :default-value="roleProfile.alumni_industry ?? ''"
+                            placeholder="Industry"
+                        />
+                        <InputError class="mt-2" :message="errors.alumni_industry" />
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="user.role === 'employer'" class="space-y-4">
+                <h3 class="text-sm font-medium">Employer profile</h3>
+
+                <div class="grid gap-2">
+                    <Label for="company_name">Company name</Label>
+                    <Input
+                        id="company_name"
+                        name="company_name"
+                        :default-value="user.company_name ?? ''"
+                        placeholder="Company name"
+                    />
+                    <InputError class="mt-2" :message="errors.company_name" />
+                </div>
+
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="employer_website">Company website</Label>
+                        <Input
+                            id="employer_website"
+                            name="employer_website"
+                            :default-value="roleProfile.employer_website ?? ''"
+                            placeholder="https://example.com"
+                        />
+                        <InputError class="mt-2" :message="errors.employer_website" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="employer_industry">Industry</Label>
+                        <Input
+                            id="employer_industry"
+                            name="employer_industry"
+                            :default-value="roleProfile.employer_industry ?? ''"
+                            placeholder="Industry"
+                        />
+                        <InputError class="mt-2" :message="errors.employer_industry" />
+                    </div>
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="employer_company_size">Company size</Label>
+                    <Input
+                        id="employer_company_size"
+                        name="employer_company_size"
+                        :default-value="roleProfile.employer_company_size ?? ''"
+                        placeholder="e.g. 51-200 employees"
+                    />
+                    <InputError class="mt-2" :message="errors.employer_company_size" />
+                </div>
+
+                <div class="grid gap-3">
+                    <Label for="company_logo">Company logo</Label>
+                    <div
+                        v-if="companyLogoUrl"
+                        class="h-20 w-20 overflow-hidden rounded-md border bg-background"
+                    >
+                        <img
+                            :src="companyLogoUrl"
+                            alt="Company logo"
+                            class="h-full w-full object-cover"
+                        />
+                    </div>
+                    <Input
+                        id="company_logo"
+                        type="file"
+                        name="company_logo"
+                        accept="image/png,image/jpeg,image/webp"
+                    />
+                    <InputError class="mt-2" :message="errors.company_logo" />
+                </div>
+
+                <div class="grid gap-3">
+                    <Label for="employer_verification_document"
+                        >Verification document</Label
+                    >
+                    <p
+                        v-if="employerVerificationDocumentName"
+                        class="text-xs text-muted-foreground"
+                    >
+                        Current file: {{ employerVerificationDocumentName }}
+                    </p>
+                    <Input
+                        id="employer_verification_document"
+                        type="file"
+                        name="employer_verification_document"
+                        accept=".pdf,image/png,image/jpeg"
+                    />
+                    <InputError
+                        class="mt-2"
+                        :message="errors.employer_verification_document"
+                    />
+                </div>
             </div>
 
             <div v-if="mustVerifyEmail && !user.email_verified_at">

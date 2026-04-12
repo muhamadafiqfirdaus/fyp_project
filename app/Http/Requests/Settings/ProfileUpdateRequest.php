@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -19,8 +20,52 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $role = ($this->user()?->role?->value ?? $this->user()?->role);
+
         return [
-            ...$this->profileRules($this->user()->id),
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => $this->emailRules($this->user()->id),
+
+            'graduation_year' => [
+                'nullable',
+                'integer',
+                'digits:4',
+                'min:1950',
+                'max:'.((int) now()->format('Y') + 1),
+                Rule::requiredIf(fn (): bool => $role === UserRole::Alumni->value),
+            ],
+            'company_name' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::requiredIf(fn (): bool => $role === UserRole::Employer->value),
+            ],
+
+            'student_id' => ['nullable', 'string', 'max:50'],
+            'student_faculty' => ['nullable', 'string', 'max:255'],
+            'student_program' => ['nullable', 'string', 'max:255'],
+            'student_bio' => ['nullable', 'string', 'max:2000'],
+            'student_linkedin_url' => ['nullable', 'url', 'max:255'],
+
+            'alumni_current_company' => ['nullable', 'string', 'max:255'],
+            'alumni_job_title' => ['nullable', 'string', 'max:255'],
+            'alumni_industry' => ['nullable', 'string', 'max:255'],
+            'alumni_location' => ['nullable', 'string', 'max:255'],
+            'alumni_bio' => ['nullable', 'string', 'max:2000'],
+            'alumni_linkedin_url' => ['nullable', 'url', 'max:255'],
+
+            'employer_website' => ['nullable', 'url', 'max:255'],
+            'employer_industry' => ['nullable', 'string', 'max:255'],
+            'employer_company_size' => ['nullable', 'string', 'max:255'],
+            'employer_company_description' => ['nullable', 'string', 'max:4000'],
+
+            'profile_photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
             'company_logo' => [
                 'nullable',
                 'image',
@@ -29,6 +74,17 @@ class ProfileUpdateRequest extends FormRequest
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (($this->user()?->role?->value ?? $this->user()?->role) !== UserRole::Employer->value && $value !== null) {
                         $fail('Only employers can upload company logo.');
+                    }
+                },
+            ],
+            'employer_verification_document' => [
+                'nullable',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:5120',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (($this->user()?->role?->value ?? $this->user()?->role) !== UserRole::Employer->value && $value !== null) {
+                        $fail('Only employers can upload verification documents.');
                     }
                 },
             ],
