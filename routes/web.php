@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Admin\PostingApprovalController;
+use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\Employer\PostingController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -21,6 +22,8 @@ Route::middleware(['auth', 'verified', 'status:active'])->group(function () {
 Route::middleware(['auth', 'verified', 'status:active', 'role:student,alumni'])->group(function () {
     Route::get('postings', [PostingController::class, 'browse'])->name('postings.index');
     Route::get('postings/{posting}', [PostingController::class, 'showBrowse'])->name('postings.show');
+    Route::get('alumni-directory', [AlumniDirectoryController::class, 'index'])->name('alumni-directory.index');
+    Route::get('alumni-directory/{user}', [AlumniDirectoryController::class, 'show'])->name('alumni-directory.show');
 });
 
 Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

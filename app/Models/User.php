@@ -59,6 +59,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get points log entries created for this user.
+     */
+    public function pointsLogs(): HasMany
+    {
+        return $this->hasMany(PointsLog::class);
+    }
+
+    /**
      * Get the student profile associated with the user.
      */
     public function studentProfile(): HasOne

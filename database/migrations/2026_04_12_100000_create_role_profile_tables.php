@@ -29,10 +29,14 @@ return new class extends Migration
             Schema::create('alumni_profiles', function (Blueprint $table) {
                 $table->increments('profile_id');
                 $table->unsignedInteger('user_id')->unique();
+                $table->string('faculty')->nullable();
+                $table->year('grad_year')->nullable();
+                $table->string('company')->nullable();
                 $table->string('current_company')->nullable();
                 $table->string('job_title')->nullable();
                 $table->string('industry')->nullable();
                 $table->string('location')->nullable();
+                $table->boolean('is_open_to_mentorship')->default(false);
                 $table->text('bio')->nullable();
                 $table->string('linkedin_url')->nullable();
                 $table->string('profile_photo_path')->nullable();
