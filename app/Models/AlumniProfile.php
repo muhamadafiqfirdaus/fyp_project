@@ -9,9 +9,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'user_id',
     'current_company',
+    'company',
     'job_title',
     'industry',
     'location',
+    'faculty',
+    'grad_year',
+    'is_open_to_mentorship',
     'bio',
     'linkedin_url',
     'profile_photo_path',

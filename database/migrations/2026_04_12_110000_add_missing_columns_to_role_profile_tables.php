@@ -45,12 +45,28 @@ return new class extends Migration
 
         if (Schema::hasTable('alumni_profiles')) {
             Schema::table('alumni_profiles', function (Blueprint $table) {
+                if (! Schema::hasColumn('alumni_profiles', 'faculty')) {
+                    $table->string('faculty')->nullable()->after('user_id');
+                }
+
+                if (! Schema::hasColumn('alumni_profiles', 'grad_year')) {
+                    $table->year('grad_year')->nullable()->after('faculty');
+                }
+
+                if (! Schema::hasColumn('alumni_profiles', 'company')) {
+                    $table->string('company')->nullable()->after('grad_year');
+                }
+
                 if (! Schema::hasColumn('alumni_profiles', 'current_company')) {
-                    $table->string('current_company')->nullable()->after('user_id');
+                    $table->string('current_company')->nullable()->after('company');
                 }
 
                 if (! Schema::hasColumn('alumni_profiles', 'location')) {
                     $table->string('location')->nullable()->after('industry');
+                }
+
+                if (! Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship')) {
+                    $table->boolean('is_open_to_mentorship')->default(false)->after('location');
                 }
 
                 if (! Schema::hasColumn('alumni_profiles', 'profile_photo_path')) {

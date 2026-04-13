@@ -14,6 +14,18 @@ class ProfileUpdateRequest extends FormRequest
     use ProfileValidationRules;
 
     /**
+     * Prepare incoming data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge(array_filter([
+            'student_linkedin_url' => $this->normalizeHttpUrl($this->input('student_linkedin_url')),
+            'alumni_linkedin_url' => $this->normalizeHttpUrl($this->input('alumni_linkedin_url')),
+            'employer_website' => $this->normalizeHttpUrl($this->input('employer_website')),
+        ], fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -50,10 +62,12 @@ class ProfileUpdateRequest extends FormRequest
 
             'alumni_current_company' => ['nullable', 'string', 'max:255'],
             'alumni_job_title' => ['nullable', 'string', 'max:255'],
+            'alumni_faculty' => ['nullable', 'string', 'max:255'],
             'alumni_industry' => ['nullable', 'string', 'max:255'],
             'alumni_location' => ['nullable', 'string', 'max:255'],
             'alumni_bio' => ['nullable', 'string', 'max:2000'],
             'alumni_linkedin_url' => ['nullable', 'url', 'max:255'],
+            'alumni_open_to_mentorship' => ['nullable', 'boolean'],
 
             'employer_website' => ['nullable', 'url', 'max:255'],
             'employer_industry' => ['nullable', 'string', 'max:255'],
@@ -89,5 +103,26 @@ class ProfileUpdateRequest extends FormRequest
                 },
             ],
         ];
+    }
+
+    /**
+     * Normalize URL-like input by adding https:// when protocol is missing.
+     */
+    private function normalizeHttpUrl(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (preg_match('/^[a-z][a-z0-9+\-.]*:\/\//i', $trimmed)) {
+            return $trimmed;
+        }
+
+        return 'https://'.$trimmed;
     }
 }

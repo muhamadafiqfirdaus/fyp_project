@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, BriefcaseBusiness, FolderGit2, LayoutGrid, UserCheck } from 'lucide-vue-next';
+import {
+    BookOpen,
+    BriefcaseBusiness,
+    FolderGit2,
+    LayoutGrid,
+    UserCheck,
+    Users,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -58,6 +65,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: 'Jobs & internships',
             href: '/postings',
             icon: BriefcaseBusiness,
+        });
+        items.push({
+            title: 'Alumni directory',
+            href: '/alumni-directory',
+            icon: Users,
         });
     }
 

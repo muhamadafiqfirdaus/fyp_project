@@ -57,12 +57,15 @@ class ProfileController extends Controller
                 'student_bio' => $studentProfile?->bio,
                 'student_linkedin_url' => $studentProfile?->linkedin_url,
 
-                'alumni_current_company' => $alumniProfile?->current_company,
+                'alumni_current_company' => $alumniProfile?->current_company ?? $alumniProfile?->company,
                 'alumni_job_title' => $alumniProfile?->job_title,
+                'alumni_faculty' => $alumniProfile?->faculty,
+                'alumni_grad_year' => $alumniProfile?->grad_year,
                 'alumni_industry' => $alumniProfile?->industry,
                 'alumni_location' => $alumniProfile?->location,
                 'alumni_bio' => $alumniProfile?->bio,
                 'alumni_linkedin_url' => $alumniProfile?->linkedin_url,
+                'alumni_open_to_mentorship' => (bool) ($alumniProfile?->is_open_to_mentorship ?? false),
 
                 'employer_website' => $employerProfile?->company_website,
                 'employer_industry' => $employerProfile?->industry,
@@ -132,6 +135,7 @@ class ProfileController extends Controller
 
         if ($role === UserRole::Alumni->value) {
             $alumniProfile = $user->alumniProfile ?? new AlumniProfile(['user_id' => $user->id]);
+            $hasMentorshipColumn = Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship');
 
             if (($validated['profile_photo'] ?? null) instanceof UploadedFile) {
                 if ($alumniProfile->profile_photo_path !== null) {
@@ -143,12 +147,22 @@ class ProfileController extends Controller
 
             $alumniProfile->fill([
                 'current_company' => $validated['alumni_current_company'] ?? null,
+                'company' => $validated['alumni_current_company'] ?? null,
                 'job_title' => $validated['alumni_job_title'] ?? null,
+                'faculty' => $validated['alumni_faculty'] ?? null,
+                'grad_year' => $validated['graduation_year'] ?? null,
                 'industry' => $validated['alumni_industry'] ?? null,
                 'location' => $validated['alumni_location'] ?? null,
                 'bio' => $validated['alumni_bio'] ?? null,
                 'linkedin_url' => $validated['alumni_linkedin_url'] ?? null,
             ]);
+
+            if ($hasMentorshipColumn) {
+                $alumniProfile->setAttribute(
+                    'is_open_to_mentorship',
+                    (bool) ($validated['alumni_open_to_mentorship'] ?? false)
+                );
+            }
 
             $alumniProfile->user()->associate($user);
             $alumniProfile->save();
