@@ -43,6 +43,30 @@ test('employer can view their postings page', function () {
         ->where('postings.0.status', 'pending'));
 });
 
+test('alumni can view their postings page', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'job',
+        'title' => 'Product Analyst',
+        'description' => 'Help define alumni product roadmap.',
+        'location' => 'Kuala Lumpur',
+        'status' => 'pending',
+    ]);
+
+    $response = $this->actingAs($alumni)->get(route('alumni.postings.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('employer/Postings')
+        ->where('postings.0.id', $posting->id)
+        ->where('postings.0.status', 'pending')
+        ->where('store_url', route('alumni.postings.store')));
+});
+
 test('student can view jobs and internship postings', function () {
     $employer = User::factory()->create([
         'role' => UserRole::Employer->value,
@@ -252,6 +276,29 @@ test('employer can create job or internship posting', function () {
     expect($posting?->status?->value ?? $posting?->status)->toBe('pending');
 });
 
+test('alumni can create job or internship posting', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $response = $this->actingAs($alumni)->post(route('alumni.postings.store'), [
+        'type' => 'job',
+        'title' => 'Junior Data Engineer',
+        'description' => 'Maintain and improve ETL pipelines.',
+        'location' => 'Remote',
+        'application_url' => 'https://example.com/jobs/alumni-data-engineer',
+    ]);
+
+    $response->assertRedirect();
+
+    $posting = Posting::query()->where('user_id', $alumni->id)->first();
+
+    expect($posting)->not->toBeNull();
+    expect($posting?->title)->toBe('Junior Data Engineer');
+    expect($posting?->status?->value ?? $posting?->status)->toBe('pending');
+});
+
 test('unapproved employer cannot create posting before admin approval', function () {
     $employer = User::factory()->create([
         'role' => UserRole::Employer->value,
@@ -269,6 +316,25 @@ test('unapproved employer cannot create posting before admin approval', function
 
     $response->assertForbidden();
     expect(Posting::query()->where('title', 'Blocked Post')->exists())->toBeFalse();
+});
+
+test('unapproved alumni cannot create posting before admin approval', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Pending->value,
+    ]);
+
+    $response = $this
+        ->withoutMiddleware(CheckUserStatus::class)
+        ->actingAs($alumni)
+        ->post(route('alumni.postings.store'), [
+            'type' => 'job',
+            'title' => 'Blocked Alumni Post',
+            'description' => 'Should not be created.',
+        ]);
+
+    $response->assertForbidden();
+    expect(Posting::query()->where('title', 'Blocked Alumni Post')->exists())->toBeFalse();
 });
 
 test('employer can edit their own posting', function () {
@@ -298,6 +364,35 @@ test('employer can edit their own posting', function () {
 
     expect($posting->title)->toBe('Updated Title');
     expect($posting->location)->toBe('Remote');
+    expect($posting->status?->value ?? $posting->status)->toBe('pending');
+});
+
+test('alumni can edit their own posting', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'job',
+        'title' => 'Original Alumni Title',
+        'description' => 'Original alumni description.',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($alumni)->patch(route('alumni.postings.update', $posting), [
+        'type' => 'job',
+        'title' => 'Updated Alumni Title',
+        'description' => 'Updated alumni description.',
+        'location' => 'Cyberjaya',
+    ]);
+
+    $response->assertRedirect();
+    $posting->refresh();
+
+    expect($posting->title)->toBe('Updated Alumni Title');
+    expect($posting->location)->toBe('Cyberjaya');
     expect($posting->status?->value ?? $posting->status)->toBe('pending');
 });
 
@@ -357,6 +452,35 @@ test('employer cannot edit another employer posting', function () {
 
     $response->assertForbidden();
     expect($posting->refresh()->title)->toBe('Owner Post');
+});
+
+test('alumni cannot edit another alumni posting', function () {
+    $owner = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $otherAlumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $owner->id,
+        'type' => 'job',
+        'title' => 'Owner Alumni Post',
+        'description' => 'Owner alumni description.',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($otherAlumni)->patch(route('alumni.postings.update', $posting), [
+        'type' => 'job',
+        'title' => 'Malicious Alumni Update',
+        'description' => 'Attempted alumni update.',
+    ]);
+
+    $response->assertForbidden();
+    expect($posting->refresh()->title)->toBe('Owner Alumni Post');
 });
 
 test('pending posting is hidden from student listing until admin approval', function () {

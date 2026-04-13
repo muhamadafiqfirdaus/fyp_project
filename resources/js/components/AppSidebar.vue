@@ -52,10 +52,10 @@ const mainNavItems = computed<NavItem[]>(() => {
         });
     }
 
-    if (user.role === 'employer') {
+    if (user.role === 'employer' || user.role === 'alumni') {
         items.push({
             title: 'My postings',
-            href: '/employer/postings',
+            href: user.role === 'alumni' ? '/alumni/postings' : '/employer/postings',
             icon: BriefcaseBusiness,
         });
     }

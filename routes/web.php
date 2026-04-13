@@ -41,4 +41,11 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:employer'])->prefi
     Route::delete('postings/{posting}', [PostingController::class, 'destroy'])->name('postings.destroy');
 });
 
+Route::middleware(['auth', 'verified', 'status:active', 'role:alumni'])->prefix('alumni')->name('alumni.')->group(function () {
+    Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
+    Route::post('postings', [PostingController::class, 'store'])->name('postings.store');
+    Route::patch('postings/{posting}', [PostingController::class, 'update'])->name('postings.update');
+    Route::delete('postings/{posting}', [PostingController::class, 'destroy'])->name('postings.destroy');
+});
+
 require __DIR__.'/settings.php';
