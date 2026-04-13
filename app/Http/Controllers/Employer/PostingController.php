@@ -6,6 +6,7 @@ use App\Enums\PostingStatus;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Posting;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -23,14 +24,26 @@ class PostingController extends Controller
 
         $postings = Posting::query()
             ->where('status', PostingStatus::Approved->value)
-            ->with('user:id,company_name,company_logo_path')
+            ->with([
+                'user:id,name,company_name,company_logo_path',
+                'user.alumniProfile:profile_id,user_id,current_company,company',
+            ])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($innerQuery) use ($search): void {
                     $innerQuery
                         ->where('title', 'like', "%{$search}%")
                         ->orWhere('description', 'like', "%{$search}%")
                         ->orWhere('location', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($userQuery) => $userQuery->where('company_name', 'like', "%{$search}%"));
+                        ->orWhereHas('user', function ($userQuery) use ($search): void {
+                            $userQuery
+                                ->where('company_name', 'like', "%{$search}%")
+                                ->orWhere('name', 'like', "%{$search}%")
+                                ->orWhereHas('alumniProfile', function ($profileQuery) use ($search): void {
+                                    $profileQuery
+                                        ->where('current_company', 'like', "%{$search}%")
+                                        ->orWhere('company', 'like', "%{$search}%");
+                                });
+                        });
                 });
             })
             ->latest('created_at')
@@ -42,7 +55,7 @@ class PostingController extends Controller
                 'description' => $posting->description,
                 'location' => $posting->location,
                 'application_url' => $posting->application_url,
-                'company_name' => $posting->user?->company_name,
+                'company_name' => $this->postingOrganization($posting),
                 'company_logo_url' => $posting->user?->company_logo_path
                     ? Storage::disk('public')->url($posting->user->company_logo_path)
                     : null,
@@ -70,7 +83,10 @@ class PostingController extends Controller
             404
         );
 
-        $posting->loadMissing('user:id,company_name,company_logo_path');
+        $posting->loadMissing([
+            'user:id,name,company_name,company_logo_path',
+            'user.alumniProfile:profile_id,user_id,current_company,company',
+        ]);
 
         return Inertia::render('postings/Show', [
             'posting' => [
@@ -80,7 +96,7 @@ class PostingController extends Controller
                 'description' => $posting->description,
                 'location' => $posting->location,
                 'application_url' => $posting->application_url,
-                'company_name' => $posting->user?->company_name,
+                'company_name' => $this->postingOrganization($posting),
                 'company_logo_url' => $posting->user?->company_logo_path
                     ? Storage::disk('public')->url($posting->user->company_logo_path)
                     : null,
@@ -97,6 +113,7 @@ class PostingController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
+        $routePrefix = $this->postingRoutePrefix($user);
 
         $postings = Posting::query()
             ->where('user_id', $user->id)
@@ -112,13 +129,13 @@ class PostingController extends Controller
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'rejection_reason' => $posting->rejection_reason,
                 'created_at' => $posting->created_at?->toDateTimeString(),
-                'update_url' => route('employer.postings.update', $posting),
-                'delete_url' => route('employer.postings.destroy', $posting),
+                'update_url' => route($routePrefix.'.update', $posting),
+                'delete_url' => route($routePrefix.'.destroy', $posting),
             ]);
 
         return Inertia::render('employer/Postings', [
             'postings' => $postings,
-            'store_url' => route('employer.postings.store'),
+            'store_url' => route($routePrefix.'.store'),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -128,7 +145,7 @@ class PostingController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $this->ensureEmployerApproved($request);
+        $this->ensurePosterApproved($request);
 
         $validated = $this->validatePosting($request);
 
@@ -147,7 +164,7 @@ class PostingController extends Controller
      */
     public function update(Request $request, Posting $posting): RedirectResponse
     {
-        $this->ensureEmployerApproved($request);
+        $this->ensurePosterApproved($request);
         abort_unless($posting->user_id === $request->user()->id, 403);
 
         $validated = $this->validatePosting($request);
@@ -165,7 +182,7 @@ class PostingController extends Controller
      */
     public function destroy(Request $request, Posting $posting): RedirectResponse
     {
-        $this->ensureEmployerApproved($request);
+        $this->ensurePosterApproved($request);
         abort_unless($posting->user_id === $request->user()->id, 403);
 
         $posting->delete();
@@ -192,7 +209,7 @@ class PostingController extends Controller
     /**
      * Ensure employer account has been approved by admin.
      */
-    private function ensureEmployerApproved(Request $request): void
+    private function ensurePosterApproved(Request $request): void
     {
         $statusAttribute = $request->user()->status;
         $status = is_string($statusAttribute) ? $statusAttribute : $statusAttribute?->value;
@@ -200,7 +217,35 @@ class PostingController extends Controller
         abort_unless(
             $status === UserStatus::Active->value,
             403,
-            'Employer account must be approved by admin before posting jobs or internships.'
+            'Your account must be approved by admin before posting jobs or internships.'
         );
+    }
+
+    /**
+     * Resolve posting management route prefix from user role.
+     */
+    private function postingRoutePrefix(User $user): string
+    {
+        $role = is_string($user->role) ? $user->role : $user->role->value;
+
+        return $role === 'alumni'
+            ? 'alumni.postings'
+            : 'employer.postings';
+    }
+
+    /**
+     * Resolve organization name shown on posting cards/details.
+     */
+    private function postingOrganization(Posting $posting): ?string
+    {
+        $user = $posting->user;
+        if ($user === null) {
+            return null;
+        }
+
+        return $user->company_name
+            ?? $user->alumniProfile?->current_company
+            ?? $user->alumniProfile?->company
+            ?? $user->name;
     }
 }

@@ -96,7 +96,7 @@ defineOptions({
         breadcrumbs: [
             {
                 title: 'My postings',
-                href: '/employer/postings',
+                href: '/dashboard',
             },
         ],
     },
@@ -109,7 +109,7 @@ defineOptions({
     <div class="space-y-6 p-4">
         <Heading
             title="Job & internship postings"
-            description="Create and manage your employer postings."
+            description="Create and manage your job and internship postings."
         />
 
         <div
