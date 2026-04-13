@@ -67,6 +67,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Get mentorship requests created by this student.
+     */
+    public function mentorshipRequestsAsStudent(): HasMany
+    {
+        return $this->hasMany(MentorshipRequest::class, 'student_id');
+    }
+
+    /**
+     * Get mentorship requests assigned to this alumni.
+     */
+    public function mentorshipRequestsAsAlumni(): HasMany
+    {
+        return $this->hasMany(MentorshipRequest::class, 'alumni_id');
+    }
+
+    /**
+     * Get messages authored by this user in mentorship threads.
+     */
+    public function mentorshipMessages(): HasMany
+    {
+        return $this->hasMany(MentorshipMessage::class, 'sender_id');
+    }
+
+    /**
      * Get the student profile associated with the user.
      */
     public function studentProfile(): HasOne

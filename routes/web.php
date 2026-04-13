@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Admin\PostingApprovalController;
 use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\Employer\PostingController;
+use App\Http\Controllers\MentorshipController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -24,6 +25,12 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:student,alumni'])-
     Route::get('postings/{posting}', [PostingController::class, 'showBrowse'])->name('postings.show');
     Route::get('alumni-directory', [AlumniDirectoryController::class, 'index'])->name('alumni-directory.index');
     Route::get('alumni-directory/{user}', [AlumniDirectoryController::class, 'show'])->name('alumni-directory.show');
+    Route::get('mentorship', [MentorshipController::class, 'index'])->name('mentorship.index');
+    Route::get('mentorship/requests', [MentorshipController::class, 'requests'])->name('mentorship.requests.index');
+    Route::post('mentorship/requests', [MentorshipController::class, 'store'])->name('mentorship.requests.store');
+    Route::patch('mentorship/requests/{mentorshipRequest}', [MentorshipController::class, 'update'])->name('mentorship.requests.update');
+    Route::get('mentorship/requests/{mentorshipRequest}/messages', [MentorshipController::class, 'messages'])->name('mentorship.messages.show');
+    Route::post('mentorship/requests/{mentorshipRequest}/messages', [MentorshipController::class, 'storeMessage'])->name('mentorship.messages.store');
 });
 
 Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

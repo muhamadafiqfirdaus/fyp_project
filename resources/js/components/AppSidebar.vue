@@ -5,6 +5,7 @@ import {
     BriefcaseBusiness,
     FolderGit2,
     LayoutGrid,
+    MessageCircle,
     UserCheck,
     Users,
 } from 'lucide-vue-next';
@@ -70,6 +71,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: 'Alumni directory',
             href: '/alumni-directory',
             icon: Users,
+        });
+        items.push({
+            title: 'Mentorship',
+            href: '/mentorship',
+            icon: MessageCircle,
         });
     }
 
