@@ -18,7 +18,6 @@ test('email verification screen can be rendered', function () {
     $response->assertOk();
 });
 
-
 test('email can be verified', function () {
     $user = User::factory()->unverified()->create();
 
