@@ -153,6 +153,14 @@ class AlumniDirectoryController extends Controller
         }
 
         $viewer = $request->user();
+        $viewerRole = $viewer === null
+            ? null
+            : (is_string($viewer->role) ? $viewer->role : $viewer->role->value);
+        $canRequestMentorship = $viewerRole === UserRole::Student->value
+            && (bool) ($profile?->is_open_to_mentorship ?? false)
+            && $viewer !== null
+            && ! $viewer->is($user);
+
         if ($viewer !== null && ! $viewer->is($user)) {
             $pointsLogService->awardOncePerDay(
                 user: $viewer,
@@ -180,6 +188,9 @@ class AlumniDirectoryController extends Controller
                 'is_open_to_mentorship' => (bool) ($profile?->is_open_to_mentorship ?? false),
                 'profile_photo_url' => $profile?->profile_photo_path
                     ? Storage::disk('public')->url($profile->profile_photo_path)
+                    : null,
+                'mentorship_url' => $canRequestMentorship
+                    ? route('mentorship.index', ['mentor' => $user->id])
                     : null,
             ],
         ]);
