@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Events\MentorshipMessageSent;
+use App\Models\AlumniProfile;
 use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
 use App\Models\User;
@@ -17,6 +18,10 @@ test('student and alumni can open mentorship dashboard', function () {
     $alumni = User::factory()->create([
         'role' => UserRole::Alumni->value,
         'status' => UserStatus::Active->value,
+    ]);
+    AlumniProfile::query()->create([
+        'user_id' => $alumni->id,
+        'is_open_to_mentorship' => true,
     ]);
 
     $this->actingAs($student)
@@ -59,6 +64,7 @@ test('student can create mentorship request but cannot duplicate pending request
     $this->actingAs($student)
         ->post(route('mentorship.requests.store'), [
             'alumni_id' => $alumni->id,
+            'title' => 'Backend Mentorship',
             'request_message' => 'I need guidance for backend interviews.',
         ])
         ->assertRedirect();
@@ -69,6 +75,7 @@ test('student can create mentorship request but cannot duplicate pending request
         ->from(route('mentorship.index'))
         ->post(route('mentorship.requests.store'), [
             'alumni_id' => $alumni->id,
+            'title' => 'Backend Mentorship Duplicate',
             'request_message' => 'duplicate',
         ])
         ->assertRedirect(route('mentorship.index'))
@@ -154,4 +161,3 @@ test('participants can only message accepted mentorship requests', function () {
 
     Event::assertDispatched(MentorshipMessageSent::class);
 });
-

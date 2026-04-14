@@ -12,6 +12,7 @@ use App\Services\PointsLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -45,7 +46,8 @@ class MentorshipController extends Controller
 
         $validated = $request->validate([
             'alumni_id' => ['required', 'integer'],
-            'request_message' => ['nullable', 'string', 'max:2000'],
+            'title' => ['required', 'string', 'max:200'],
+            'request_message' => ['required', 'string', 'max:2000'],
         ]);
 
         $alumni = User::query()
@@ -67,7 +69,7 @@ class MentorshipController extends Controller
         }
 
         $mentorshipRequest = MentorshipRequest::query()->create(
-            $this->buildCreatePayload($user, $alumni, $validated['request_message'] ?? null)
+            $this->buildCreatePayload($user, $alumni, $validated['title'], $validated['request_message'])
         );
 
         $pointsLogService->awardOncePerDay(
@@ -223,16 +225,46 @@ class MentorshipController extends Controller
                 ->latest($requestOrderColumn)
                 ->get();
 
-            $availableAlumni = User::query()
+            $availableAlumniQuery = User::query()
                 ->where('role', UserRole::Alumni->value)
                 ->where('status', UserStatus::Active->value)
                 ->where('id', '!=', $user->id)
+                ->with('alumniProfile')
                 ->orderBy('name')
-                ->get(['id', 'name'])
-                ->map(fn (User $alumni): array => [
-                    'id' => $alumni->id,
-                    'name' => $alumni->name,
-                ]);
+                ->select(['id', 'name', 'graduation_year']);
+
+            if (Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship')) {
+                $availableAlumniQuery->whereHas('alumniProfile', function ($profileQuery): void {
+                    $profileQuery->where('is_open_to_mentorship', true);
+                });
+            }
+
+            $availableAlumni = $availableAlumniQuery
+                ->get()
+                ->map(function (User $alumni): array {
+                    $profile = $alumni->alumniProfile;
+                    $graduationYear = $alumni->graduation_year;
+
+                    if ($graduationYear === null && $profile?->grad_year !== null) {
+                        $graduationYear = (int) $profile->grad_year;
+                    }
+
+                    return [
+                        'id' => $alumni->id,
+                        'name' => $alumni->name,
+                        'faculty' => $profile?->faculty,
+                        'industry' => $profile?->industry,
+                        'job_title' => $profile?->job_title,
+                        'company' => $profile?->current_company ?? $profile?->company,
+                        'graduation_year' => $graduationYear,
+                        'is_open_to_mentorship' => (bool) ($profile?->is_open_to_mentorship ?? false),
+                        'profile_photo_url' => $profile?->profile_photo_path
+                            ? Storage::disk('public')->url($profile->profile_photo_path)
+                            : null,
+                        'show_url' => route('alumni-directory.show', $alumni),
+                    ];
+                })
+                ->values();
         }
 
         if ($role === UserRole::Alumni->value) {
@@ -293,7 +325,7 @@ class MentorshipController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function buildCreatePayload(User $student, User $alumni, ?string $requestMessage): array
+    private function buildCreatePayload(User $student, User $alumni, string $title, string $requestMessage): array
     {
         $payload = [
             'student_id' => $student->id,
@@ -310,9 +342,10 @@ class MentorshipController extends Controller
         }
 
         if (Schema::hasColumn('mentorship_requests', 'topic')) {
-            $payload['topic'] = $requestMessage !== null && trim($requestMessage) !== ''
-                ? Str::limit($requestMessage, 200, '')
-                : 'Mentorship request';
+            $payload['topic'] = Str::limit($title, 200, '');
+        } elseif (Schema::hasColumn('mentorship_requests', 'request_message')) {
+            // Keep title information even if dedicated topic field doesn't exist.
+            $payload['request_message'] = $title."\n\n".$requestMessage;
         }
 
         if (Schema::hasColumn('mentorship_requests', 'requested_at')) {
