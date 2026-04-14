@@ -46,15 +46,19 @@ const props = defineProps<{
 }>();
 
 type StudentSection = 'available' | 'request' | 'accepted';
+type AlumniSection = 'incoming' | 'accepted';
 
 const selectedAlumniId = ref<number | null>(null);
 const requestDialogOpen = ref(false);
 const activeStudentSection = ref<StudentSection>('available');
+const activeAlumniSection = ref<AlumniSection>('incoming');
 const selectedAlumni = computed(() =>
     props.available_alumni.find((item) => item.id === selectedAlumniId.value) ?? null,
 );
 const requestedItems = computed(() => props.requests.outgoing.filter((item) => item.status !== 'accepted'));
 const acceptedItems = computed(() => props.requests.outgoing.filter((item) => item.status === 'accepted'));
+const incomingItems = computed(() => props.requests.incoming.filter((item) => item.status !== 'accepted'));
+const acceptedIncomingItems = computed(() => props.requests.incoming.filter((item) => item.status === 'accepted'));
 
 const openRequestDialog = (id: number) => {
     selectedAlumniId.value = id;
@@ -109,6 +113,33 @@ const openRequestDialog = (id: number) => {
             </button>
         </div>
 
+        <div v-if="role === 'alumni'" class="inline-flex rounded-lg border bg-card p-1">
+            <button
+                type="button"
+                class="rounded-md px-3 py-1.5 text-sm transition"
+                :class="
+                    activeAlumniSection === 'incoming'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                "
+                @click="activeAlumniSection = 'incoming'"
+            >
+                Incoming requests
+            </button>
+            <button
+                type="button"
+                class="rounded-md px-3 py-1.5 text-sm transition"
+                :class="
+                    activeAlumniSection === 'accepted'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                "
+                @click="activeAlumniSection = 'accepted'"
+            >
+                Accepted
+            </button>
+        </div>
+
         <section v-if="role === 'student' && activeStudentSection === 'available'" class="space-y-3">
             <h2 class="text-base font-medium">Available alumni mentors</h2>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -157,11 +188,19 @@ const openRequestDialog = (id: number) => {
             </p>
         </section>
 
-        <section v-if="role === 'alumni'" class="space-y-3">
+        <section v-if="role === 'alumni' && activeAlumniSection === 'incoming'" class="space-y-3">
             <h2 class="text-base font-medium">Incoming requests</h2>
-            <RequestCard v-for="item in requests.incoming" :key="item.id" :item="item" :role="role" />
-            <p v-if="requests.incoming.length === 0" class="text-sm text-muted-foreground">
+            <RequestCard v-for="item in incomingItems" :key="item.id" :item="item" :role="role" />
+            <p v-if="incomingItems.length === 0" class="text-sm text-muted-foreground">
                 You have no incoming requests.
+            </p>
+        </section>
+
+        <section v-if="role === 'alumni' && activeAlumniSection === 'accepted'" class="space-y-3">
+            <h2 class="text-base font-medium">Accepted</h2>
+            <RequestCard v-for="item in acceptedIncomingItems" :key="item.id" :item="item" :role="role" />
+            <p v-if="acceptedIncomingItems.length === 0" class="text-sm text-muted-foreground">
+                You do not have accepted mentorships yet.
             </p>
         </section>
     </div>
