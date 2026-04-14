@@ -21,7 +21,7 @@ type MentorshipMessage = {
     sender: UserRef;
 };
 
-const props = defineProps<{
+defineProps<{
     request: MentorshipRequest;
     messages: MentorshipMessage[];
     current_user_id: number;

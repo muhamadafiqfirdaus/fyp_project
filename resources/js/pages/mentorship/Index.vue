@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import AvailableMentorCard from '@/components/mentorship/AvailableMentorCard.vue';
+import { computed, onMounted, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
+import AvailableMentorCard from '@/components/mentorship/AvailableMentorCard.vue';
 import RequestCard from '@/components/mentorship/RequestCard.vue';
 import RequestForm from '@/components/mentorship/RequestForm.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -82,6 +82,7 @@ onMounted(() => {
     }
 
     const found = props.available_alumni.some((item) => item.id === mentorId);
+
     if (!found) {
         return;
     }
