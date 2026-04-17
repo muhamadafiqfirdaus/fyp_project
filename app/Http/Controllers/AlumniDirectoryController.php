@@ -30,6 +30,7 @@ class AlumniDirectoryController extends Controller
             ->where('role', UserRole::Alumni->value)
             ->where('status', UserStatus::Active->value)
             ->with('alumniProfile');
+
         $hasMentorshipColumn = Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship');
 
         if ($filters['search'] !== '') {
@@ -80,7 +81,7 @@ class AlumniDirectoryController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        $alumni->setCollection($alumni->getCollection()->map(function (User $alumniUser): array {
+        $alumni->setCollection($alumni->getCollection()->map(function (User $alumniUser) use ($hasMentorshipColumn): array {
             $profile = $alumniUser->alumniProfile;
             $graduationYear = $alumniUser->graduation_year;
 
@@ -100,7 +101,9 @@ class AlumniDirectoryController extends Controller
                 'job_title' => $profile?->job_title,
                 'company' => $profile?->current_company ?? $profile?->company,
                 'graduation_year' => $graduationYear,
-                'is_open_to_mentorship' => (bool) ($profile?->is_open_to_mentorship ?? false),
+                'is_open_to_mentorship' => $hasMentorshipColumn
+                    ? (bool) ($profile?->is_open_to_mentorship ?? false)
+                    : true,
                 'profile_photo_url' => $profilePhotoPath ? Storage::disk('public')->url($profilePhotoPath) : null,
                 'show_url' => route('alumni-directory.show', $alumniUser),
             ];
@@ -153,6 +156,15 @@ class AlumniDirectoryController extends Controller
         }
 
         $viewer = $request->user();
+        $hasMentorshipColumn = Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship');
+        $viewerRole = $viewer === null
+            ? null
+            : (is_string($viewer->role) ? $viewer->role : $viewer->role->value);
+        $canRequestMentorship = $viewerRole === UserRole::Student->value
+            && ($hasMentorshipColumn ? (bool) ($profile?->is_open_to_mentorship ?? false) : true)
+            && $viewer !== null
+            && ! $viewer->is($user);
+
         if ($viewer !== null && ! $viewer->is($user)) {
             $pointsLogService->awardOncePerDay(
                 user: $viewer,
@@ -177,9 +189,14 @@ class AlumniDirectoryController extends Controller
                 'company' => $profile?->current_company ?? $profile?->company,
                 'bio' => $profile?->bio,
                 'linkedin_url' => $profile?->linkedin_url,
-                'is_open_to_mentorship' => (bool) ($profile?->is_open_to_mentorship ?? false),
+                'is_open_to_mentorship' => $hasMentorshipColumn
+                    ? (bool) ($profile?->is_open_to_mentorship ?? false)
+                    : true,
                 'profile_photo_url' => $profile?->profile_photo_path
                     ? Storage::disk('public')->url($profile->profile_photo_path)
+                    : null,
+                'mentorship_url' => $canRequestMentorship
+                    ? route('mentorship.index', ['mentor' => $user->id])
                     : null,
             ],
         ]);
