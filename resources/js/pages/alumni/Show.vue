@@ -16,6 +16,7 @@ defineProps<{
         linkedin_url: string | null;
         is_open_to_mentorship: boolean;
         profile_photo_url: string | null;
+        mentorship_url: string | null;
     };
 }>();
 
@@ -89,6 +90,13 @@ defineOptions({
             </div>
 
             <div class="mt-6">
+                <Link
+                    v-if="alumni.mentorship_url"
+                    :href="alumni.mentorship_url"
+                    class="mr-4 text-sm font-medium text-primary underline underline-offset-4"
+                >
+                    Request mentorship
+                </Link>
                 <Link href="/alumni-directory" class="text-sm font-medium text-primary underline underline-offset-4">
                     Back to directory
                 </Link>
