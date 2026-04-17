@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Heading from '@/components/Heading.vue';
 import MessageThread from '@/components/mentorship/MessageThread.vue';
+import { Head } from '@inertiajs/vue3';
 
 type UserRef = {
     id: number | null;
@@ -45,6 +46,8 @@ defineOptions({
 </script>
 
 <template>
+    <Head title="Mentorship messages" />
+
     <div class="space-y-6 px-4 py-6 md:px-6">
         <Heading
             title="Mentorship messages"
