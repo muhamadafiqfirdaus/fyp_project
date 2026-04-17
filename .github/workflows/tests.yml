@@ -50,6 +50,9 @@ jobs:
         run: php artisan key:generate
 
       - name: Generate Wayfinder Types
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
         run: php artisan wayfinder:generate --with-form -vvv
 
       - name: Build Assets
