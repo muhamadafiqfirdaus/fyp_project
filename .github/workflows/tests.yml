@@ -49,7 +49,12 @@ jobs:
       - name: Generate Application Key
         run: php artisan key:generate
 
+      - name: Generate Wayfinder Types
+        run: php artisan wayfinder:generate --with-form -vvv
+
       - name: Build Assets
+        env:
+          WAYFINDER_VITE_GENERATE: 'false'
         run: npm run build
 
       - name: Tests

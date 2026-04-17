@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
+const shouldRunWayfinderGenerate = process.env.WAYFINDER_VITE_GENERATE !== 'false';
+
 export default defineConfig({
     plugins: [
         laravel({
@@ -21,8 +23,12 @@ export default defineConfig({
                 },
             },
         }),
-        wayfinder({
-            formVariants: true,
-        }),
+        ...(shouldRunWayfinderGenerate
+            ? [
+                  wayfinder({
+                      formVariants: true,
+                  }),
+              ]
+            : []),
     ],
 });
