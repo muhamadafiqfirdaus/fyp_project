@@ -24,6 +24,7 @@ test('new users can register', function () {
         'email' => 'test@example.com',
         'role' => UserRole::Alumni->value,
         'graduation_year' => '2024',
+        'national_id' => '901231-10-1234',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
@@ -40,6 +41,8 @@ test('new users can register', function () {
     expect($user?->first_name)->toBe('Test');
     expect($user?->last_name)->toBe('User');
     expect($user?->graduation_year)->toBe(2024);
+    expect($user?->national_id)->toBe('901231-10-1234');
+    expect($user?->passport_number)->toBeNull();
     expect($user?->name)->toBe('Test User');
 });
 
@@ -49,12 +52,28 @@ test('alumni registration requires graduation year', function () {
         'last_name' => 'WithoutYear',
         'email' => 'alumni@example.com',
         'role' => UserRole::Alumni->value,
+        'national_id' => '901231-10-9999',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $response->assertRedirect(route('register'));
     $response->assertSessionHasErrors('graduation_year');
+});
+
+test('alumni registration requires national id or passport number', function () {
+    $response = $this->from(route('register'))->post(route('register.store'), [
+        'first_name' => 'Alumni',
+        'last_name' => 'NoIdentity',
+        'email' => 'alumni-no-id@example.com',
+        'role' => UserRole::Alumni->value,
+        'graduation_year' => '2022',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertRedirect(route('register'));
+    $response->assertSessionHasErrors(['national_id', 'passport_number']);
 });
 
 test('student registration requires MMU student email', function () {

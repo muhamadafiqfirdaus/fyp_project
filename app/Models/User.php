@@ -24,6 +24,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'role',
     'status',
     'graduation_year',
+    'national_id',
+    'passport_number',
     'company_name',
     'support_document_path',
     'company_logo_path',

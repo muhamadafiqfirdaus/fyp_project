@@ -36,6 +36,8 @@ class UserApprovalController extends Controller
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
                 'graduation_year' => $user->graduation_year,
+                'national_id' => $user->national_id,
+                'passport_number' => $user->passport_number,
                 'company_name' => $user->company_name,
                 'support_document_path' => $user->support_document_path,
                 'support_document_url' => $user->support_document_path

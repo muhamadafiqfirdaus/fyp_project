@@ -23,6 +23,8 @@ type UserApproval = {
     first_name: string | null;
     last_name: string | null;
     graduation_year: number | null;
+    national_id: string | null;
+    passport_number: string | null;
     company_name: string | null;
     support_document_path: string | null;
     support_document_url: string | null;
@@ -259,6 +261,14 @@ const openReview = (user: UserApproval) => {
                     <div class="grid grid-cols-[140px_1fr] gap-2">
                         <span class="text-muted-foreground">Graduation year</span>
                         <span>{{ selectedUser.graduation_year ?? '-' }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">National ID</span>
+                        <span>{{ selectedUser.national_id ?? '-' }}</span>
+                    </div>
+                    <div class="grid grid-cols-[140px_1fr] gap-2">
+                        <span class="text-muted-foreground">Passport number</span>
+                        <span>{{ selectedUser.passport_number ?? '-' }}</span>
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
                         <span class="text-muted-foreground">Company</span>
