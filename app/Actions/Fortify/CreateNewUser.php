@@ -53,6 +53,18 @@ class CreateNewUser implements CreatesNewUsers
                 'max:'.((int) now()->format('Y') + 1),
                 Rule::requiredIf(fn (): bool => ($input['role'] ?? null) === UserRole::Alumni->value),
             ],
+            'national_id' => [
+                'nullable',
+                'string',
+                'max:64',
+                Rule::requiredIf(fn (): bool => ($input['role'] ?? null) === UserRole::Alumni->value && blank($input['passport_number'] ?? null)),
+            ],
+            'passport_number' => [
+                'nullable',
+                'string',
+                'max:64',
+                Rule::requiredIf(fn (): bool => ($input['role'] ?? null) === UserRole::Alumni->value && blank($input['national_id'] ?? null)),
+            ],
             'company_name' => [
                 'nullable',
                 'string',
@@ -88,6 +100,8 @@ class CreateNewUser implements CreatesNewUsers
             'role' => $validated['role'],
             'status' => UserStatus::Pending->value,
             'graduation_year' => $validated['graduation_year'] ?? null,
+            'national_id' => $validated['national_id'] ?? null,
+            'passport_number' => $validated['passport_number'] ?? null,
             'company_name' => $validated['company_name'] ?? null,
             'support_document_path' => $supportDocumentPath,
         ]);
