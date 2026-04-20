@@ -55,8 +55,10 @@ const updateStatus = (status: 'accepted' | 'rejected') => {
             </span>
         </div>
 
-        <p class="mt-3 text-sm font-medium">{{ item.title || 'No title provided.' }}</p>
-        <p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+        <p class="mt-3 text-sm font-medium">
+            {{ item.title || 'No title provided.' }}
+        </p>
+        <p class="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">
             {{ item.request_message || 'No message provided.' }}
         </p>
 
@@ -89,4 +91,3 @@ const updateStatus = (status: 'accepted' | 'rejected') => {
         </div>
     </article>
 </template>
-

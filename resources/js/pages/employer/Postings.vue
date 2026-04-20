@@ -28,9 +28,15 @@ type Props = {
 };
 
 const props = defineProps<Props>();
-const pendingPostings = computed(() => props.postings.filter((posting) => posting.status === 'pending'));
-const approvedPostings = computed(() => props.postings.filter((posting) => posting.status === 'approved'));
-const rejectedPostings = computed(() => props.postings.filter((posting) => posting.status === 'rejected'));
+const pendingPostings = computed(() =>
+    props.postings.filter((posting) => posting.status === 'pending'),
+);
+const approvedPostings = computed(() =>
+    props.postings.filter((posting) => posting.status === 'approved'),
+);
+const rejectedPostings = computed(() =>
+    props.postings.filter((posting) => posting.status === 'rejected'),
+);
 
 const editingId = ref<number | null>(null);
 
@@ -161,12 +167,21 @@ defineOptions({
 
                     <div class="grid gap-2">
                         <Label for="application_url">Application URL</Label>
-                        <Input id="application_url" v-model="createForm.application_url" />
-                        <InputError :message="createForm.errors.application_url" />
+                        <Input
+                            id="application_url"
+                            v-model="createForm.application_url"
+                        />
+                        <InputError
+                            :message="createForm.errors.application_url"
+                        />
                     </div>
                 </div>
 
-                <Button type="submit" class="w-full sm:w-auto" :disabled="createForm.processing">
+                <Button
+                    type="submit"
+                    class="w-full sm:w-auto"
+                    :disabled="createForm.processing"
+                >
                     Publish posting
                 </Button>
             </form>
@@ -180,18 +195,28 @@ defineOptions({
                 class="rounded-lg border bg-card p-4 md:p-5"
             >
                 <div v-if="editingId !== posting.id" class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-base font-medium">{{ posting.title }}</h3>
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h3 class="text-base font-medium">
+                            {{ posting.title }}
+                        </h3>
                         <div class="flex items-center gap-2">
-                            <span class="rounded-md bg-secondary px-2 py-1 text-xs capitalize">
+                            <span
+                                class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
+                            >
                                 {{ posting.type }}
                             </span>
-                            <span class="rounded-md border px-2 py-1 text-xs capitalize">
+                            <span
+                                class="rounded-md border px-2 py-1 text-xs capitalize"
+                            >
                                 {{ posting.status }}
                             </span>
                         </div>
                     </div>
-                    <p class="whitespace-pre-wrap text-sm text-muted-foreground">
+                    <p
+                        class="text-sm whitespace-pre-wrap text-muted-foreground"
+                    >
                         {{ posting.description }}
                     </p>
                     <p class="text-sm">
@@ -211,7 +236,11 @@ defineOptions({
                         <span v-else>-</span>
                     </p>
                     <div class="flex flex-wrap gap-2">
-                        <Button type="button" size="sm" @click="startEdit(posting)">
+                        <Button
+                            type="button"
+                            size="sm"
+                            @click="startEdit(posting)"
+                        >
                             Edit
                         </Button>
                         <Button
@@ -225,7 +254,11 @@ defineOptions({
                     </div>
                 </div>
 
-                <form v-else class="grid gap-4" @submit.prevent="submitEdit(posting)">
+                <form
+                    v-else
+                    class="grid gap-4"
+                    @submit.prevent="submitEdit(posting)"
+                >
                     <div class="grid gap-2">
                         <Label>Type</Label>
                         <select
@@ -263,15 +296,26 @@ defineOptions({
                         <div class="grid gap-2">
                             <Label>Application URL</Label>
                             <Input v-model="editForm.application_url" />
-                            <InputError :message="editForm.errors.application_url" />
+                            <InputError
+                                :message="editForm.errors.application_url"
+                            />
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        <Button type="submit" size="sm" :disabled="editForm.processing">
+                        <Button
+                            type="submit"
+                            size="sm"
+                            :disabled="editForm.processing"
+                        >
                             Save changes
                         </Button>
-                        <Button type="button" size="sm" variant="secondary" @click="cancelEdit">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            @click="cancelEdit"
+                        >
                             Cancel
                         </Button>
                     </div>
@@ -293,18 +337,28 @@ defineOptions({
                 class="rounded-lg border bg-card p-4 md:p-5"
             >
                 <div v-if="editingId !== posting.id" class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-base font-medium">{{ posting.title }}</h3>
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h3 class="text-base font-medium">
+                            {{ posting.title }}
+                        </h3>
                         <div class="flex items-center gap-2">
-                            <span class="rounded-md bg-secondary px-2 py-1 text-xs capitalize">
+                            <span
+                                class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
+                            >
                                 {{ posting.type }}
                             </span>
-                            <span class="rounded-md border px-2 py-1 text-xs capitalize">
+                            <span
+                                class="rounded-md border px-2 py-1 text-xs capitalize"
+                            >
                                 {{ posting.status }}
                             </span>
                         </div>
                     </div>
-                    <p class="whitespace-pre-wrap text-sm text-muted-foreground">
+                    <p
+                        class="text-sm whitespace-pre-wrap text-muted-foreground"
+                    >
                         {{ posting.description }}
                     </p>
                     <p class="text-sm">
@@ -324,7 +378,11 @@ defineOptions({
                         <span v-else>-</span>
                     </p>
                     <div class="flex flex-wrap gap-2">
-                        <Button type="button" size="sm" @click="startEdit(posting)">
+                        <Button
+                            type="button"
+                            size="sm"
+                            @click="startEdit(posting)"
+                        >
                             Edit
                         </Button>
                         <Button
@@ -338,7 +396,11 @@ defineOptions({
                     </div>
                 </div>
 
-                <form v-else class="grid gap-4" @submit.prevent="submitEdit(posting)">
+                <form
+                    v-else
+                    class="grid gap-4"
+                    @submit.prevent="submitEdit(posting)"
+                >
                     <div class="grid gap-2">
                         <Label>Type</Label>
                         <select
@@ -376,15 +438,26 @@ defineOptions({
                         <div class="grid gap-2">
                             <Label>Application URL</Label>
                             <Input v-model="editForm.application_url" />
-                            <InputError :message="editForm.errors.application_url" />
+                            <InputError
+                                :message="editForm.errors.application_url"
+                            />
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        <Button type="submit" size="sm" :disabled="editForm.processing">
+                        <Button
+                            type="submit"
+                            size="sm"
+                            :disabled="editForm.processing"
+                        >
                             Save changes
                         </Button>
-                        <Button type="button" size="sm" variant="secondary" @click="cancelEdit">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            @click="cancelEdit"
+                        >
                             Cancel
                         </Button>
                     </div>
@@ -407,18 +480,28 @@ defineOptions({
                 class="rounded-lg border bg-card p-4 md:p-5"
             >
                 <div v-if="editingId !== posting.id" class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-base font-medium">{{ posting.title }}</h3>
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h3 class="text-base font-medium">
+                            {{ posting.title }}
+                        </h3>
                         <div class="flex items-center gap-2">
-                            <span class="rounded-md bg-secondary px-2 py-1 text-xs capitalize">
+                            <span
+                                class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
+                            >
                                 {{ posting.type }}
                             </span>
-                            <span class="rounded-md border px-2 py-1 text-xs capitalize">
+                            <span
+                                class="rounded-md border px-2 py-1 text-xs capitalize"
+                            >
                                 {{ posting.status }}
                             </span>
                         </div>
                     </div>
-                    <p class="whitespace-pre-wrap text-sm text-muted-foreground">
+                    <p
+                        class="text-sm whitespace-pre-wrap text-muted-foreground"
+                    >
                         {{ posting.description }}
                     </p>
                     <p class="text-sm">
@@ -437,12 +520,18 @@ defineOptions({
                         </a>
                         <span v-else>-</span>
                     </p>
-                    <p class="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                    <p
+                        class="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+                    >
                         <span class="font-medium">Admin rejection reason:</span>
                         {{ posting.rejection_reason || 'No reason provided.' }}
                     </p>
                     <div class="flex flex-wrap gap-2">
-                        <Button type="button" size="sm" @click="startEdit(posting)">
+                        <Button
+                            type="button"
+                            size="sm"
+                            @click="startEdit(posting)"
+                        >
                             Edit
                         </Button>
                         <Button
@@ -456,7 +545,11 @@ defineOptions({
                     </div>
                 </div>
 
-                <form v-else class="grid gap-4" @submit.prevent="submitEdit(posting)">
+                <form
+                    v-else
+                    class="grid gap-4"
+                    @submit.prevent="submitEdit(posting)"
+                >
                     <div class="grid gap-2">
                         <Label>Type</Label>
                         <select
@@ -494,15 +587,26 @@ defineOptions({
                         <div class="grid gap-2">
                             <Label>Application URL</Label>
                             <Input v-model="editForm.application_url" />
-                            <InputError :message="editForm.errors.application_url" />
+                            <InputError
+                                :message="editForm.errors.application_url"
+                            />
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        <Button type="submit" size="sm" :disabled="editForm.processing">
+                        <Button
+                            type="submit"
+                            size="sm"
+                            :disabled="editForm.processing"
+                        >
                             Save changes
                         </Button>
-                        <Button type="button" size="sm" variant="secondary" @click="cancelEdit">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            @click="cancelEdit"
+                        >
                             Cancel
                         </Button>
                     </div>

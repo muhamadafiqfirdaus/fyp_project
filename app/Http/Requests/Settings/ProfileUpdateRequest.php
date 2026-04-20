@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Enums\UserRole;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;

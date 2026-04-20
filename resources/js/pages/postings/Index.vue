@@ -66,9 +66,14 @@ defineOptions({
         />
 
         <section class="rounded-lg border bg-card p-4 md:p-5">
-            <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="submitSearch">
+            <form
+                class="flex flex-col gap-3 sm:flex-row sm:items-end"
+                @submit.prevent="submitSearch"
+            >
                 <div class="grid flex-1 gap-2">
-                    <label for="search" class="text-sm font-medium">Search jobs & internships</label>
+                    <label for="search" class="text-sm font-medium"
+                        >Search jobs & internships</label
+                    >
                     <Input
                         id="search"
                         v-model="searchForm.search"
@@ -77,7 +82,12 @@ defineOptions({
                 </div>
                 <div class="flex gap-2">
                     <Button type="submit">Search</Button>
-                    <Button type="button" variant="secondary" @click="clearSearch">Clear</Button>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        @click="clearSearch"
+                        >Clear</Button
+                    >
                 </div>
             </form>
         </section>
@@ -100,7 +110,9 @@ defineOptions({
                         />
                     </div>
                     <h2 class="text-base font-medium">{{ posting.title }}</h2>
-                    <span class="rounded-md bg-secondary px-2 py-1 text-xs capitalize">
+                    <span
+                        class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
+                    >
                         {{ posting.type }}
                     </span>
                 </div>

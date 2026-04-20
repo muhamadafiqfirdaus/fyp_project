@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { Head } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import MessageThread from '@/components/mentorship/MessageThread.vue';
-import { Head } from '@inertiajs/vue3';
 
 type UserRef = {
     id: number | null;
@@ -62,4 +62,3 @@ defineOptions({
         />
     </div>
 </template>
-

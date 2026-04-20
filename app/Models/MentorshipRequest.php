@@ -74,4 +74,3 @@ class MentorshipRequest extends Model
         return $this->hasMany(MentorshipMessage::class, $foreignKey, $this->getKeyName());
     }
 }
-

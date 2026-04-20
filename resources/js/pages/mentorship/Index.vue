@@ -5,7 +5,13 @@ import Heading from '@/components/Heading.vue';
 import AvailableMentorCard from '@/components/mentorship/AvailableMentorCard.vue';
 import RequestCard from '@/components/mentorship/RequestCard.vue';
 import RequestForm from '@/components/mentorship/RequestForm.vue';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 type UserRef = {
     id: number | null;
@@ -56,13 +62,24 @@ const selectedAlumniId = ref<number | null>(null);
 const requestDialogOpen = ref(false);
 const activeStudentSection = ref<StudentSection>('available');
 const activeAlumniSection = ref<AlumniSection>('incoming');
-const selectedAlumni = computed(() =>
-    props.available_alumni.find((item) => item.id === selectedAlumniId.value) ?? null,
+const selectedAlumni = computed(
+    () =>
+        props.available_alumni.find(
+            (item) => item.id === selectedAlumniId.value,
+        ) ?? null,
 );
-const requestedItems = computed(() => props.requests.outgoing.filter((item) => item.status !== 'accepted'));
-const acceptedItems = computed(() => props.requests.outgoing.filter((item) => item.status === 'accepted'));
-const incomingItems = computed(() => props.requests.incoming.filter((item) => item.status === 'pending'));
-const acceptedIncomingItems = computed(() => props.requests.incoming.filter((item) => item.status === 'accepted'));
+const requestedItems = computed(() =>
+    props.requests.outgoing.filter((item) => item.status !== 'accepted'),
+);
+const acceptedItems = computed(() =>
+    props.requests.outgoing.filter((item) => item.status === 'accepted'),
+);
+const incomingItems = computed(() =>
+    props.requests.incoming.filter((item) => item.status === 'pending'),
+);
+const acceptedIncomingItems = computed(() =>
+    props.requests.incoming.filter((item) => item.status === 'accepted'),
+);
 
 const openRequestDialog = (id: number) => {
     selectedAlumniId.value = id;
@@ -75,7 +92,10 @@ onMounted(() => {
     }
 
     const currentUrl = new URL(page.url, window.location.origin);
-    const mentorId = Number.parseInt(currentUrl.searchParams.get('mentor') ?? '', 10);
+    const mentorId = Number.parseInt(
+        currentUrl.searchParams.get('mentor') ?? '',
+        10,
+    );
 
     if (Number.isNaN(mentorId)) {
         return;
@@ -111,11 +131,17 @@ defineOptions({
             variant="small"
         />
 
-        <p v-if="status" class="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-primary">
+        <p
+            v-if="status"
+            class="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-primary"
+        >
             {{ status }}
         </p>
 
-        <div v-if="role === 'student'" class="inline-flex rounded-lg border bg-card p-1">
+        <div
+            v-if="role === 'student'"
+            class="inline-flex rounded-lg border bg-card p-1"
+        >
             <button
                 type="button"
                 class="rounded-md px-3 py-1.5 text-sm transition"
@@ -154,7 +180,10 @@ defineOptions({
             </button>
         </div>
 
-        <div v-if="role === 'alumni'" class="inline-flex rounded-lg border bg-card p-1">
+        <div
+            v-if="role === 'alumni'"
+            class="inline-flex rounded-lg border bg-card p-1"
+        >
             <button
                 type="button"
                 class="rounded-md px-3 py-1.5 text-sm transition"
@@ -181,7 +210,10 @@ defineOptions({
             </button>
         </div>
 
-        <section v-if="role === 'student' && activeStudentSection === 'available'" class="space-y-3">
+        <section
+            v-if="role === 'student' && activeStudentSection === 'available'"
+            class="space-y-3"
+        >
             <h2 class="text-base font-medium">Available alumni mentors</h2>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <AvailableMentorCard
@@ -192,7 +224,10 @@ defineOptions({
                     @select="openRequestDialog"
                 />
             </div>
-            <p v-if="available_alumni.length === 0" class="text-sm text-muted-foreground">
+            <p
+                v-if="available_alumni.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 No alumni are currently marked as available for mentorship.
             </p>
         </section>
@@ -202,7 +237,8 @@ defineOptions({
                 <DialogHeader>
                     <DialogTitle>Request mentorship</DialogTitle>
                     <DialogDescription>
-                        Send your request to {{ selectedAlumni?.name || 'selected alumni' }}.
+                        Send your request to
+                        {{ selectedAlumni?.name || 'selected alumni' }}.
                     </DialogDescription>
                 </DialogHeader>
                 <RequestForm
@@ -213,37 +249,80 @@ defineOptions({
             </DialogContent>
         </Dialog>
 
-        <section v-if="role === 'student' && activeStudentSection === 'request'" class="space-y-3">
+        <section
+            v-if="role === 'student' && activeStudentSection === 'request'"
+            class="space-y-3"
+        >
             <h2 class="text-base font-medium">Request</h2>
-            <RequestCard v-for="item in requestedItems" :key="item.id" :item="item" :role="role" />
-            <p v-if="requestedItems.length === 0" class="text-sm text-muted-foreground">
+            <RequestCard
+                v-for="item in requestedItems"
+                :key="item.id"
+                :item="item"
+                :role="role"
+            />
+            <p
+                v-if="requestedItems.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 You have no pending or rejected requests.
             </p>
         </section>
 
-        <section v-if="role === 'student' && activeStudentSection === 'accepted'" class="space-y-3">
+        <section
+            v-if="role === 'student' && activeStudentSection === 'accepted'"
+            class="space-y-3"
+        >
             <h2 class="text-base font-medium">Accepted</h2>
-            <RequestCard v-for="item in acceptedItems" :key="item.id" :item="item" :role="role" />
-            <p v-if="acceptedItems.length === 0" class="text-sm text-muted-foreground">
+            <RequestCard
+                v-for="item in acceptedItems"
+                :key="item.id"
+                :item="item"
+                :role="role"
+            />
+            <p
+                v-if="acceptedItems.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 You do not have accepted mentors yet.
             </p>
         </section>
 
-        <section v-if="role === 'alumni' && activeAlumniSection === 'incoming'" class="space-y-3">
+        <section
+            v-if="role === 'alumni' && activeAlumniSection === 'incoming'"
+            class="space-y-3"
+        >
             <h2 class="text-base font-medium">Incoming requests</h2>
-            <RequestCard v-for="item in incomingItems" :key="item.id" :item="item" :role="role" />
-            <p v-if="incomingItems.length === 0" class="text-sm text-muted-foreground">
+            <RequestCard
+                v-for="item in incomingItems"
+                :key="item.id"
+                :item="item"
+                :role="role"
+            />
+            <p
+                v-if="incomingItems.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 You have no incoming requests.
             </p>
         </section>
 
-        <section v-if="role === 'alumni' && activeAlumniSection === 'accepted'" class="space-y-3">
+        <section
+            v-if="role === 'alumni' && activeAlumniSection === 'accepted'"
+            class="space-y-3"
+        >
             <h2 class="text-base font-medium">Accepted</h2>
-            <RequestCard v-for="item in acceptedIncomingItems" :key="item.id" :item="item" :role="role" />
-            <p v-if="acceptedIncomingItems.length === 0" class="text-sm text-muted-foreground">
+            <RequestCard
+                v-for="item in acceptedIncomingItems"
+                :key="item.id"
+                :item="item"
+                :role="role"
+            />
+            <p
+                v-if="acceptedIncomingItems.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 You do not have accepted mentorships yet.
             </p>
         </section>
     </div>
 </template>
-

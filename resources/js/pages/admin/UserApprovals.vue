@@ -256,10 +256,14 @@ const openReview = (user: UserApproval) => {
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
                         <span class="text-muted-foreground">Status</span>
-                        <span class="capitalize">{{ selectedUser.status }}</span>
+                        <span class="capitalize">{{
+                            selectedUser.status
+                        }}</span>
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
-                        <span class="text-muted-foreground">Graduation year</span>
+                        <span class="text-muted-foreground"
+                            >Graduation year</span
+                        >
                         <span>{{ selectedUser.graduation_year ?? '-' }}</span>
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
@@ -267,7 +271,9 @@ const openReview = (user: UserApproval) => {
                         <span>{{ selectedUser.national_id ?? '-' }}</span>
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
-                        <span class="text-muted-foreground">Passport number</span>
+                        <span class="text-muted-foreground"
+                            >Passport number</span
+                        >
                         <span>{{ selectedUser.passport_number ?? '-' }}</span>
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
@@ -275,7 +281,9 @@ const openReview = (user: UserApproval) => {
                         <span>{{ selectedUser.company_name ?? '-' }}</span>
                     </div>
                     <div class="grid grid-cols-[140px_1fr] gap-2">
-                        <span class="text-muted-foreground">Support document</span>
+                        <span class="text-muted-foreground"
+                            >Support document</span
+                        >
                         <span>
                             <a
                                 v-if="selectedUser.support_document_url"

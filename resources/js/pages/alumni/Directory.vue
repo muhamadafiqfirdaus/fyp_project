@@ -42,7 +42,10 @@ const applyFilters = (query: {
     year?: string;
     mentorship?: string;
 }) => {
-    router.get('/alumni-directory', query, { preserveState: true, replace: true });
+    router.get('/alumni-directory', query, {
+        preserveState: true,
+        replace: true,
+    });
 };
 
 const changePage = (url: string | null) => {
@@ -50,7 +53,11 @@ const changePage = (url: string | null) => {
         return;
     }
 
-    router.get(url, {}, { preserveState: true, preserveScroll: true, replace: true });
+    router.get(
+        url,
+        {},
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
 };
 
 defineOptions({
@@ -69,12 +76,19 @@ defineOptions({
     <Head title="Alumni directory" />
 
     <div class="space-y-6 p-4">
-        <Heading title="Alumni directory" description="Find alumni by name, company, field, and mentorship availability." />
+        <Heading
+            title="Alumni directory"
+            description="Find alumni by name, company, field, and mentorship availability."
+        />
 
         <SearchFilters :initial-filters="filters" @apply="applyFilters" />
 
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <AlumniCard v-for="item in alumni.data" :key="item.id" :alumni="item" />
+            <AlumniCard
+                v-for="item in alumni.data"
+                :key="item.id"
+                :alumni="item"
+            />
 
             <div
                 v-if="alumni.data.length === 0"
@@ -84,9 +98,12 @@ defineOptions({
             </div>
         </section>
 
-        <section class="flex items-center justify-between rounded-lg border bg-card p-4">
+        <section
+            class="flex items-center justify-between rounded-lg border bg-card p-4"
+        >
             <p class="text-sm text-muted-foreground">
-                Showing page {{ alumni.current_page }} of {{ alumni.last_page }} ({{ alumni.total }} records)
+                Showing page {{ alumni.current_page }} of
+                {{ alumni.last_page }} ({{ alumni.total }} records)
             </p>
             <div class="flex gap-2">
                 <Button

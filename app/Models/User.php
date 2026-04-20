@@ -61,6 +61,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Get events created by this user.
+     */
+    public function createdEvents(): HasMany
+    {
+        return $this->hasMany(Event::class, 'created_by');
+    }
+
+    /**
+     * Get event registrations created by this user.
+     */
+    public function eventRegistrations(): HasMany
+    {
+        return $this->hasMany(EventRegistration::class);
+    }
+
+    /**
      * Get points log entries created for this user.
      */
     public function pointsLogs(): HasMany

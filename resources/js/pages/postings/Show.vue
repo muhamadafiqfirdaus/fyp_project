@@ -38,7 +38,10 @@ defineOptions({
     <Head :title="posting.title" />
 
     <div class="space-y-6 p-4">
-        <Heading :title="posting.title" description="Job & internship details" />
+        <Heading
+            :title="posting.title"
+            description="Job & internship details"
+        />
 
         <section class="rounded-lg border bg-card p-4 md:p-6">
             <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -52,7 +55,9 @@ defineOptions({
                         class="h-full w-full object-cover"
                     />
                 </div>
-                <span class="rounded-md bg-secondary px-2 py-1 text-xs capitalize">
+                <span
+                    class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
+                >
                     {{ posting.type }}
                 </span>
                 <span class="text-sm text-muted-foreground">
@@ -86,7 +91,10 @@ defineOptions({
             </div>
 
             <div class="mt-6">
-                <Link href="/postings" class="text-sm font-medium text-primary underline underline-offset-4">
+                <Link
+                    href="/postings"
+                    class="text-sm font-medium text-primary underline underline-offset-4"
+                >
                     Back to listings
                 </Link>
             </div>

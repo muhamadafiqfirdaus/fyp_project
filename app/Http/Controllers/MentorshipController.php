@@ -349,4 +349,3 @@ class MentorshipController extends Controller
         return is_string($role) ? $role : $role->value;
     }
 }
-

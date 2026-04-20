@@ -4,8 +4,8 @@ import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -85,8 +85,15 @@ defineProps<{
                     </div>
 
                     <div class="flex items-center justify-between">
-                        <Label for="remember" class="flex items-center space-x-3">
-                            <Checkbox id="remember" name="remember" :tabindex="3" />
+                        <Label
+                            for="remember"
+                            class="flex items-center space-x-3"
+                        >
+                            <Checkbox
+                                id="remember"
+                                name="remember"
+                                :tabindex="3"
+                            />
                             <span>Remember me</span>
                         </Label>
                     </div>
@@ -108,7 +115,9 @@ defineProps<{
                     v-if="canRegister"
                 >
                     Don't have an account?
-                    <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+                    <TextLink :href="register()" :tabindex="5"
+                        >Sign up</TextLink
+                    >
                     <span class="mx-1">·</span>
                     <TextLink href="/register/employer" :tabindex="6"
                         >Employer sign up</TextLink

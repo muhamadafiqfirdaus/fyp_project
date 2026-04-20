@@ -35,6 +35,7 @@ const validateFieldIds = (ids: string[]) => {
         if (!field.checkValidity()) {
             field.reportValidity();
             field.focus();
+
             return false;
         }
     }
@@ -86,7 +87,9 @@ defineOptions({
         <div class="rounded-md border border-border bg-card p-4">
             <div class="flex items-center justify-between text-sm">
                 <span class="font-medium">Registration steps</span>
-                <span class="text-muted-foreground">Step {{ currentStep }} of 2</span>
+                <span class="text-muted-foreground"
+                    >Step {{ currentStep }} of 2</span
+                >
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2">
                 <div
@@ -106,14 +109,18 @@ defineOptions({
                 <div class="grid grid-cols-2 gap-2">
                     <Button
                         type="button"
-                        :variant="selectedRole === 'student' ? 'default' : 'secondary'"
+                        :variant="
+                            selectedRole === 'student' ? 'default' : 'secondary'
+                        "
                         @click="selectedRole = 'student'"
                     >
                         Student
                     </Button>
                     <Button
                         type="button"
-                        :variant="selectedRole === 'alumni' ? 'default' : 'secondary'"
+                        :variant="
+                            selectedRole === 'alumni' ? 'default' : 'secondary'
+                        "
                         @click="selectedRole = 'alumni'"
                     >
                         Alumni
@@ -189,7 +196,10 @@ defineOptions({
                 <InputError :message="errors.graduation_year" />
             </div>
 
-            <div v-if="selectedRole === 'alumni'" class="grid gap-2 sm:grid-cols-2 sm:gap-4">
+            <div
+                v-if="selectedRole === 'alumni'"
+                class="grid gap-2 sm:grid-cols-2 sm:gap-4"
+            >
                 <div class="grid gap-2">
                     <Label for="national_id">National ID</Label>
                     <Input
@@ -214,12 +224,17 @@ defineOptions({
                     <InputError :message="errors.passport_number" />
                 </div>
             </div>
-            <p v-if="selectedRole === 'alumni'" class="text-xs text-muted-foreground">
+            <p
+                v-if="selectedRole === 'alumni'"
+                class="text-xs text-muted-foreground"
+            >
                 Alumni must provide either National ID or Passport number.
             </p>
 
             <div v-if="selectedRole === 'student'" class="grid gap-2">
-                <Label for="support_document">Student card / support document</Label>
+                <Label for="support_document"
+                    >Student card / support document</Label
+                >
                 <Input
                     id="support_document"
                     type="file"
@@ -228,7 +243,8 @@ defineOptions({
                     accept=".pdf,.jpg,.jpeg,.png"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Upload your student card or official student proof (PDF/JPG/PNG, max 5MB).
+                    Upload your student card or official student proof
+                    (PDF/JPG/PNG, max 5MB).
                 </p>
                 <InputError :message="errors.support_document" />
             </div>
@@ -275,7 +291,8 @@ defineOptions({
         <div class="rounded-md border p-4 text-sm">
             <p class="font-medium">Registering as an employer?</p>
             <p class="mt-1 text-muted-foreground">
-                Employers use a separate registration form with company verification.
+                Employers use a separate registration form with company
+                verification.
             </p>
             <TextLink href="/register/employer" class="mt-2 inline-block"
                 >Go to employer registration</TextLink
