@@ -75,7 +75,10 @@ const formatDateTime = (value: string | null) => {
         </header>
 
         <div class="max-h-[60vh] space-y-3 overflow-y-auto bg-muted/20 p-4">
-            <div v-if="!hasMessages" class="rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground">
+            <div
+                v-if="!hasMessages"
+                class="rounded-full bg-muted px-3 py-1 text-center text-xs text-muted-foreground"
+            >
                 No messages yet
             </div>
             <div v-else class="space-y-3">
@@ -88,22 +91,40 @@ const formatDateTime = (value: string | null) => {
                     }"
                 >
                     <div class="max-w-[85%] space-y-1">
-                        <div class="text-[11px] text-muted-foreground" :class="{ 'text-right': item.sender.id === currentUserId }">
-                            <span>{{ item.sender.id === currentUserId ? 'You' : (item.sender.name || 'Unknown') }}</span>
-                            <span v-if="item.created_at"> · {{ formatDateTime(item.created_at) }}</span>
+                        <div
+                            class="text-[11px] text-muted-foreground"
+                            :class="{
+                                'text-right': item.sender.id === currentUserId,
+                            }"
+                        >
+                            <span>{{
+                                item.sender.id === currentUserId
+                                    ? 'You'
+                                    : item.sender.name || 'Unknown'
+                            }}</span>
+                            <span v-if="item.created_at">
+                                · {{ formatDateTime(item.created_at) }}</span
+                            >
                         </div>
                         <div
                             class="rounded-2xl px-3 py-2 text-sm shadow-sm"
                             :class="{
-                                'bg-primary text-primary-foreground rounded-br-md': item.sender.id === currentUserId,
-                                'border bg-card text-foreground rounded-bl-md': item.sender.id !== currentUserId,
+                                'rounded-br-md bg-primary text-primary-foreground':
+                                    item.sender.id === currentUserId,
+                                'rounded-bl-md border bg-card text-foreground':
+                                    item.sender.id !== currentUserId,
                             }"
                         >
-                            <p class="whitespace-pre-wrap">{{ item.message }}</p>
+                            <p class="whitespace-pre-wrap">
+                                {{ item.message }}
+                            </p>
                             <p
                                 v-if="item.created_at"
                                 class="mt-1 text-[10px] opacity-80"
-                                :class="{ 'text-right': item.sender.id === currentUserId }"
+                                :class="{
+                                    'text-right':
+                                        item.sender.id === currentUserId,
+                                }"
                             >
                                 {{ formatTime(item.created_at) }}
                             </p>
@@ -118,13 +139,17 @@ const formatDateTime = (value: string | null) => {
                 <textarea
                     v-model="form.message"
                     rows="2"
-                    class="border-input bg-background min-h-[42px] w-full resize-y rounded-2xl border px-3 py-2 text-sm"
+                    class="min-h-[42px] w-full resize-y rounded-2xl border border-input bg-background px-3 py-2 text-sm"
                     placeholder="Type a message..."
                 />
-                <Button type="submit" :disabled="form.processing" class="rounded-full px-5">Send</Button>
+                <Button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="rounded-full px-5"
+                    >Send</Button
+                >
             </div>
             <InputError :message="form.errors.message" class="mt-2" />
         </form>
     </section>
 </template>
-

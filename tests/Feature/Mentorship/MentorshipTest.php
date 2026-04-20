@@ -186,4 +186,3 @@ test('participants can only message accepted mentorship requests', function () {
 
     expect(MentorshipMessage::query()->count())->toBe(1);
 });
-

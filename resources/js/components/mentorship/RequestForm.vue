@@ -53,7 +53,7 @@ const submit = () => {
                 v-model="form.title"
                 type="text"
                 maxlength="255"
-                class="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="e.g., Career guidance for software engineering"
             />
             <InputError :message="form.errors.title" />
@@ -64,7 +64,7 @@ const submit = () => {
             <textarea
                 v-model="form.request_message"
                 rows="4"
-                class="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Share your goals and what you want to learn."
             />
             <InputError :message="form.errors.request_message" />
@@ -72,13 +72,20 @@ const submit = () => {
         </div>
 
         <div class="flex items-center justify-end gap-2">
-            <Button type="button" variant="secondary" :disabled="form.processing" @click="emit('cancel')">
+            <Button
+                type="button"
+                variant="secondary"
+                :disabled="form.processing"
+                @click="emit('cancel')"
+            >
                 Cancel
             </Button>
-            <Button type="submit" :disabled="form.processing || form.alumni_id === null">
+            <Button
+                type="submit"
+                :disabled="form.processing || form.alumni_id === null"
+            >
                 Send request
             </Button>
         </div>
     </form>
 </template>
-

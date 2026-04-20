@@ -32,6 +32,7 @@ const validateFieldIds = (ids: string[]) => {
         if (!field.checkValidity()) {
             field.reportValidity();
             field.focus();
+
             return false;
         }
     }
@@ -89,7 +90,9 @@ defineOptions({
         <div class="rounded-md border border-border bg-card p-4">
             <div class="flex items-center justify-between text-sm">
                 <span class="font-medium">Registration steps</span>
-                <span class="text-muted-foreground">Step {{ currentStep }} of 2</span>
+                <span class="text-muted-foreground"
+                    >Step {{ currentStep }} of 2</span
+                >
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2">
                 <div
@@ -161,7 +164,8 @@ defineOptions({
                     accept=".pdf,.jpg,.jpeg,.png"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Upload a company verification document (PDF/JPG/PNG, max 5MB).
+                    Upload a company verification document (PDF/JPG/PNG, max
+                    5MB).
                 </p>
                 <InputError :message="errors.support_document" />
             </div>

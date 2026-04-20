@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     BriefcaseBusiness,
+    CalendarDays,
     FolderGit2,
     LayoutGrid,
     MessageCircle,
@@ -51,12 +52,20 @@ const mainNavItems = computed<NavItem[]>(() => {
             href: '/admin/posting-approvals',
             icon: BriefcaseBusiness,
         });
+        items.push({
+            title: 'Events',
+            href: '/admin/events',
+            icon: CalendarDays,
+        });
     }
 
     if (user.role === 'employer' || user.role === 'alumni') {
         items.push({
             title: 'My postings',
-            href: user.role === 'alumni' ? '/alumni/postings' : '/employer/postings',
+            href:
+                user.role === 'alumni'
+                    ? '/alumni/postings'
+                    : '/employer/postings',
             icon: BriefcaseBusiness,
         });
     }
@@ -76,6 +85,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: 'Mentorship',
             href: '/mentorship',
             icon: MessageCircle,
+        });
+        items.push({
+            title: 'Events',
+            href: '/events',
+            icon: CalendarDays,
         });
     }
 

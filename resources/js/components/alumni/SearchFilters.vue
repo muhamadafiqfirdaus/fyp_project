@@ -50,7 +50,10 @@ const clearFilters = () => {
 
 <template>
     <section class="rounded-lg border bg-card p-4 md:p-5">
-        <form class="grid gap-3 md:grid-cols-2 lg:grid-cols-4" @submit.prevent="applyFilters">
+        <form
+            class="grid gap-3 md:grid-cols-2 lg:grid-cols-4"
+            @submit.prevent="applyFilters"
+        >
             <div class="grid gap-2">
                 <label for="search" class="text-sm font-medium">Search</label>
                 <Input
@@ -62,20 +65,33 @@ const clearFilters = () => {
 
             <div class="grid gap-2">
                 <label for="faculty" class="text-sm font-medium">Faculty</label>
-                <Input id="faculty" v-model="form.faculty" placeholder="e.g. FCI" />
+                <Input
+                    id="faculty"
+                    v-model="form.faculty"
+                    placeholder="e.g. FCI"
+                />
             </div>
 
             <div class="grid gap-2">
-                <label for="year" class="text-sm font-medium">Graduation year</label>
-                <Input id="year" v-model="form.year" type="number" placeholder="e.g. 2023" />
+                <label for="year" class="text-sm font-medium"
+                    >Graduation year</label
+                >
+                <Input
+                    id="year"
+                    v-model="form.year"
+                    type="number"
+                    placeholder="e.g. 2023"
+                />
             </div>
 
             <div class="grid gap-2">
-                <label for="mentorship" class="text-sm font-medium">Mentorship</label>
+                <label for="mentorship" class="text-sm font-medium"
+                    >Mentorship</label
+                >
                 <select
                     id="mentorship"
                     v-model="form.mentorship"
-                    class="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    class="h-9 rounded-md border border-input bg-background px-3 text-sm"
                 >
                     <option value="">All</option>
                     <option value="1">Open to mentorship</option>
@@ -84,7 +100,9 @@ const clearFilters = () => {
 
             <div class="flex gap-2 md:col-span-2 lg:col-span-4">
                 <Button type="submit">Apply filters</Button>
-                <Button type="button" variant="secondary" @click="clearFilters">Clear</Button>
+                <Button type="button" variant="secondary" @click="clearFilters"
+                    >Clear</Button
+                >
             </div>
         </form>
     </section>

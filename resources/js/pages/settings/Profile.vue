@@ -180,7 +180,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.student_faculty ?? ''"
                             placeholder="Faculty"
                         />
-                        <InputError class="mt-2" :message="errors.student_faculty" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.student_faculty"
+                        />
                     </div>
                     <div class="grid gap-2">
                         <Label for="student_program">Program</Label>
@@ -190,7 +193,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.student_program ?? ''"
                             placeholder="Program"
                         />
-                        <InputError class="mt-2" :message="errors.student_program" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.student_program"
+                        />
                     </div>
                 </div>
             </div>
@@ -205,10 +211,17 @@ const completionLabel = computed(() =>
                             id="graduation_year"
                             type="number"
                             name="graduation_year"
-                            :default-value="user.graduation_year ?? roleProfile.alumni_grad_year ?? ''"
+                            :default-value="
+                                user.graduation_year ??
+                                roleProfile.alumni_grad_year ??
+                                ''
+                            "
                             placeholder="e.g. 2024"
                         />
-                        <InputError class="mt-2" :message="errors.graduation_year" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.graduation_year"
+                        />
                     </div>
 
                     <div class="grid gap-2">
@@ -219,7 +232,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.alumni_job_title ?? ''"
                             placeholder="Job title"
                         />
-                        <InputError class="mt-2" :message="errors.alumni_job_title" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_job_title"
+                        />
                     </div>
                 </div>
 
@@ -232,17 +248,27 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.alumni_faculty ?? ''"
                             placeholder="Faculty"
                         />
-                        <InputError class="mt-2" :message="errors.alumni_faculty" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_faculty"
+                        />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="alumni_current_company">Current company</Label>
+                        <Label for="alumni_current_company"
+                            >Current company</Label
+                        >
                         <Input
                             id="alumni_current_company"
                             name="alumni_current_company"
-                            :default-value="roleProfile.alumni_current_company ?? ''"
+                            :default-value="
+                                roleProfile.alumni_current_company ?? ''
+                            "
                             placeholder="Company"
                         />
-                        <InputError class="mt-2" :message="errors.alumni_current_company" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_current_company"
+                        />
                     </div>
                 </div>
 
@@ -255,7 +281,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.alumni_industry ?? ''"
                             placeholder="Industry"
                         />
-                        <InputError class="mt-2" :message="errors.alumni_industry" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_industry"
+                        />
                     </div>
                     <div class="grid gap-2">
                         <Label for="alumni_location">Location</Label>
@@ -265,7 +294,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.alumni_location ?? ''"
                             placeholder="Location"
                         />
-                        <InputError class="mt-2" :message="errors.alumni_location" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_location"
+                        />
                     </div>
                 </div>
 
@@ -275,23 +307,37 @@ const completionLabel = computed(() =>
                         <Input
                             id="alumni_linkedin_url"
                             name="alumni_linkedin_url"
-                            :default-value="roleProfile.alumni_linkedin_url ?? ''"
+                            :default-value="
+                                roleProfile.alumni_linkedin_url ?? ''
+                            "
                             placeholder="https://linkedin.com/in/..."
                         />
-                        <InputError class="mt-2" :message="errors.alumni_linkedin_url" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_linkedin_url"
+                        />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="alumni_open_to_mentorship">Mentorship availability</Label>
+                        <Label for="alumni_open_to_mentorship"
+                            >Mentorship availability</Label
+                        >
                         <select
                             id="alumni_open_to_mentorship"
                             name="alumni_open_to_mentorship"
-                            class="border-input bg-background h-9 rounded-md border px-3 text-sm"
-                            :value="roleProfile.alumni_open_to_mentorship ? '1' : '0'"
+                            class="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                            :value="
+                                roleProfile.alumni_open_to_mentorship
+                                    ? '1'
+                                    : '0'
+                            "
                         >
                             <option value="0">Not available</option>
                             <option value="1">Open to mentorship</option>
                         </select>
-                        <InputError class="mt-2" :message="errors.alumni_open_to_mentorship" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.alumni_open_to_mentorship"
+                        />
                     </div>
                 </div>
 
@@ -301,7 +347,7 @@ const completionLabel = computed(() =>
                         id="alumni_bio"
                         name="alumni_bio"
                         :value="roleProfile.alumni_bio ?? ''"
-                        class="border-input bg-background min-h-24 rounded-md border px-3 py-2 text-sm"
+                        class="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm"
                         placeholder="Share your experience and interests"
                     />
                     <InputError class="mt-2" :message="errors.alumni_bio" />
@@ -331,7 +377,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.employer_website ?? ''"
                             placeholder="https://example.com"
                         />
-                        <InputError class="mt-2" :message="errors.employer_website" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.employer_website"
+                        />
                     </div>
                     <div class="grid gap-2">
                         <Label for="employer_industry">Industry</Label>
@@ -341,7 +390,10 @@ const completionLabel = computed(() =>
                             :default-value="roleProfile.employer_industry ?? ''"
                             placeholder="Industry"
                         />
-                        <InputError class="mt-2" :message="errors.employer_industry" />
+                        <InputError
+                            class="mt-2"
+                            :message="errors.employer_industry"
+                        />
                     </div>
                 </div>
 
@@ -353,7 +405,10 @@ const completionLabel = computed(() =>
                         :default-value="roleProfile.employer_company_size ?? ''"
                         placeholder="e.g. 51-200 employees"
                     />
-                    <InputError class="mt-2" :message="errors.employer_company_size" />
+                    <InputError
+                        class="mt-2"
+                        :message="errors.employer_company_size"
+                    />
                 </div>
 
                 <div class="grid gap-3">

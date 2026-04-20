@@ -1,9 +1,11 @@
 <?php
 
-use App\Http\Controllers\Admin\UserApprovalController;
+use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\PostingApprovalController;
+use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\Employer\PostingController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\MentorshipController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -30,6 +32,13 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:student,alumni'])-
     Route::patch('mentorship/requests/{mentorshipRequest}', [MentorshipController::class, 'update'])->name('mentorship.requests.update');
     Route::get('mentorship/requests/{mentorshipRequest}/messages', [MentorshipController::class, 'messages'])->name('mentorship.messages.show');
     Route::post('mentorship/requests/{mentorshipRequest}/messages', [MentorshipController::class, 'storeMessage'])->name('mentorship.messages.store');
+    Route::get('events', [EventController::class, 'index'])->name('events.index');
+    Route::get('events/{event}', [EventController::class, 'show'])->name('events.show');
+});
+
+Route::middleware(['auth', 'verified', 'status:active', 'role:alumni'])->group(function () {
+    Route::post('events/{event}/registrations', [EventController::class, 'register'])->name('events.registrations.store');
+    Route::delete('events/{event}/registrations', [EventController::class, 'unregister'])->name('events.registrations.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -38,6 +47,10 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('
     Route::get('user-approvals/{user}/support-document', [UserApprovalController::class, 'document'])->name('user-approvals.document');
     Route::get('posting-approvals', [PostingApprovalController::class, 'index'])->name('posting-approvals.index');
     Route::patch('posting-approvals/{posting}', [PostingApprovalController::class, 'update'])->name('posting-approvals.update');
+    Route::get('events', [AdminEventController::class, 'index'])->name('events.index');
+    Route::post('events', [AdminEventController::class, 'store'])->name('events.store');
+    Route::patch('events/{event}', [AdminEventController::class, 'update'])->name('events.update');
+    Route::delete('events/{event}', [AdminEventController::class, 'destroy'])->name('events.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'status:active', 'role:employer'])->prefix('employer')->name('employer.')->group(function () {

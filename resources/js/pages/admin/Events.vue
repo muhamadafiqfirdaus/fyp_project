@@ -1,0 +1,731 @@
+<script setup lang="ts">
+import { Form, Head, router } from '@inertiajs/vue3';
+import * as L from 'leaflet';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import 'leaflet/dist/leaflet.css';
+import { nextTick, onMounted, ref } from 'vue';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+type AdminEvent = {
+    id: number;
+    title: string;
+    description: string;
+    mode: 'online' | 'offline';
+    starts_at: string | null;
+    ends_at: string | null;
+    capacity: number | null;
+    location: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    meeting_url: string | null;
+    status: 'draft' | 'published' | 'cancelled';
+    poster_url: string | null;
+    attendees_count: number;
+    update_url: string;
+    delete_url: string;
+};
+
+type LocationSearchResult = {
+    display_name: string;
+    lat: string;
+    lon: string;
+};
+
+defineProps<{
+    events: AdminEvent[];
+    store_url: string;
+}>();
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            {
+                title: 'Events',
+                href: '/admin/events',
+            },
+        ],
+    },
+});
+
+const statusBadgeVariant = {
+    draft: 'secondary',
+    published: 'default',
+    cancelled: 'destructive',
+} as const;
+
+const deleteEvent = (deleteUrl: string) => {
+    router.delete(deleteUrl);
+};
+
+const createLocationQuery = ref('');
+const createLocationResults = ref<LocationSearchResult[]>([]);
+const createLocationSearching = ref(false);
+const createLocationError = ref<string | null>(null);
+
+const editLocationQuery = ref<Record<number, string>>({});
+const editLocationResults = ref<Record<number, LocationSearchResult[]>>({});
+const editLocationSearching = ref<Record<number, boolean>>({});
+const editLocationError = ref<Record<number, string | null>>({});
+
+const createLatitude = ref<string>('');
+const createLongitude = ref<string>('');
+let createMap: L.Map | null = null;
+let createMarker: L.Marker | null = null;
+
+const setLeafletDefaultIcon = () => {
+    L.Icon.Default.mergeOptions({
+        iconRetinaUrl: markerIcon2x,
+        iconUrl: markerIcon,
+        shadowUrl: markerShadow,
+    });
+};
+
+const setCreatePin = (lat: number, lng: number, updateLocationText = false) => {
+    createLatitude.value = lat.toFixed(7);
+    createLongitude.value = lng.toFixed(7);
+
+    if (!createMap) {
+        return;
+    }
+
+    if (createMarker) {
+        createMarker.setLatLng([lat, lng]);
+    } else {
+        createMarker = L.marker([lat, lng]).addTo(createMap);
+    }
+
+    createMap.setView([lat, lng], 15);
+
+    if (updateLocationText) {
+        const locationInput = document.getElementById(
+            'location',
+        ) as HTMLInputElement | null;
+        const coordinateLabel = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+        if (locationInput) {
+            locationInput.value = coordinateLabel;
+        }
+
+        createLocationQuery.value = coordinateLabel;
+    }
+};
+
+const initializeCreateMap = () => {
+    if (createMap) {
+        return;
+    }
+
+    const mapContainer = document.getElementById('create-location-map');
+
+    if (!mapContainer) {
+        return;
+    }
+
+    createMap = L.map(mapContainer).setView([3.139, 101.6869], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(createMap);
+
+    createMap.on('click', (event: L.LeafletMouseEvent) => {
+        setCreatePin(event.latlng.lat, event.latlng.lng, true);
+    });
+};
+
+onMounted(async () => {
+    setLeafletDefaultIcon();
+    await nextTick();
+    initializeCreateMap();
+});
+
+const fetchLocations = async (query: string) => {
+    const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(query)}`,
+        {
+            headers: {
+                Accept: 'application/json',
+            },
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error('Failed to search location.');
+    }
+
+    const results = (await response.json()) as LocationSearchResult[];
+
+    return results;
+};
+
+const searchCreateLocation = async () => {
+    const query = createLocationQuery.value.trim();
+
+    if (!query) {
+        createLocationError.value = 'Please enter a location keyword first.';
+        createLocationResults.value = [];
+
+        return;
+    }
+
+    createLocationSearching.value = true;
+    createLocationError.value = null;
+
+    try {
+        createLocationResults.value = await fetchLocations(query);
+
+        if (createLocationResults.value.length === 0) {
+            createLocationError.value = 'No matching location found.';
+        }
+    } catch {
+        createLocationError.value =
+            'Unable to search location right now. Please try again.';
+        createLocationResults.value = [];
+    } finally {
+        createLocationSearching.value = false;
+    }
+};
+
+const pickCreateLocation = (result: LocationSearchResult) => {
+    const lat = Number(result.lat);
+    const lng = Number(result.lon);
+    const locationInput = document.getElementById(
+        'location',
+    ) as HTMLInputElement | null;
+
+    if (!locationInput) {
+        return;
+    }
+
+    locationInput.value = result.display_name;
+    createLocationQuery.value = result.display_name;
+    createLocationResults.value = [];
+    createLocationError.value = null;
+
+    if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+        setCreatePin(lat, lng);
+    }
+};
+
+const searchEditLocation = async (eventId: number) => {
+    const query = (editLocationQuery.value[eventId] ?? '').trim();
+
+    if (!query) {
+        editLocationError.value[eventId] =
+            'Please enter a location keyword first.';
+        editLocationResults.value[eventId] = [];
+
+        return;
+    }
+
+    editLocationSearching.value[eventId] = true;
+    editLocationError.value[eventId] = null;
+
+    try {
+        const results = await fetchLocations(query);
+        editLocationResults.value[eventId] = results;
+
+        if (results.length === 0) {
+            editLocationError.value[eventId] = 'No matching location found.';
+        }
+    } catch {
+        editLocationError.value[eventId] =
+            'Unable to search location right now. Please try again.';
+        editLocationResults.value[eventId] = [];
+    } finally {
+        editLocationSearching.value[eventId] = false;
+    }
+};
+
+const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
+    const lat = Number(result.lat);
+    const lng = Number(result.lon);
+    const locationInput = document.getElementById(
+        `location-${eventId}`,
+    ) as HTMLInputElement | null;
+    const latitudeInput = document.getElementById(
+        `latitude-${eventId}`,
+    ) as HTMLInputElement | null;
+    const longitudeInput = document.getElementById(
+        `longitude-${eventId}`,
+    ) as HTMLInputElement | null;
+
+    if (!locationInput) {
+        return;
+    }
+
+    locationInput.value = result.display_name;
+    editLocationQuery.value[eventId] = result.display_name;
+    editLocationResults.value[eventId] = [];
+    editLocationError.value[eventId] = null;
+
+    if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+        if (latitudeInput) {
+            latitudeInput.value = lat.toFixed(7);
+        }
+
+        if (longitudeInput) {
+            longitudeInput.value = lng.toFixed(7);
+        }
+    }
+};
+</script>
+
+<template>
+    <Head title="Event management" />
+
+    <div class="space-y-6 p-4">
+        <Heading
+            title="Event management"
+            description="Create, update, and publish events for students and alumni."
+        />
+
+        <section class="rounded-lg border bg-card p-4 md:p-5">
+            <h2 class="mb-4 text-base font-medium">Create event</h2>
+            <p class="mb-4 text-sm text-muted-foreground">
+                New events are published immediately after creation.
+            </p>
+            <Form
+                :action="store_url"
+                method="post"
+                v-slot="{ processing, errors }"
+            >
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="grid gap-2 md:col-span-2">
+                        <label for="title" class="text-sm font-medium"
+                            >Title</label
+                        >
+                        <Input id="title" name="title" required />
+                        <InputError :message="errors.title" />
+                    </div>
+
+                    <div class="grid gap-2 md:col-span-2">
+                        <label for="description" class="text-sm font-medium"
+                            >Description</label
+                        >
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="3"
+                            required
+                            class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+                        />
+                        <InputError :message="errors.description" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label for="mode" class="text-sm font-medium"
+                            >Mode</label
+                        >
+                        <select
+                            id="mode"
+                            name="mode"
+                            required
+                            class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                        >
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                        <InputError :message="errors.mode" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label for="capacity" class="text-sm font-medium"
+                            >Capacity (optional)</label
+                        >
+                        <Input
+                            id="capacity"
+                            name="capacity"
+                            type="number"
+                            min="1"
+                        />
+                        <InputError :message="errors.capacity" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label for="starts_at" class="text-sm font-medium"
+                            >Starts at</label
+                        >
+                        <Input
+                            id="starts_at"
+                            name="starts_at"
+                            type="datetime-local"
+                            required
+                        />
+                        <InputError :message="errors.starts_at" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label for="ends_at" class="text-sm font-medium"
+                            >Ends at (optional)</label
+                        >
+                        <Input
+                            id="ends_at"
+                            name="ends_at"
+                            type="datetime-local"
+                        />
+                        <InputError :message="errors.ends_at" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <label for="meeting_url" class="text-sm font-medium"
+                            >Meeting URL (required for online)</label
+                        >
+                        <Input
+                            id="meeting_url"
+                            name="meeting_url"
+                            placeholder="https://..."
+                        />
+                        <InputError :message="errors.meeting_url" />
+                    </div>
+
+                    <div class="grid gap-2 md:col-span-2">
+                        <label
+                            for="create_location_search"
+                            class="text-sm font-medium"
+                            >Search and pick location</label
+                        >
+                        <input
+                            id="location"
+                            type="hidden"
+                            name="location"
+                            :value="createLocationQuery"
+                        />
+                        <input
+                            type="hidden"
+                            name="latitude"
+                            :value="createLatitude"
+                        />
+                        <input
+                            type="hidden"
+                            name="longitude"
+                            :value="createLongitude"
+                        />
+                        <div class="flex gap-2">
+                            <Input
+                                id="create_location_search"
+                                v-model="createLocationQuery"
+                                placeholder="Search venue, building, or address"
+                            />
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                :disabled="createLocationSearching"
+                                @click="searchCreateLocation"
+                            >
+                                Search
+                            </Button>
+                        </div>
+                        <InputError :message="errors.location" />
+                        <p
+                            v-if="createLocationError"
+                            class="text-xs text-destructive"
+                        >
+                            {{ createLocationError }}
+                        </p>
+                        <ul
+                            v-if="createLocationResults.length > 0"
+                            class="max-h-48 space-y-1 overflow-auto rounded-md border p-2"
+                        >
+                            <li
+                                v-for="result in createLocationResults"
+                                :key="result.display_name"
+                            >
+                                <button
+                                    type="button"
+                                    class="w-full rounded-sm px-2 py-1 text-left text-sm hover:bg-muted"
+                                    @click="pickCreateLocation(result)"
+                                >
+                                    {{ result.display_name }}
+                                </button>
+                            </li>
+                        </ul>
+                        <div
+                            id="create-location-map"
+                            class="h-72 rounded-md border"
+                        ></div>
+                        <p
+                            v-if="createLatitude && createLongitude"
+                            class="text-xs text-muted-foreground"
+                        >
+                            Pinned coordinates: {{ createLatitude }},
+                            {{ createLongitude }}
+                        </p>
+                    </div>
+
+                    <div class="grid gap-2 md:col-span-2">
+                        <label for="poster" class="text-sm font-medium"
+                            >Poster image (optional)</label
+                        >
+                        <Input
+                            id="poster"
+                            name="poster"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                        />
+                        <InputError :message="errors.poster" />
+                    </div>
+                </div>
+
+                <Button class="mt-4" type="submit" :disabled="processing"
+                    >Create event</Button
+                >
+            </Form>
+        </section>
+
+        <section class="space-y-4">
+            <h2 class="text-base font-medium">Existing events</h2>
+
+            <article
+                v-for="event in events"
+                :key="event.id"
+                class="rounded-lg border bg-card p-4"
+            >
+                <Form
+                    :action="event.update_url"
+                    method="post"
+                    v-slot="{ processing, errors }"
+                >
+                    <input type="hidden" name="_method" value="PATCH" />
+
+                    <div
+                        class="mb-3 flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-medium">{{ event.title }}</h3>
+                            <Badge
+                                :variant="statusBadgeVariant[event.status]"
+                                >{{ event.status }}</Badge
+                            >
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            {{ event.attendees_count }} attendees
+                        </p>
+                    </div>
+
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="grid gap-2 md:col-span-2">
+                            <label class="text-sm font-medium">Title</label>
+                            <Input
+                                name="title"
+                                :default-value="event.title"
+                                required
+                            />
+                            <InputError :message="errors.title" />
+                        </div>
+
+                        <div class="grid gap-2 md:col-span-2">
+                            <label class="text-sm font-medium"
+                                >Description</label
+                            >
+                            <textarea
+                                name="description"
+                                rows="3"
+                                required
+                                :value="event.description"
+                                class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+                            ></textarea>
+                            <InputError :message="errors.description" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <label class="text-sm font-medium">Mode</label>
+                            <select
+                                name="mode"
+                                class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                :value="event.mode"
+                            >
+                                <option value="online">Online</option>
+                                <option value="offline">Offline</option>
+                            </select>
+                            <InputError :message="errors.mode" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <label class="text-sm font-medium">Status</label>
+                            <select
+                                name="status"
+                                class="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                :value="event.status"
+                            >
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                            <InputError :message="errors.status" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <label class="text-sm font-medium">Starts at</label>
+                            <Input
+                                name="starts_at"
+                                type="datetime-local"
+                                :default-value="event.starts_at ?? ''"
+                                required
+                            />
+                            <InputError :message="errors.starts_at" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <label class="text-sm font-medium">Ends at</label>
+                            <Input
+                                name="ends_at"
+                                type="datetime-local"
+                                :default-value="event.ends_at ?? ''"
+                            />
+                            <InputError :message="errors.ends_at" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <label class="text-sm font-medium">Capacity</label>
+                            <Input
+                                name="capacity"
+                                type="number"
+                                min="1"
+                                :default-value="
+                                    event.capacity?.toString() ?? ''
+                                "
+                            />
+                            <InputError :message="errors.capacity" />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <label class="text-sm font-medium"
+                                >Meeting URL</label
+                            >
+                            <Input
+                                name="meeting_url"
+                                :default-value="event.meeting_url ?? ''"
+                            />
+                            <InputError :message="errors.meeting_url" />
+                        </div>
+
+                        <div class="grid gap-2 md:col-span-2">
+                            <label
+                                :for="`edit-location-search-${event.id}`"
+                                class="text-sm font-medium"
+                                >Search and pick location</label
+                            >
+                            <input
+                                :id="`location-${event.id}`"
+                                type="hidden"
+                                name="location"
+                                :value="
+                                    editLocationQuery[event.id] ??
+                                    event.location ??
+                                    ''
+                                "
+                            />
+                            <input
+                                :id="`latitude-${event.id}`"
+                                type="hidden"
+                                name="latitude"
+                                :value="event.latitude ?? ''"
+                            />
+                            <input
+                                :id="`longitude-${event.id}`"
+                                type="hidden"
+                                name="longitude"
+                                :value="event.longitude ?? ''"
+                            />
+                            <div class="flex gap-2">
+                                <Input
+                                    :id="`edit-location-search-${event.id}`"
+                                    v-model="editLocationQuery[event.id]"
+                                    :placeholder="
+                                        event.location ||
+                                        'Search venue, building, or address'
+                                    "
+                                />
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    :disabled="editLocationSearching[event.id]"
+                                    @click="searchEditLocation(event.id)"
+                                >
+                                    Search
+                                </Button>
+                            </div>
+                            <InputError :message="errors.location" />
+                            <p
+                                v-if="editLocationError[event.id]"
+                                class="text-xs text-destructive"
+                            >
+                                {{ editLocationError[event.id] }}
+                            </p>
+                            <ul
+                                v-if="
+                                    (editLocationResults[event.id] ?? [])
+                                        .length > 0
+                                "
+                                class="max-h-48 space-y-1 overflow-auto rounded-md border p-2"
+                            >
+                                <li
+                                    v-for="result in editLocationResults[
+                                        event.id
+                                    ]"
+                                    :key="`${event.id}-${result.display_name}`"
+                                >
+                                    <button
+                                        type="button"
+                                        class="w-full rounded-sm px-2 py-1 text-left text-sm hover:bg-muted"
+                                        @click="
+                                            pickEditLocation(event.id, result)
+                                        "
+                                    >
+                                        {{ result.display_name }}
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="grid gap-2 md:col-span-2">
+                            <label class="text-sm font-medium"
+                                >Replace poster image</label
+                            >
+                            <Input
+                                name="poster"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                            />
+                            <InputError :message="errors.poster" />
+                        </div>
+                    </div>
+
+                    <div v-if="event.poster_url" class="mt-3">
+                        <p class="mb-1 text-sm font-medium">Current poster</p>
+                        <img
+                            :src="event.poster_url"
+                            alt="Event poster"
+                            class="max-h-48 rounded-md border object-cover"
+                        />
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <Button type="submit" :disabled="processing"
+                            >Save changes</Button
+                        >
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            @click="deleteEvent(event.delete_url)"
+                            >Delete event</Button
+                        >
+                    </div>
+                </Form>
+            </article>
+
+            <div
+                v-if="events.length === 0"
+                class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+            >
+                No events created yet.
+            </div>
+        </section>
+    </div>
+</template>
