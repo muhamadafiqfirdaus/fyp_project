@@ -11,6 +11,10 @@ type PostingApproval = {
     title: string;
     description: string;
     location: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    salary_min: number | null;
+    salary_max: number | null;
     application_url: string | null;
     status: 'pending' | 'approved' | 'rejected';
     rejection_reason: string | null;
@@ -41,6 +45,29 @@ const badgeVariantByStatus = {
     approved: 'default',
     rejected: 'destructive',
 } as const;
+
+const formatSalaryRange = (
+    salaryMin: PostingApproval['salary_min'],
+    salaryMax: PostingApproval['salary_max'],
+) => {
+    if (salaryMin === null || salaryMax === null) {
+        return '-';
+    }
+
+    return `RM ${salaryMin.toLocaleString()} - RM ${salaryMax.toLocaleString()} / month`;
+};
+
+const mapUrlForPosting = (posting: PostingApproval) => {
+    if (posting.latitude !== null && posting.longitude !== null) {
+        return `https://www.google.com/maps/search/?api=1&query=${posting.latitude},${posting.longitude}`;
+    }
+
+    if (posting.location) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(posting.location)}`;
+    }
+
+    return null;
+};
 </script>
 
 <template>
@@ -78,6 +105,23 @@ const badgeVariantByStatus = {
                             </p>
                             <p class="text-xs text-muted-foreground">
                                 Location: {{ posting.location || '-' }}
+                            </p>
+                            <a
+                                v-if="mapUrlForPosting(posting)"
+                                :href="mapUrlForPosting(posting) || ''"
+                                target="_blank"
+                                class="inline-flex text-xs font-medium text-primary underline underline-offset-4"
+                            >
+                                Open in map
+                            </a>
+                            <p class="text-xs text-muted-foreground">
+                                Salary:
+                                {{
+                                    formatSalaryRange(
+                                        posting.salary_min,
+                                        posting.salary_max,
+                                    )
+                                }}
                             </p>
                             <p
                                 v-if="posting.status === 'rejected'"
