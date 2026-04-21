@@ -135,7 +135,7 @@ defineOptions({
                         v-model="createForm.type"
                         class="h-10 rounded-md border border-input bg-background px-3 text-sm"
                     >
-                        <option value="job">Job</option>
+                        <option value="job">Full time</option>
                         <option value="internship">Internship</option>
                     </select>
                     <InputError :message="createForm.errors.type" />
@@ -265,7 +265,7 @@ defineOptions({
                             v-model="editForm.type"
                             class="h-10 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                            <option value="job">Job</option>
+                            <option value="job">Full time</option>
                             <option value="internship">Internship</option>
                         </select>
                         <InputError :message="editForm.errors.type" />
@@ -407,7 +407,7 @@ defineOptions({
                             v-model="editForm.type"
                             class="h-10 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                            <option value="job">Job</option>
+                            <option value="job">Full time</option>
                             <option value="internship">Internship</option>
                         </select>
                         <InputError :message="editForm.errors.type" />
@@ -556,7 +556,7 @@ defineOptions({
                             v-model="editForm.type"
                             class="h-10 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                            <option value="job">Job</option>
+                            <option value="job">Full time</option>
                             <option value="internship">Internship</option>
                         </select>
                         <InputError :message="editForm.errors.type" />

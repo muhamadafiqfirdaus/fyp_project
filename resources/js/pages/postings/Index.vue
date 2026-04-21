@@ -44,6 +44,9 @@ const clearSearch = () => {
     submitSearch();
 };
 
+const formatPostingType = (type: Posting['type']) =>
+    type === 'job' ? 'Full time' : 'Internship';
+
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -113,7 +116,7 @@ defineOptions({
                     <span
                         class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
                     >
-                        {{ posting.type }}
+                        {{ formatPostingType(posting.type) }}
                     </span>
                 </div>
                 <div class="mt-2 space-y-1">

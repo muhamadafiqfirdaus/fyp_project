@@ -46,12 +46,6 @@ defineProps<{
                     {{ alumni.job_title || 'Job title not set' }}
                 </p>
             </div>
-            <span
-                v-if="alumni.is_open_to_mentorship"
-                class="rounded-md bg-primary/10 px-2 py-1 text-xs text-primary"
-            >
-                Mentorship open
-            </span>
         </div>
 
         <div class="mt-3 space-y-1 text-sm">

@@ -18,6 +18,9 @@ defineProps<{
     posting: Posting;
 }>();
 
+const formatPostingType = (type: Posting['type']) =>
+    type === 'job' ? 'Full time' : 'Internship';
+
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -58,7 +61,7 @@ defineOptions({
                 <span
                     class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
                 >
-                    {{ posting.type }}
+                    {{ formatPostingType(posting.type) }}
                 </span>
                 <span class="text-sm text-muted-foreground">
                     {{ posting.company_name || 'Company not specified' }}
