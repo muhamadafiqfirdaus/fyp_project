@@ -182,6 +182,8 @@ test('student can open posting details page', function () {
         'title' => 'Backend Engineer',
         'description' => 'Build robust APIs.',
         'location' => 'Remote',
+        'latitude' => 3.139,
+        'longitude' => 101.6869,
         'application_url' => 'https://example.com/jobs/backend',
         'status' => 'approved',
     ]);
@@ -192,6 +194,10 @@ test('student can open posting details page', function () {
         ->component('postings/Show')
         ->where('posting.id', $posting->id)
         ->where('posting.title', 'Backend Engineer')
+        ->where('posting.latitude', 3.139)
+        ->where('posting.longitude', 101.6869)
+        ->where('posting.salary_min', null)
+        ->where('posting.salary_max', null)
         ->where('posting.company_name', 'Acme Corp'));
 });
 
@@ -263,6 +269,10 @@ test('employer can create job or internship posting', function () {
         'title' => 'Software Engineering Intern',
         'description' => 'Support product and engineering teams.',
         'location' => 'Kuala Lumpur',
+        'latitude' => 3.139,
+        'longitude' => 101.6869,
+        'salary_min' => 1800,
+        'salary_max' => 2800,
         'application_url' => 'https://example.com/internship',
     ]);
 
@@ -273,7 +283,29 @@ test('employer can create job or internship posting', function () {
     expect($posting)->not->toBeNull();
     expect($posting?->type)->toBe('internship');
     expect($posting?->title)->toBe('Software Engineering Intern');
+    expect((float) ($posting?->latitude ?? 0))->toBe(3.139);
+    expect((float) ($posting?->longitude ?? 0))->toBe(101.6869);
+    expect($posting?->salary_min)->toBe(1800);
+    expect($posting?->salary_max)->toBe(2800);
     expect($posting?->status?->value ?? $posting?->status)->toBe('pending');
+});
+
+test('salary range max must be greater than or equal to min when creating posting', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $response = $this->actingAs($employer)->post(route('employer.postings.store'), [
+        'type' => 'job',
+        'title' => 'Invalid Salary Role',
+        'description' => 'This posting should fail validation.',
+        'salary_min' => 5000,
+        'salary_max' => 3000,
+    ]);
+
+    $response->assertSessionHasErrors(['salary_max']);
+    expect(Posting::query()->where('title', 'Invalid Salary Role')->exists())->toBeFalse();
 });
 
 test('alumni can create job or internship posting', function () {

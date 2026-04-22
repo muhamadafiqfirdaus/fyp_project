@@ -54,6 +54,10 @@ class PostingController extends Controller
                 'title' => $posting->title,
                 'description' => $posting->description,
                 'location' => $posting->location,
+                'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
+                'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
+                'salary_min' => $posting->salary_min,
+                'salary_max' => $posting->salary_max,
                 'application_url' => $posting->application_url,
                 'company_name' => $this->postingOrganization($posting),
                 'company_logo_url' => $posting->user?->company_logo_path
@@ -95,6 +99,10 @@ class PostingController extends Controller
                 'title' => $posting->title,
                 'description' => $posting->description,
                 'location' => $posting->location,
+                'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
+                'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
+                'salary_min' => $posting->salary_min,
+                'salary_max' => $posting->salary_max,
                 'application_url' => $posting->application_url,
                 'company_name' => $this->postingOrganization($posting),
                 'company_logo_url' => $posting->user?->company_logo_path
@@ -125,6 +133,10 @@ class PostingController extends Controller
                 'title' => $posting->title,
                 'description' => $posting->description,
                 'location' => $posting->location,
+                'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
+                'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
+                'salary_min' => $posting->salary_min,
+                'salary_max' => $posting->salary_max,
                 'application_url' => $posting->application_url,
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'rejection_reason' => $posting->rejection_reason,
@@ -202,6 +214,10 @@ class PostingController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
             'location' => ['nullable', 'string', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+            'salary_min' => ['nullable', 'integer', 'min:0', 'required_with:salary_max'],
+            'salary_max' => ['nullable', 'integer', 'min:0', 'required_with:salary_min', 'gte:salary_min'],
             'application_url' => ['nullable', 'url', 'max:1000'],
         ]);
     }

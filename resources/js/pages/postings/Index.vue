@@ -10,6 +10,10 @@ type Posting = {
     title: string;
     description: string;
     location: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    salary_min: number | null;
+    salary_max: number | null;
     application_url: string | null;
     company_name: string | null;
     company_logo_url: string | null;
@@ -46,6 +50,29 @@ const clearSearch = () => {
 
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
+
+const formatSalaryRange = (
+    salaryMin: Posting['salary_min'],
+    salaryMax: Posting['salary_max'],
+) => {
+    if (salaryMin === null || salaryMax === null) {
+        return '-';
+    }
+
+    return `RM ${salaryMin.toLocaleString()} - RM ${salaryMax.toLocaleString()} / month`;
+};
+
+const mapUrlForPosting = (posting: Posting) => {
+    if (posting.latitude !== null && posting.longitude !== null) {
+        return `https://www.google.com/maps/search/?api=1&query=${posting.latitude},${posting.longitude}`;
+    }
+
+    if (posting.location) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(posting.location)}`;
+    }
+
+    return null;
+};
 
 defineOptions({
     layout: {
@@ -132,6 +159,23 @@ defineOptions({
                 <p class="text-sm">
                     <span class="font-medium">Location:</span>
                     {{ posting.location || '-' }}
+                </p>
+                <a
+                    v-if="mapUrlForPosting(posting)"
+                    :href="mapUrlForPosting(posting) || ''"
+                    target="_blank"
+                    class="inline-flex text-sm font-medium text-primary underline underline-offset-4"
+                >
+                    Open in map
+                </a>
+                <p class="text-sm">
+                    <span class="font-medium">Salary:</span>
+                    {{
+                        formatSalaryRange(
+                            posting.salary_min,
+                            posting.salary_max,
+                        )
+                    }}
                 </p>
                 <div class="mt-4">
                     <Link

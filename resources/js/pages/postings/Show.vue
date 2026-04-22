@@ -8,18 +8,45 @@ type Posting = {
     title: string;
     description: string;
     location: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    salary_min: number | null;
+    salary_max: number | null;
     application_url: string | null;
     company_name: string | null;
     company_logo_url: string | null;
     created_at: string | null;
 };
 
-defineProps<{
+const props = defineProps<{
     posting: Posting;
 }>();
 
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
+
+const formatSalaryRange = (
+    salaryMin: Posting['salary_min'],
+    salaryMax: Posting['salary_max'],
+) => {
+    if (salaryMin === null || salaryMax === null) {
+        return '-';
+    }
+
+    return `RM ${salaryMin.toLocaleString()} - RM ${salaryMax.toLocaleString()} / month`;
+};
+
+const mapUrl = () => {
+    if (props.posting.latitude !== null && props.posting.longitude !== null) {
+        return `https://www.google.com/maps/search/?api=1&query=${props.posting.latitude},${props.posting.longitude}`;
+    }
+
+    if (props.posting.location) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(props.posting.location)}`;
+    }
+
+    return null;
+};
 
 defineOptions({
     layout: {
@@ -73,6 +100,15 @@ defineOptions({
                     <span class="font-medium">Location:</span>
                     {{ posting.location || '-' }}
                 </p>
+                <p>
+                    <span class="font-medium">Salary:</span>
+                    {{
+                        formatSalaryRange(
+                            posting.salary_min,
+                            posting.salary_max,
+                        )
+                    }}
+                </p>
                 <div class="space-y-1">
                     <p class="font-medium">Description</p>
                     <p class="whitespace-pre-wrap text-muted-foreground">
@@ -91,6 +127,16 @@ defineOptions({
                     </a>
                     <span v-else>-</span>
                 </p>
+            </div>
+
+            <div v-if="mapUrl()" class="mt-4">
+                <a
+                    :href="mapUrl() || ''"
+                    target="_blank"
+                    class="inline-flex text-sm font-medium text-primary underline underline-offset-4"
+                >
+                    Open in map
+                </a>
             </div>
 
             <div class="mt-6">
