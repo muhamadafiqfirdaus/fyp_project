@@ -63,13 +63,13 @@ const mainNavItems: NavItem[] = [
 
 const rightNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
+        title: 'Project repo',
+        href: 'https://github.com/raquaza2/fyp_project',
         icon: Folder,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
+        title: 'Laravel docs',
+        href: 'https://laravel.com/docs',
         icon: BookOpen,
     },
 ];

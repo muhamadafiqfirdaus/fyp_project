@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
-    BookOpen,
     BriefcaseBusiness,
     CalendarDays,
-    FolderGit2,
     LayoutGrid,
     MessageCircle,
     UserCheck,
@@ -12,7 +10,6 @@ import {
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -29,89 +26,93 @@ import type { NavItem } from '@/types';
 import type { User } from '@/types/auth';
 
 const page = usePage();
+const user = computed(() => page.props.auth.user as User);
 
-const mainNavItems = computed<NavItem[]>(() => {
-    const items: NavItem[] = [
+const coreNavItems = computed<NavItem[]>(() => [
+    {
+        title: 'Dashboard',
+        href: dashboard(),
+        icon: LayoutGrid,
+    },
+]);
+
+const engagementNavItems = computed<NavItem[]>(() => {
+    if (user.value.role !== 'student' && user.value.role !== 'alumni') {
+        return [];
+    }
+
+    return [
         {
-            title: 'Dashboard',
-            href: dashboard(),
-            icon: LayoutGrid,
-        },
-    ];
-
-    const user = page.props.auth.user as User;
-
-    if (user.role === 'admin') {
-        items.push({
-            title: 'User approvals',
-            href: '/admin/user-approvals',
-            icon: UserCheck,
-        });
-        items.push({
-            title: 'Posting approvals',
-            href: '/admin/posting-approvals',
-            icon: BriefcaseBusiness,
-        });
-        items.push({
-            title: 'Events',
-            href: '/admin/events',
-            icon: CalendarDays,
-        });
-    }
-
-    if (user.role === 'employer' || user.role === 'alumni') {
-        items.push({
-            title: 'My postings',
-            href:
-                user.role === 'alumni'
-                    ? '/alumni/postings'
-                    : '/employer/postings',
-            icon: BriefcaseBusiness,
-        });
-    }
-
-    if (user.role === 'student' || user.role === 'alumni') {
-        items.push({
             title: 'Jobs & internships',
             href: '/postings',
             icon: BriefcaseBusiness,
-        });
-        items.push({
+        },
+        {
             title: 'Alumni directory',
             href: '/alumni-directory',
             icon: Users,
-        });
-        items.push({
+        },
+        {
             title: 'Mentorship',
             href: '/mentorship',
             icon: MessageCircle,
-        });
-        items.push({
+        },
+        {
             title: 'Events',
             href: '/events',
             icon: CalendarDays,
-        });
-    }
-
-    return items;
+        },
+    ];
 });
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+const managementNavItems = computed<NavItem[]>(() => {
+    if (user.value.role === 'employer' || user.value.role === 'alumni') {
+        return [
+            {
+                title: 'My postings',
+                href:
+                    user.value.role === 'alumni'
+                        ? '/alumni/postings'
+                        : '/employer/postings',
+                icon: BriefcaseBusiness,
+            },
+        ];
+    }
+
+    return [];
+});
+
+const adminNavItems = computed<NavItem[]>(() => {
+    if (user.value.role !== 'admin') {
+        return [];
+    }
+
+    return [
+        {
+            title: 'User approvals',
+            href: '/admin/user-approvals',
+            icon: UserCheck,
+        },
+        {
+            title: 'Posting approvals',
+            href: '/admin/posting-approvals',
+            icon: BriefcaseBusiness,
+        },
+        {
+            title: 'Events',
+            href: '/admin/events',
+            icon: CalendarDays,
+        },
+    ];
+});
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar
+        collapsible="icon"
+        variant="inset"
+        class="border-r border-sidebar-border/80 bg-sidebar/75 backdrop-blur-xl"
+    >
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
@@ -125,11 +126,25 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :items="coreNavItems" label="Core" />
+            <NavMain
+                v-if="engagementNavItems.length > 0"
+                :items="engagementNavItems"
+                label="Engagement"
+            />
+            <NavMain
+                v-if="managementNavItems.length > 0"
+                :items="managementNavItems"
+                label="Management"
+            />
+            <NavMain
+                v-if="adminNavItems.length > 0"
+                :items="adminNavItems"
+                label="Admin"
+            />
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>
