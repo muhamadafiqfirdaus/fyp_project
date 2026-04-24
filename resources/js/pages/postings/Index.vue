@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
+import {
+    MapPin,
+    Search,
+    Wallet,
+} from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -51,6 +56,19 @@ const clearSearch = () => {
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
 
+const postingTypeVariant = (type: Posting['type']) =>
+    type === 'job' ? 'default' : 'secondary';
+
+const companyInitials = (name: string | null) => {
+    const value = (name || 'Company').trim();
+
+    return value
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
+};
+
 const formatSalaryRange = (
     salaryMin: Posting['salary_min'],
     salaryMax: Posting['salary_max'],
@@ -62,16 +80,28 @@ const formatSalaryRange = (
     return `RM ${salaryMin.toLocaleString()} - RM ${salaryMax.toLocaleString()} / month`;
 };
 
-const mapUrlForPosting = (posting: Posting) => {
-    if (posting.latitude !== null && posting.longitude !== null) {
-        return `https://www.google.com/maps/search/?api=1&query=${posting.latitude},${posting.longitude}`;
+const formatPostedAt = (value: Posting['created_at']) => {
+    if (!value) {
+        return 'Recently posted';
     }
 
-    if (posting.location) {
-        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(posting.location)}`;
+    const date = new Date(value);
+    const diffMs = Date.now() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays <= 0) {
+        return 'Posted today';
     }
 
-    return null;
+    if (diffDays === 1) {
+        return 'Posted 1 day ago';
+    }
+
+    if (diffDays < 30) {
+        return `Posted ${diffDays} days ago`;
+    }
+
+    return `Posted on ${date.toLocaleDateString()}`;
 };
 
 defineOptions({
@@ -89,21 +119,14 @@ defineOptions({
 <template>
     <Head title="Jobs & internships" />
 
-    <div class="space-y-6 p-4">
-        <Heading
-            title="Jobs & internships"
-            description="Browse opportunities shared by employers."
-        />
-
-        <section class="rounded-lg border bg-card p-4 md:p-5">
+    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
+        <section>
             <form
                 class="flex flex-col gap-3 sm:flex-row sm:items-end"
                 @submit.prevent="submitSearch"
             >
                 <div class="grid flex-1 gap-2">
-                    <label for="search" class="text-sm font-medium"
-                        >Search jobs & internships</label
-                    >
+                    <label for="search" class="text-sm font-medium">Search jobs & internships</label>
                     <Input
                         id="search"
                         v-model="searchForm.search"
@@ -111,13 +134,11 @@ defineOptions({
                     />
                 </div>
                 <div class="flex gap-2">
-                    <Button type="submit">Search</Button>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        @click="clearSearch"
-                        >Clear</Button
-                    >
+                    <Button type="submit" class="gap-2">
+                        <Search class="size-4" />
+                        Search
+                    </Button>
+                    <Button type="button" variant="secondary" @click="clearSearch">Clear</Button>
                 </div>
             </form>
         </section>
@@ -126,72 +147,96 @@ defineOptions({
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="rounded-lg border bg-card p-4 transition hover:border-primary/40 hover:shadow-sm"
+                class="flex h-full flex-col gap-5 rounded-lg border border-white/10 bg-[#181d34] p-5 shadow-[0_18px_60px_-30px_rgba(8,12,30,0.95)] transition hover:-translate-y-0.5 hover:border-primary/35 md:p-6"
             >
-                <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start justify-between gap-4">
                     <div
-                        v-if="posting.company_logo_url"
-                        class="h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-background"
+                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
                     >
                         <img
+                            v-if="posting.company_logo_url"
                             :src="posting.company_logo_url"
                             alt="Company logo"
                             class="h-full w-full object-cover"
                         />
+                        <span
+                            v-else
+                            class="text-sm font-semibold tracking-wide text-white"
+                        >
+                            {{ companyInitials(posting.company_name) }}
+                        </span>
                     </div>
-                    <h2 class="text-base font-medium">{{ posting.title }}</h2>
-                    <span
-                        class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
+                    <Badge
+                        :variant="postingTypeVariant(posting.type)"
+                        class="rounded-full border-0 bg-primary/18 px-3 py-1 text-[11px] font-semibold capitalize tracking-normal text-primary"
                     >
                         {{ formatPostingType(posting.type) }}
-                    </span>
+                    </Badge>
                 </div>
-                <div class="mt-2 space-y-1">
-                    <p class="text-sm font-medium">Description</p>
-                    <p class="text-sm text-muted-foreground">
-                        {{ posting.description }}
+
+                <div class="space-y-1.5">
+                    <div class="space-y-1">
+                        <p class="line-clamp-1 text-sm font-medium text-primary/85">
+                            {{ posting.company_name || 'Company not specified' }}
+                        </p>
+                        <h2 class="line-clamp-2 text-xl font-semibold leading-tight text-white">
+                            {{ posting.title }}
+                        </h2>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        {{ formatPostedAt(posting.created_at) }}
                     </p>
                 </div>
-                <p class="mt-3 text-sm">
-                    <span class="font-medium">Company:</span>
-                    {{ posting.company_name || '-' }}
+
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300">
+                    <p class="inline-flex items-center gap-1.5">
+                        <MapPin class="size-4 text-primary/80" />
+                        <span>{{ posting.location || 'Location not specified' }}</span>
+                    </p>
+                    <p class="inline-flex items-center gap-1.5">
+                        <Wallet class="size-4 text-primary/80" />
+                        <span>{{ formatSalaryRange(posting.salary_min, posting.salary_max) }}</span>
+                    </p>
+                </div>
+
+                <p class="line-clamp-3 text-sm leading-7 text-slate-300/90">
+                    {{ posting.description }}
                 </p>
-                <p class="text-sm">
-                    <span class="font-medium">Location:</span>
-                    {{ posting.location || '-' }}
-                </p>
-                <a
-                    v-if="mapUrlForPosting(posting)"
-                    :href="mapUrlForPosting(posting) || ''"
-                    target="_blank"
-                    class="inline-flex text-sm font-medium text-primary underline underline-offset-4"
-                >
-                    Open in map
-                </a>
-                <p class="text-sm">
-                    <span class="font-medium">Salary:</span>
-                    {{
-                        formatSalaryRange(
-                            posting.salary_min,
-                            posting.salary_max,
-                        )
-                    }}
-                </p>
-                <div class="mt-4">
+
+                <div class="mt-auto flex items-center gap-3 pt-1">
+                    <a
+                        v-if="posting.application_url"
+                        :href="posting.application_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                    >
+                        Apply now
+                    </a>
                     <Link
+                        v-else
                         :href="posting.show_url"
-                        class="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4"
+                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                     >
                         View details
+                    </Link>
+                    <Link
+                        :href="posting.show_url"
+                        class="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-slate-200 transition hover:border-primary/35 hover:text-white"
+                    >
+                        See details
                     </Link>
                 </div>
             </article>
 
             <div
                 v-if="postings.length === 0"
-                class="col-span-full rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+                class="surface-card col-span-full border-dashed p-10 text-center"
             >
-                No postings available yet.
+                <p class="text-base font-semibold">No postings found</p>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Try a broader keyword or clear your search filter.
+                </p>
             </div>
         </section>
     </div>

@@ -19,7 +19,9 @@ withDefaults(defineProps<Props>(), {
         <AppSidebar />
         <AppContent variant="sidebar" class="overflow-x-hidden">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
-            <slot />
+            <div class="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
+                <slot />
+            </div>
         </AppContent>
     </AppShell>
 </template>

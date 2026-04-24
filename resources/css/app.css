@@ -9,7 +9,8 @@
 
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        'Satoshi', 'Manrope', 'Instrument Sans', ui-sans-serif, system-ui,
+        sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -83,7 +84,8 @@
     body,
     html {
         --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+            'Satoshi', 'Manrope', 'Instrument Sans', ui-sans-serif, system-ui,
+            sans-serif,
             'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
             'Noto Color Emoji';
     }
@@ -168,5 +170,80 @@
     }
     body {
         @apply bg-background text-foreground;
+        background-image:
+            radial-gradient(
+                circle at 15% -10%,
+                color-mix(in oklab, var(--primary) 20%, transparent),
+                transparent 38%
+            ),
+            radial-gradient(
+                circle at 92% 5%,
+                color-mix(in oklab, var(--accent) 16%, transparent),
+                transparent 34%
+            ),
+            linear-gradient(
+                135deg,
+                color-mix(in oklab, var(--background) 92%, #ffffff 8%),
+                var(--background)
+            );
+        background-attachment: fixed;
+    }
+}
+
+@layer components {
+    .surface-card {
+        @apply rounded-2xl border border-border/80 bg-card/80 shadow-[0_16px_45px_-30px_rgba(15,31,45,0.6)] backdrop-blur-sm;
+    }
+
+    .auth-spotlight {
+        @apply relative overflow-hidden rounded-3xl border border-border/70 bg-card/85 shadow-[0_25px_70px_-35px_rgba(99,9,156,0.45)] backdrop-blur-xl;
+    }
+
+    .auth-spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                circle at 82% -22%,
+                color-mix(in oklab, var(--primary) 28%, transparent),
+                transparent 45%
+            ),
+            radial-gradient(
+                circle at 10% 110%,
+                color-mix(in oklab, var(--accent) 22%, transparent),
+                transparent 40%
+            );
+    }
+
+    .soft-grid {
+        background-image:
+            linear-gradient(
+                to right,
+                color-mix(in oklab, var(--border) 35%, transparent) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                color-mix(in oklab, var(--border) 35%, transparent) 1px,
+                transparent 1px
+            );
+        background-size: 24px 24px;
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.55s ease-out both;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }

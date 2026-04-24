@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
+import {
+    ArrowLeft,
+    BriefcaseBusiness,
+    MapPin,
+    Wallet,
+} from 'lucide-vue-next';
 
 type Posting = {
     id: number;
@@ -24,6 +29,16 @@ const props = defineProps<{
 
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
+
+const companyInitials = (name: string | null) => {
+    const value = (name || 'Company').trim();
+
+    return value
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
+};
 
 const formatSalaryRange = (
     salaryMin: Posting['salary_min'],
@@ -67,85 +82,138 @@ defineOptions({
 <template>
     <Head :title="posting.title" />
 
-    <div class="space-y-6 p-4">
-        <Heading
-            :title="posting.title"
-            description="Job & internship details"
-        />
+    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
+        <Link
+            href="/postings"
+            class="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+        >
+            <ArrowLeft class="size-4" />
+            Back to listings
+        </Link>
 
-        <section class="rounded-lg border bg-card p-4 md:p-6">
-            <div class="mb-4 flex flex-wrap items-center gap-2">
-                <div
-                    v-if="posting.company_logo_url"
-                    class="h-12 w-12 overflow-hidden rounded-md border bg-background"
-                >
-                    <img
-                        :src="posting.company_logo_url"
-                        alt="Company logo"
-                        class="h-full w-full object-cover"
-                    />
-                </div>
-                <span
-                    class="rounded-md bg-secondary px-2 py-1 text-xs capitalize"
-                >
-                    {{ formatPostingType(posting.type) }}
-                </span>
-                <span class="text-sm text-muted-foreground">
-                    {{ posting.company_name || 'Company not specified' }}
-                </span>
-            </div>
+        <section
+            class="rounded-lg border border-white/10 bg-[#181d34] px-5 py-5 text-white shadow-[0_22px_60px_-35px_rgba(8,12,30,0.95)] md:px-6"
+        >
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex min-w-0 items-start gap-4">
+                    <div
+                        class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
+                    >
+                        <img
+                            v-if="posting.company_logo_url"
+                            :src="posting.company_logo_url"
+                            alt="Company logo"
+                            class="h-full w-full object-cover"
+                        />
+                        <span
+                            v-else
+                            class="text-base font-semibold tracking-wide text-white"
+                        >
+                            {{ companyInitials(posting.company_name) }}
+                        </span>
+                    </div>
 
-            <div class="space-y-3 text-sm">
-                <p>
-                    <span class="font-medium">Location:</span>
-                    {{ posting.location || '-' }}
-                </p>
-                <p>
-                    <span class="font-medium">Salary:</span>
-                    {{
-                        formatSalaryRange(
-                            posting.salary_min,
-                            posting.salary_max,
-                        )
-                    }}
-                </p>
-                <div class="space-y-1">
-                    <p class="font-medium">Description</p>
-                    <p class="whitespace-pre-wrap text-muted-foreground">
-                        {{ posting.description }}
-                    </p>
+                    <div class="min-w-0 space-y-2">
+                        <div class="space-y-1">
+                            <h1 class="text-xl font-semibold leading-tight md:text-2xl">
+                                {{ posting.title }}
+                            </h1>
+                            <p class="text-sm font-medium text-slate-300">
+                                {{ posting.company_name || 'Company not specified' }}
+                            </p>
+                        </div>
+
+                        <div
+                            class="grid gap-4 pt-1 text-sm text-slate-300 sm:grid-cols-3"
+                        >
+                            <div class="space-y-1.5">
+                                <p
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                >
+                                    <Wallet class="size-3.5 text-primary/80" />
+                                    Salary range
+                                </p>
+                                <p class="font-medium text-white">
+                                    {{ formatSalaryRange(posting.salary_min, posting.salary_max) }}
+                                </p>
+                            </div>
+                            <a
+                                v-if="mapUrl()"
+                                :href="mapUrl() || ''"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="space-y-1.5 transition hover:text-white"
+                            >
+                                <p
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                >
+                                    <MapPin class="size-3.5 text-primary/80" />
+                                    Location
+                                </p>
+                                <p class="font-medium text-white">
+                                    {{ posting.location || 'Location not specified' }}
+                                </p>
+                            </a>
+                            <div v-else class="space-y-1.5">
+                                <p
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                >
+                                    <MapPin class="size-3.5 text-primary/80" />
+                                    Location
+                                </p>
+                                <p class="font-medium text-white">
+                                    {{ posting.location || 'Location not specified' }}
+                                </p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <p
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                >
+                                    <BriefcaseBusiness class="size-3.5 text-primary/80" />
+                                    Job type
+                                </p>
+                                <p class="font-medium text-white">
+                                    {{ formatPostingType(posting.type) }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <p>
-                    <span class="font-medium">Application URL:</span>
+
+                <div class="flex shrink-0 items-center gap-3">
                     <a
                         v-if="posting.application_url"
                         :href="posting.application_url"
                         target="_blank"
-                        class="text-primary underline underline-offset-4"
+                        rel="noopener noreferrer"
+                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                     >
-                        {{ posting.application_url }}
+                        Apply now
                     </a>
-                    <span v-else>-</span>
+                    <Link
+                        v-else
+                        href="/postings"
+                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                    >
+                        Back to listings
+                    </Link>
+                </div>
+            </div>
+        </section>
+
+        <section
+            class="rounded-lg border border-white/10 bg-[#181d34] p-6 text-white shadow-[0_22px_60px_-35px_rgba(8,12,30,0.95)]"
+        >
+            <div class="space-y-4">
+                <div class="space-y-1">
+                    <p class="text-sm font-semibold text-slate-400">Job Description</p>
+                    <h2 class="text-lg font-semibold">About this role</h2>
+                </div>
+
+                <p class="whitespace-pre-wrap text-sm leading-7 text-slate-300">
+                    {{ posting.description }}
                 </p>
-            </div>
 
-            <div v-if="mapUrl()" class="mt-4">
-                <a
-                    :href="mapUrl() || ''"
-                    target="_blank"
-                    class="inline-flex text-sm font-medium text-primary underline underline-offset-4"
-                >
-                    Open in map
-                </a>
-            </div>
-
-            <div class="mt-6">
-                <Link
-                    href="/postings"
-                    class="text-sm font-medium text-primary underline underline-offset-4"
-                >
-                    Back to listings
-                </Link>
             </div>
         </section>
     </div>
