@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
-
-const page = usePage();
-const appName = computed(() => {
-    return (page.props.name as string) || 'MMU Connect';
-});
 </script>
 
 <template>
@@ -20,6 +13,5 @@ const appName = computed(() => {
             class="truncate text-[10px] tracking-[0.22em] text-muted-foreground uppercase"
             >Alumni Network</span
         >
-        <span class="truncate leading-tight font-semibold">{{ appName }}</span>
     </div>
 </template>

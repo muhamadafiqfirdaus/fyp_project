@@ -8,7 +8,6 @@ import {
     MapPin,
     Search,
 } from 'lucide-vue-next';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -126,14 +125,6 @@ defineOptions({
     <Head title="Jobs & internships" />
 
     <div class="fade-in-up flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
-        <section class="surface-card relative overflow-hidden p-6 md:p-7">
-            <div class="pointer-events-none absolute -top-10 right-0 h-44 w-44 rounded-full bg-primary/15 blur-3xl"></div>
-            <Heading
-                title="Jobs & internships"
-                description="Explore opportunities shared by employers and alumni partners."
-            />
-        </section>
-
         <section class="surface-card p-4 md:p-5">
             <form
                 class="flex flex-col gap-3 sm:flex-row sm:items-end"
