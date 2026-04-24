@@ -37,7 +37,7 @@ class EventController extends Controller
                 'longitude' => $event->longitude,
                 'meeting_url' => $event->meeting_url,
                 'status' => is_string($event->status) ? $event->status : $event->status?->value,
-                'poster_url' => $event->poster_path ? asset('storage/' . ltrim($event->poster_path, '/')) : null,
+                'poster_url' => $event->poster_path ? asset('storage/'.ltrim($event->poster_path, '/')) : null,
                 'attendees_count' => $event->registrations_count,
                 'update_url' => route('admin.events.update', $event),
                 'delete_url' => route('admin.events.destroy', $event),
