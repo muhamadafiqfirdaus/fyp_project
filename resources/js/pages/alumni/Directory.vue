@@ -32,7 +32,6 @@ defineProps<{
         search: string;
         faculty: string;
         year: string;
-        mentorship: string;
     };
 }>();
 
@@ -40,7 +39,6 @@ const applyFilters = (query: {
     search?: string;
     faculty?: string;
     year?: string;
-    mentorship?: string;
 }) => {
     router.get('/alumni-directory', query, {
         preserveState: true,
@@ -75,11 +73,18 @@ defineOptions({
 <template>
     <Head title="Alumni directory" />
 
-    <div class="space-y-6 p-4">
-        <Heading
-            title="Alumni directory"
-            description="Find alumni by name, company, field, and mentorship availability."
-        />
+    <div class="space-y-5 p-4 md:p-6">
+        <div
+            class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+        >
+            <Heading
+                title="Alumni directory"
+                description="Find alumni by name, company, field, and graduation year."
+            />
+            <p class="text-sm text-muted-foreground">
+                {{ alumni.total }} alumni found
+            </p>
+        </div>
 
         <SearchFilters :initial-filters="filters" @apply="applyFilters" />
 
@@ -99,13 +104,13 @@ defineOptions({
         </section>
 
         <section
-            class="flex items-center justify-between rounded-lg border bg-card p-4"
+            class="flex items-center justify-between rounded-lg border border-border/80 bg-card p-4"
         >
             <p class="text-sm text-muted-foreground">
                 Showing page {{ alumni.current_page }} of
                 {{ alumni.last_page }} ({{ alumni.total }} records)
             </p>
-            <div class="flex gap-2">
+            <div v-if="alumni.last_page > 1" class="flex gap-2">
                 <Button
                     type="button"
                     variant="secondary"

@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
-    ArrowUpRight,
-    BriefcaseBusiness,
-    Building2,
-    GraduationCap,
     MapPin,
     Search,
+    Wallet,
 } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,6 +59,16 @@ const formatPostingType = (type: Posting['type']) =>
 const postingTypeVariant = (type: Posting['type']) =>
     type === 'job' ? 'default' : 'secondary';
 
+const companyInitials = (name: string | null) => {
+    const value = (name || 'Company').trim();
+
+    return value
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
+};
+
 const formatSalaryRange = (
     salaryMin: Posting['salary_min'],
     salaryMax: Posting['salary_max'],
@@ -97,18 +104,6 @@ const formatPostedAt = (value: Posting['created_at']) => {
     return `Posted on ${date.toLocaleDateString()}`;
 };
 
-const mapUrlForPosting = (posting: Posting) => {
-    if (posting.latitude !== null && posting.longitude !== null) {
-        return `https://www.google.com/maps/search/?api=1&query=${posting.latitude},${posting.longitude}`;
-    }
-
-    if (posting.location) {
-        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(posting.location)}`;
-    }
-
-    return null;
-};
-
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -124,8 +119,8 @@ defineOptions({
 <template>
     <Head title="Jobs & internships" />
 
-    <div class="fade-in-up flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
-        <section class="surface-card p-4 md:p-5">
+    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
+        <section>
             <form
                 class="flex flex-col gap-3 sm:flex-row sm:items-end"
                 @submit.prevent="submitSearch"
@@ -152,67 +147,84 @@ defineOptions({
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="surface-card flex flex-col gap-4 p-5 transition hover:border-primary/40"
+                class="flex h-full flex-col gap-5 rounded-lg border border-white/10 bg-[#181d34] p-5 shadow-[0_18px_60px_-30px_rgba(8,12,30,0.95)] transition hover:-translate-y-0.5 hover:border-primary/35 md:p-6"
             >
-                <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start justify-between gap-4">
                     <div
-                        v-if="posting.company_logo_url"
-                        class="h-11 w-11 shrink-0 overflow-hidden rounded-lg border bg-background"
+                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
                     >
                         <img
+                            v-if="posting.company_logo_url"
                             :src="posting.company_logo_url"
                             alt="Company logo"
                             class="h-full w-full object-cover"
                         />
+                        <span
+                            v-else
+                            class="text-sm font-semibold tracking-wide text-white"
+                        >
+                            {{ companyInitials(posting.company_name) }}
+                        </span>
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <h2 class="line-clamp-2 text-base font-semibold leading-snug">
-                            {{ posting.title }}
-                        </h2>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            {{ formatPostedAt(posting.created_at) }}
-                        </p>
-                    </div>
-                    <Badge :variant="postingTypeVariant(posting.type)" class="capitalize">
+                    <Badge
+                        :variant="postingTypeVariant(posting.type)"
+                        class="rounded-full border-0 bg-primary/18 px-3 py-1 text-[11px] font-semibold capitalize tracking-normal text-primary"
+                    >
                         {{ formatPostingType(posting.type) }}
                     </Badge>
                 </div>
 
-                <p class="text-sm text-muted-foreground">
-                        {{ posting.description }}
-                </p>
-
-                <div class="grid gap-2 rounded-lg border border-border/70 bg-secondary/30 p-3 text-sm">
-                    <p class="flex items-center gap-2">
-                        <Building2 class="size-4 text-primary" />
-                        <span>{{ posting.company_name || 'Company not specified' }}</span>
+                <div class="space-y-1.5">
+                    <div class="space-y-1">
+                        <p class="line-clamp-1 text-sm font-medium text-primary/85">
+                            {{ posting.company_name || 'Company not specified' }}
+                        </p>
+                        <h2 class="line-clamp-2 text-xl font-semibold leading-tight text-white">
+                            {{ posting.title }}
+                        </h2>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        {{ formatPostedAt(posting.created_at) }}
                     </p>
-                    <p class="flex items-center gap-2">
-                        <MapPin class="size-4 text-primary" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300">
+                    <p class="inline-flex items-center gap-1.5">
+                        <MapPin class="size-4 text-primary/80" />
                         <span>{{ posting.location || 'Location not specified' }}</span>
                     </p>
-                    <p class="flex items-center gap-2">
-                        <component :is="posting.type === 'job' ? BriefcaseBusiness : GraduationCap" class="size-4 text-primary" />
+                    <p class="inline-flex items-center gap-1.5">
+                        <Wallet class="size-4 text-primary/80" />
                         <span>{{ formatSalaryRange(posting.salary_min, posting.salary_max) }}</span>
                     </p>
                 </div>
 
-                <div class="mt-auto flex items-center justify-between gap-3">
+                <p class="line-clamp-3 text-sm leading-7 text-slate-300/90">
+                    {{ posting.description }}
+                </p>
+
+                <div class="mt-auto flex items-center gap-3 pt-1">
                     <a
-                        v-if="mapUrlForPosting(posting)"
-                        :href="mapUrlForPosting(posting) || ''"
+                        v-if="posting.application_url"
+                        :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                     >
-                        Open map
+                        Apply now
                     </a>
                     <Link
+                        v-else
                         :href="posting.show_url"
-                        class="inline-flex items-center gap-1 text-sm font-semibold text-primary"
+                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                     >
                         View details
-                        <ArrowUpRight class="size-4" />
+                    </Link>
+                    <Link
+                        :href="posting.show_url"
+                        class="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-slate-200 transition hover:border-primary/35 hover:text-white"
+                    >
+                        See details
                     </Link>
                 </div>
             </article>
