@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Building2,
+    GraduationCap,
+    UserRound,
+} from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -69,8 +76,9 @@ watch(
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Create a student or alumni account',
+        title: 'Create your account',
+        description:
+            'Choose your MMU Connect profile and complete verification.',
     },
 });
 </script>
@@ -82,16 +90,16 @@ defineOptions({
         v-bind="store.form()"
         :reset-on-success="['password', 'password_confirmation']"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-4"
     >
-        <div class="rounded-md border border-border bg-card p-4">
-            <div class="flex items-center justify-between text-sm">
-                <span class="font-medium">Registration steps</span>
-                <span class="text-muted-foreground"
-                    >Step {{ currentStep }} of 2</span
-                >
+        <div class="rounded-md border border-border bg-muted/40 p-3">
+            <div class="flex items-center justify-between gap-3 text-sm">
+                <span class="font-medium">Account setup</span>
+                <span class="text-muted-foreground">
+                    Step {{ currentStep }} of 2
+                </span>
             </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
+            <div class="mt-2 grid grid-cols-2 gap-2">
                 <div
                     class="h-1.5 rounded-full"
                     :class="currentStep >= 1 ? 'bg-primary' : 'bg-muted'"
@@ -103,28 +111,50 @@ defineOptions({
             </div>
         </div>
 
-        <div v-show="currentStep === 1" class="grid gap-6">
+        <div v-show="currentStep === 1" class="grid gap-4">
             <div class="grid gap-2">
                 <Label>I am registering as</Label>
                 <div class="grid grid-cols-2 gap-2">
-                    <Button
+                    <button
                         type="button"
-                        :variant="
-                            selectedRole === 'student' ? 'default' : 'secondary'
+                        class="flex min-h-18 items-start gap-3 rounded-md border p-3 text-left text-sm transition hover:border-primary/60"
+                        :class="
+                            selectedRole === 'student'
+                                ? 'border-primary bg-primary/5 text-primary'
+                                : 'bg-background'
                         "
                         @click="selectedRole = 'student'"
                     >
-                        Student
-                    </Button>
-                    <Button
+                        <UserRound class="mt-0.5 size-4" />
+                        <span>
+                            <span class="block font-medium">Student</span>
+                            <span
+                                class="mt-1 block text-xs text-muted-foreground"
+                            >
+                                Register with student proof
+                            </span>
+                        </span>
+                    </button>
+                    <button
                         type="button"
-                        :variant="
-                            selectedRole === 'alumni' ? 'default' : 'secondary'
+                        class="flex min-h-18 items-start gap-3 rounded-md border p-3 text-left text-sm transition hover:border-primary/60"
+                        :class="
+                            selectedRole === 'alumni'
+                                ? 'border-primary bg-primary/5 text-primary'
+                                : 'bg-background'
                         "
                         @click="selectedRole = 'alumni'"
                     >
-                        Alumni
-                    </Button>
+                        <GraduationCap class="mt-0.5 size-4" />
+                        <span>
+                            <span class="block font-medium">Alumni</span>
+                            <span
+                                class="mt-1 block text-xs text-muted-foreground"
+                            >
+                                Register with graduate details
+                            </span>
+                        </span>
+                    </button>
                 </div>
                 <input type="hidden" name="role" :value="selectedRole" />
                 <InputError :message="errors.role" />
@@ -178,28 +208,29 @@ defineOptions({
 
             <Button type="button" class="w-full" @click="goToStepTwo">
                 Continue
+                <ArrowRight class="size-4" />
             </Button>
         </div>
 
-        <div v-show="currentStep === 2" class="grid gap-6">
-            <div v-if="selectedRole === 'alumni'" class="grid gap-2">
-                <Label for="graduation_year">Graduation year</Label>
-                <Input
-                    id="graduation_year"
-                    type="number"
-                    :required="selectedRole === 'alumni'"
-                    min="1950"
-                    :max="new Date().getFullYear() + 1"
-                    name="graduation_year"
-                    placeholder="e.g. 2024"
-                />
-                <InputError :message="errors.graduation_year" />
-            </div>
-
+        <div v-show="currentStep === 2" class="grid gap-4">
             <div
                 v-if="selectedRole === 'alumni'"
-                class="grid gap-2 sm:grid-cols-2 sm:gap-4"
+                class="grid gap-3 sm:grid-cols-3"
             >
+                <div class="grid gap-2">
+                    <Label for="graduation_year">Graduation year</Label>
+                    <Input
+                        id="graduation_year"
+                        type="number"
+                        :required="selectedRole === 'alumni'"
+                        min="1950"
+                        :max="new Date().getFullYear() + 1"
+                        name="graduation_year"
+                        placeholder="e.g. 2024"
+                    />
+                    <InputError :message="errors.graduation_year" />
+                </div>
+
                 <div class="grid gap-2">
                     <Label for="national_id">National ID</Label>
                     <Input
@@ -226,7 +257,7 @@ defineOptions({
             </div>
             <p
                 v-if="selectedRole === 'alumni'"
-                class="text-xs text-muted-foreground"
+                class="-mt-2 text-xs text-muted-foreground"
             >
                 Alumni must provide either National ID or Passport number.
             </p>
@@ -249,32 +280,35 @@ defineOptions({
                 <InputError :message="errors.support_document" />
             </div>
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                />
-                <InputError :message="errors.password" />
-            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="password">Password</Label>
+                    <PasswordInput
+                        id="password"
+                        required
+                        autocomplete="new-password"
+                        name="password"
+                        placeholder="Password"
+                    />
+                    <InputError :message="errors.password" />
+                </div>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                />
-                <InputError :message="errors.password_confirmation" />
+                <div class="grid gap-2">
+                    <Label for="password_confirmation">Confirm password</Label>
+                    <PasswordInput
+                        id="password_confirmation"
+                        required
+                        autocomplete="new-password"
+                        name="password_confirmation"
+                        placeholder="Confirm password"
+                    />
+                    <InputError :message="errors.password_confirmation" />
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
                 <Button type="button" variant="secondary" @click="goToStepOne">
+                    <ArrowLeft class="size-4" />
                     Back
                 </Button>
                 <Button
@@ -284,19 +318,27 @@ defineOptions({
                 >
                     <Spinner v-if="processing" />
                     Create account
+                    <ArrowRight v-if="!processing" class="size-4" />
                 </Button>
             </div>
         </div>
 
-        <div class="rounded-md border p-4 text-sm">
-            <p class="font-medium">Registering as an employer?</p>
-            <p class="mt-1 text-muted-foreground">
-                Employers use a separate registration form with company
-                verification.
-            </p>
-            <TextLink href="/register/employer" class="mt-2 inline-block"
-                >Go to employer registration</TextLink
-            >
+        <div class="rounded-md border border-border bg-muted/40 p-3 text-sm">
+            <div class="flex items-start gap-3">
+                <Building2 class="mt-0.5 size-4 text-muted-foreground" />
+                <div>
+                    <p class="font-medium">Registering as an employer?</p>
+                    <p class="mt-1 text-muted-foreground">
+                        Use the company verification form for employer access.
+                    </p>
+                    <TextLink
+                        href="/register/employer"
+                        class="mt-2 inline-block"
+                    >
+                        Go to employer registration
+                    </TextLink>
+                </div>
+            </div>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">

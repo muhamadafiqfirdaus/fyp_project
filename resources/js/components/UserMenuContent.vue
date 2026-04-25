@@ -25,7 +25,9 @@ defineProps<Props>();
 <template>
     <DropdownMenuLabel class="px-3 py-2 font-normal">
         <div class="grid gap-0.5 text-left">
-            <span class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+            <span
+                class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase"
+            >
                 Signed in as
             </span>
             <span class="truncate text-sm font-medium text-foreground">

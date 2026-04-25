@@ -11,40 +11,70 @@ defineProps<{
 
 <template>
     <div
-        class="soft-grid relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+        class="flex min-h-svh items-center justify-center bg-background p-3 sm:p-5 lg:p-6"
     >
         <div
-            class="pointer-events-none absolute top-0 right-[-4rem] h-56 w-56 rounded-full bg-primary/20 blur-3xl"
-        ></div>
-        <div
-            class="pointer-events-none absolute bottom-[-3rem] left-[-3rem] h-48 w-48 rounded-full bg-accent/20 blur-3xl"
-        ></div>
-
-        <div class="fade-in-up auth-spotlight w-full max-w-xl p-8 md:p-10">
-            <div class="relative z-10 flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
+            class="fade-in-up grid w-full max-w-6xl overflow-hidden rounded-lg border border-border bg-card shadow-[0_24px_70px_-42px_rgba(34,21,51,0.55)] lg:grid-cols-[0.75fr_1.25fr]"
+        >
+            <section
+                class="hidden border-r border-border bg-foreground p-7 text-background lg:flex lg:flex-col lg:justify-between"
+            >
+                <div>
                     <Link
                         :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
+                        class="inline-flex items-center gap-3 font-medium"
                     >
-                        <div class="mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-500">
+                        <div
+                            class="flex h-11 w-11 items-center justify-center rounded-lg bg-background text-foreground"
+                        >
                             <AppLogoIcon
-                                class="size-6 fill-current text-white"
+                                class="size-6 fill-current text-foreground"
                             />
                         </div>
-                        <span class="sr-only">{{ title }}</span>
+                        <span class="text-lg">MMU Connect</span>
                     </Link>
-                    <div class="space-y-2 text-center">
+
+                    <div class="mt-12 max-w-sm space-y-3">
+                        <p class="text-sm font-medium text-background/70">
+                            Alumni engagement platform
+                        </p>
+                        <h1 class="text-4xl font-semibold tracking-tight">
+                            Start where your MMU network already is.
+                        </h1>
+                        <p class="text-sm leading-6 text-background/70">
+                            Sign in to manage your profile, opportunities,
+                            events, and mentorship activity.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="p-5 sm:p-6 lg:p-7">
+                <div class="mb-5 flex flex-col gap-3">
+                    <Link
+                        :href="home()"
+                        class="inline-flex items-center gap-3 font-medium lg:hidden"
+                    >
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                        >
+                            <AppLogoIcon
+                                class="size-6 fill-current text-primary-foreground"
+                            />
+                        </div>
+                        <span>MMU Connect</span>
+                    </Link>
+                    <div class="space-y-2">
                         <h1 class="text-2xl font-semibold tracking-tight">
                             {{ title }}
                         </h1>
-                        <p class="text-center text-sm text-muted-foreground">
+                        <p class="text-sm text-muted-foreground">
                             {{ description }}
                         </p>
                     </div>
                 </div>
                 <slot />
-            </div>
+            </section>
         </div>
     </div>
 </template>

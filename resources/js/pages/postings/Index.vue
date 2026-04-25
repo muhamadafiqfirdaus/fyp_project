@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import {
-    MapPin,
-    Search,
-    Wallet,
-} from 'lucide-vue-next';
+import { MapPin, Search, Wallet } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -126,7 +122,9 @@ defineOptions({
                 @submit.prevent="submitSearch"
             >
                 <div class="grid flex-1 gap-2">
-                    <label for="search" class="text-sm font-medium">Search jobs & internships</label>
+                    <label for="search" class="text-sm font-medium"
+                        >Search jobs & internships</label
+                    >
                     <Input
                         id="search"
                         v-model="searchForm.search"
@@ -138,7 +136,12 @@ defineOptions({
                         <Search class="size-4" />
                         Search
                     </Button>
-                    <Button type="button" variant="secondary" @click="clearSearch">Clear</Button>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        @click="clearSearch"
+                        >Clear</Button
+                    >
                 </div>
             </form>
         </section>
@@ -168,7 +171,7 @@ defineOptions({
                     </div>
                     <Badge
                         :variant="postingTypeVariant(posting.type)"
-                        class="rounded-full border-0 bg-primary/18 px-3 py-1 text-[11px] font-semibold capitalize tracking-normal text-primary"
+                        class="rounded-full border-0 bg-primary/18 px-3 py-1 text-[11px] font-semibold tracking-normal text-primary capitalize"
                     >
                         {{ formatPostingType(posting.type) }}
                     </Badge>
@@ -176,10 +179,16 @@ defineOptions({
 
                 <div class="space-y-1.5">
                     <div class="space-y-1">
-                        <p class="line-clamp-1 text-sm font-medium text-primary/85">
-                            {{ posting.company_name || 'Company not specified' }}
+                        <p
+                            class="line-clamp-1 text-sm font-medium text-primary/85"
+                        >
+                            {{
+                                posting.company_name || 'Company not specified'
+                            }}
                         </p>
-                        <h2 class="line-clamp-2 text-xl font-semibold leading-tight text-white">
+                        <h2
+                            class="line-clamp-2 text-xl leading-tight font-semibold text-white"
+                        >
                             {{ posting.title }}
                         </h2>
                     </div>
@@ -188,14 +197,23 @@ defineOptions({
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300">
+                <div
+                    class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300"
+                >
                     <p class="inline-flex items-center gap-1.5">
                         <MapPin class="size-4 text-primary/80" />
-                        <span>{{ posting.location || 'Location not specified' }}</span>
+                        <span>{{
+                            posting.location || 'Location not specified'
+                        }}</span>
                     </p>
                     <p class="inline-flex items-center gap-1.5">
                         <Wallet class="size-4 text-primary/80" />
-                        <span>{{ formatSalaryRange(posting.salary_min, posting.salary_max) }}</span>
+                        <span>{{
+                            formatSalaryRange(
+                                posting.salary_min,
+                                posting.salary_max,
+                            )
+                        }}</span>
                     </p>
                 </div>
 

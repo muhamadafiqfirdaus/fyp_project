@@ -147,8 +147,22 @@ class PostingController extends Controller
 
         return Inertia::render('employer/Postings', [
             'postings' => $postings,
+            'create_url' => route($routePrefix.'.create'),
             'store_url' => route($routePrefix.'.store'),
             'status' => $request->session()->get('status'),
+        ]);
+    }
+
+    /**
+     * Display the dedicated posting creation page.
+     */
+    public function create(Request $request): Response
+    {
+        $routePrefix = $this->postingRoutePrefix($request->user());
+
+        return Inertia::render('employer/CreatePosting', [
+            'store_url' => route($routePrefix.'.store'),
+            'index_url' => route($routePrefix.'.index'),
         ]);
     }
 
@@ -168,7 +182,11 @@ class PostingController extends Controller
             'rejection_reason' => null,
         ]);
 
-        return back()->with('status', 'Posting submitted for admin review.');
+        $routePrefix = $this->postingRoutePrefix($request->user());
+
+        return redirect()
+            ->route($routePrefix.'.index')
+            ->with('status', 'Posting submitted for admin review.');
     }
 
     /**

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
+import { ArrowLeft, ArrowRight, Building2, FileCheck2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -67,7 +68,8 @@ watch(
 defineOptions({
     layout: {
         title: 'Employer registration',
-        description: 'Create an employer account with company verification',
+        description:
+            'Create a verified company account for posting opportunities.',
     },
 });
 </script>
@@ -83,18 +85,21 @@ defineOptions({
             'support_document',
         ]"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-4"
     >
         <input type="hidden" name="role" value="employer" />
 
-        <div class="rounded-md border border-border bg-card p-4">
-            <div class="flex items-center justify-between text-sm">
-                <span class="font-medium">Registration steps</span>
-                <span class="text-muted-foreground"
-                    >Step {{ currentStep }} of 2</span
-                >
+        <div class="rounded-md border border-border bg-muted/40 p-3">
+            <div class="flex items-center justify-between gap-3 text-sm">
+                <span class="inline-flex items-center gap-2 font-medium">
+                    <Building2 class="size-4" />
+                    Employer setup
+                </span>
+                <span class="text-muted-foreground">
+                    Step {{ currentStep }} of 2
+                </span>
             </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
+            <div class="mt-2 grid grid-cols-2 gap-2">
                 <div
                     class="h-1.5 rounded-full"
                     :class="currentStep >= 1 ? 'bg-primary' : 'bg-muted'"
@@ -106,8 +111,8 @@ defineOptions({
             </div>
         </div>
 
-        <div v-show="currentStep === 1" class="grid gap-6">
-            <div class="grid gap-2 sm:grid-cols-2 sm:gap-4">
+        <div v-show="currentStep === 1" class="grid gap-4">
+            <div class="grid gap-3 sm:grid-cols-2">
                 <div class="grid gap-2">
                     <Label for="first_name">First name</Label>
                     <Input
@@ -150,10 +155,24 @@ defineOptions({
 
             <Button type="button" class="w-full" @click="goToStepTwo">
                 Continue
+                <ArrowRight class="size-4" />
             </Button>
         </div>
 
-        <div v-show="currentStep === 2" class="grid gap-6">
+        <div v-show="currentStep === 2" class="grid gap-4">
+            <div class="rounded-md border border-border bg-muted/40 p-3">
+                <div class="flex items-start gap-3 text-sm">
+                    <FileCheck2 class="mt-0.5 size-4 text-muted-foreground" />
+                    <div>
+                        <p class="font-medium">Company verification</p>
+                        <p class="mt-1 text-muted-foreground">
+                            Upload a business document so admin can approve the
+                            account.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid gap-2">
                 <Label for="support_document">Support document</Label>
                 <Input
@@ -170,59 +189,63 @@ defineOptions({
                 <InputError :message="errors.support_document" />
             </div>
 
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    name="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-2 sm:col-span-2">
+                    <Label for="email">Email address</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        name="email"
+                        placeholder="email@example.com"
+                    />
+                    <InputError :message="errors.email" />
+                </div>
 
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                />
-                <InputError :message="errors.password" />
-            </div>
+                <div class="grid gap-2">
+                    <Label for="password">Password</Label>
+                    <PasswordInput
+                        id="password"
+                        required
+                        autocomplete="new-password"
+                        name="password"
+                        placeholder="Password"
+                    />
+                    <InputError :message="errors.password" />
+                </div>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                />
-                <InputError :message="errors.password_confirmation" />
+                <div class="grid gap-2">
+                    <Label for="password_confirmation">Confirm password</Label>
+                    <PasswordInput
+                        id="password_confirmation"
+                        required
+                        autocomplete="new-password"
+                        name="password_confirmation"
+                        placeholder="Confirm password"
+                    />
+                    <InputError :message="errors.password_confirmation" />
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
                 <Button type="button" variant="secondary" @click="goToStepOne">
+                    <ArrowLeft class="size-4" />
                     Back
                 </Button>
                 <Button type="submit" :disabled="processing">
                     <Spinner v-if="processing" />
                     Create employer account
+                    <ArrowRight v-if="!processing" class="size-4" />
                 </Button>
             </div>
         </div>
 
-        <div class="rounded-md border p-4 text-sm">
+        <div class="rounded-md border border-border bg-muted/40 p-3 text-sm">
             <p class="font-medium">Are you a student or alumni?</p>
-            <TextLink href="/register" class="mt-2 inline-block"
-                >Use student/alumni registration</TextLink
-            >
+            <TextLink href="/register" class="mt-2 inline-block">
+                Use student/alumni registration
+            </TextLink>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">

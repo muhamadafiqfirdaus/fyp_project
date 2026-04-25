@@ -46,7 +46,7 @@ defineProps<{
                 </div>
             </div>
             <div class="min-w-0 flex-1">
-                <h2 class="truncate text-base font-semibold leading-tight">
+                <h2 class="truncate text-base leading-tight font-semibold">
                     {{ alumni.name }}
                 </h2>
                 <p class="mt-1 truncate text-sm text-muted-foreground">
@@ -58,9 +58,7 @@ defineProps<{
         <div class="grid gap-3 py-4 text-sm">
             <div class="grid gap-3 sm:grid-cols-2">
                 <p class="flex items-start gap-2">
-                    <Building2
-                        class="mt-0.5 size-4 shrink-0 text-primary/80"
-                    />
+                    <Building2 class="mt-0.5 size-4 shrink-0 text-primary/80" />
                     <span class="min-w-0">
                         <span class="block text-xs text-muted-foreground"
                             >Company</span
