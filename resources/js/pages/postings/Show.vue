@@ -80,7 +80,7 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
         <Link
             href="/postings"
-            class="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+            class="inline-flex items-center gap-2 text-sm text-muted-foreground"
         >
             <ArrowLeft class="size-4" />
             Back to listings
@@ -149,7 +149,7 @@ defineOptions({
                                 :href="mapUrl() || ''"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="space-y-1.5 transition hover:text-white"
+                                class="space-y-1.5"
                             >
                                 <p
                                     class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
@@ -201,14 +201,14 @@ defineOptions({
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground"
                     >
                         Apply now
                     </a>
                     <Link
                         v-else
                         href="/postings"
-                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground"
                     >
                         Back to listings
                     </Link>

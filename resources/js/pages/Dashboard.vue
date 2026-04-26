@@ -92,9 +92,7 @@ defineOptions({
 <template>
     <Head title="Dashboard" />
 
-    <div
-        class="fade-in-up flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6"
-    >
+    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
         <section class="surface-card relative overflow-hidden p-6 md:p-7">
             <div
                 class="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-primary/15 blur-3xl"
@@ -175,7 +173,7 @@ defineOptions({
                         v-for="link in quickLinks"
                         :key="link.href"
                         :href="link.href"
-                        class="flex items-center gap-3 rounded-lg border border-border/80 bg-card/70 px-3 py-2 text-sm transition hover:bg-secondary/70"
+                        class="flex items-center gap-3 rounded-lg border border-border/80 bg-card/70 px-3 py-2 text-sm"
                     >
                         <component
                             :is="link.icon"

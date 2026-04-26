@@ -150,7 +150,7 @@ defineOptions({
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="flex h-full flex-col gap-5 rounded-lg border border-white/10 bg-[#181d34] p-5 shadow-[0_18px_60px_-30px_rgba(8,12,30,0.95)] transition hover:-translate-y-0.5 hover:border-primary/35 md:p-6"
+                class="flex h-full flex-col gap-5 rounded-lg border border-white/10 bg-[#181d34] p-5 shadow-[0_18px_60px_-30px_rgba(8,12,30,0.95)] md:p-6"
             >
                 <div class="flex items-start justify-between gap-4">
                     <div
@@ -227,20 +227,20 @@ defineOptions({
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
                     >
                         Apply now
                     </a>
                     <Link
                         v-else
                         :href="posting.show_url"
-                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
                     >
                         View details
                     </Link>
                     <Link
                         :href="posting.show_url"
-                        class="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-slate-200 transition hover:border-primary/35 hover:text-white"
+                        class="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-slate-200"
                     >
                         See details
                     </Link>
