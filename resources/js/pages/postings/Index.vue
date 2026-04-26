@@ -22,21 +22,28 @@ type Posting = {
     show_url: string;
 };
 
+type PostingTypeFilter = '' | 'job' | 'internship';
+
 const props = defineProps<{
     postings: Posting[];
     filters: {
         search: string;
+        type: PostingTypeFilter;
     };
 }>();
 
 const searchForm = useForm({
     search: props.filters.search ?? '',
+    type: props.filters.type ?? '',
 });
 
 const submitSearch = () => {
     router.get(
         '/postings',
-        { search: searchForm.search || undefined },
+        {
+            search: searchForm.search || undefined,
+            type: searchForm.type || undefined,
+        },
         {
             preserveState: true,
             replace: true,
@@ -46,6 +53,12 @@ const submitSearch = () => {
 
 const clearSearch = () => {
     searchForm.search = '';
+    searchForm.type = '';
+    submitSearch();
+};
+
+const setPostingType = (type: PostingTypeFilter) => {
+    searchForm.type = type;
     submitSearch();
 };
 
@@ -118,10 +131,10 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
         <section>
             <form
-                class="flex flex-col gap-3 sm:flex-row sm:items-end"
+                class="grid gap-4 xl:grid-cols-[1fr_auto]"
                 @submit.prevent="submitSearch"
             >
-                <div class="grid flex-1 gap-2">
+                <div class="grid gap-2">
                     <label for="search" class="text-sm font-medium"
                         >Search jobs & internships</label
                     >
@@ -131,7 +144,50 @@ defineOptions({
                         placeholder="Search title, company, location, or keyword"
                     />
                 </div>
-                <div class="flex gap-2">
+                <div class="grid gap-2">
+                    <p class="text-sm font-medium">Type</p>
+                    <div
+                        class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-3"
+                    >
+                        <button
+                            type="button"
+                            class="rounded-sm px-3 py-2 text-sm font-medium"
+                            :class="
+                                searchForm.type === ''
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground'
+                            "
+                            @click="setPostingType('')"
+                        >
+                            All
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-sm px-3 py-2 text-sm font-medium"
+                            :class="
+                                searchForm.type === 'job'
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground'
+                            "
+                            @click="setPostingType('job')"
+                        >
+                            Full time
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-sm px-3 py-2 text-sm font-medium"
+                            :class="
+                                searchForm.type === 'internship'
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground'
+                            "
+                            @click="setPostingType('internship')"
+                        >
+                            Internship
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-2 xl:col-span-2">
                     <Button type="submit" class="gap-2">
                         <Search class="size-4" />
                         Search

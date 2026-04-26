@@ -21,9 +21,13 @@ class PostingController extends Controller
     public function browse(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
+        $type = in_array($request->query('type'), ['job', 'internship'], true)
+            ? (string) $request->query('type')
+            : '';
 
         $postings = Posting::query()
             ->where('status', PostingStatus::Approved->value)
+            ->when($type !== '', fn ($query) => $query->where('type', $type))
             ->with([
                 'user:id,name,company_name,company_logo_path',
                 'user.alumniProfile:profile_id,user_id,current_company,company',
@@ -73,6 +77,7 @@ class PostingController extends Controller
             'postings' => $postings,
             'filters' => [
                 'search' => $search,
+                'type' => $type,
             ],
         ]);
     }

@@ -137,6 +137,44 @@ test('student can search jobs and internship postings', function () {
         ->where('postings.0.id', $matched->id));
 });
 
+test('student can filter postings by type', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => 'Acme Corp',
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Backend Engineer',
+        'description' => 'Build APIs.',
+        'status' => 'approved',
+    ]);
+
+    $internship = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'internship',
+        'title' => 'Cloud Engineer Intern',
+        'description' => 'Support cloud operations.',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.index', ['type' => 'internship']));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('postings/Index')
+        ->where('filters.type', 'internship')
+        ->has('postings', 1)
+        ->where('postings.0.id', $internship->id)
+        ->where('postings.0.type', 'internship'));
+});
+
 test('alumni can view jobs and internship postings', function () {
     $employer = User::factory()->create([
         'role' => UserRole::Employer->value,
