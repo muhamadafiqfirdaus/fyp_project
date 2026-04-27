@@ -73,6 +73,9 @@ class EventController extends Controller
 
         $event->load([
             'registrations.user:id,name,role',
+            'registrations.user.alumniProfile:profile_id,user_id,profile_photo_path',
+            'registrations.user.employerProfile:profile_id,user_id,profile_photo_path',
+            'registrations.user.studentProfile:profile_id,user_id,profile_photo_path',
         ])->loadCount('registrations');
 
         $user = $request->user();
@@ -102,13 +105,22 @@ class EventController extends Controller
                 'register_url' => route('events.registrations.store', $event),
                 'unregister_url' => route('events.registrations.destroy', $event),
                 'attendees' => $event->registrations
-                    ->map(fn (EventRegistration $registration): array => [
-                        'id' => $registration->user_id,
-                        'name' => $registration->user?->name,
-                        'role' => $registration->user?->role instanceof UserRole
-                            ? $registration->user->role->value
-                            : $registration->user?->role,
-                    ])
+                    ->map(function (EventRegistration $registration): array {
+                        $profilePhotoPath = $registration->user?->studentProfile?->profile_photo_path
+                            ?? $registration->user?->alumniProfile?->profile_photo_path
+                            ?? $registration->user?->employerProfile?->profile_photo_path;
+
+                        return [
+                            'id' => $registration->user_id,
+                            'name' => $registration->user?->name,
+                            'role' => $registration->user?->role instanceof UserRole
+                                ? $registration->user->role->value
+                                : $registration->user?->role,
+                            'profile_photo_url' => $profilePhotoPath
+                                ? Storage::disk('public')->url($profilePhotoPath)
+                                : null,
+                        ];
+                    })
                     ->values()
                     ->all(),
             ],
