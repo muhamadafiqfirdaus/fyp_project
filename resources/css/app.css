@@ -10,8 +10,7 @@
 @theme inline {
     --font-sans:
         'Satoshi', 'Manrope', 'Instrument Sans', ui-sans-serif, system-ui,
-        sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
     --radius-lg: var(--radius);
@@ -85,9 +84,8 @@
     html {
         --font-sans:
             'Satoshi', 'Manrope', 'Instrument Sans', ui-sans-serif, system-ui,
-            sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
+            sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+            'Segoe UI Symbol', 'Noto Color Emoji';
     }
 }
 

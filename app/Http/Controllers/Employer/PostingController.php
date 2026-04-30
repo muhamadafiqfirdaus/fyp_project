@@ -21,9 +21,13 @@ class PostingController extends Controller
     public function browse(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
+        $type = in_array($request->query('type'), ['job', 'internship'], true)
+            ? (string) $request->query('type')
+            : '';
 
         $postings = Posting::query()
             ->where('status', PostingStatus::Approved->value)
+            ->when($type !== '', fn ($query) => $query->where('type', $type))
             ->with([
                 'user:id,name,company_name,company_logo_path',
                 'user.alumniProfile:profile_id,user_id,current_company,company',
@@ -73,6 +77,7 @@ class PostingController extends Controller
             'postings' => $postings,
             'filters' => [
                 'search' => $search,
+                'type' => $type,
             ],
         ]);
     }
@@ -147,8 +152,22 @@ class PostingController extends Controller
 
         return Inertia::render('employer/Postings', [
             'postings' => $postings,
+            'create_url' => route($routePrefix.'.create'),
             'store_url' => route($routePrefix.'.store'),
             'status' => $request->session()->get('status'),
+        ]);
+    }
+
+    /**
+     * Display the dedicated posting creation page.
+     */
+    public function create(Request $request): Response
+    {
+        $routePrefix = $this->postingRoutePrefix($request->user());
+
+        return Inertia::render('employer/CreatePosting', [
+            'store_url' => route($routePrefix.'.store'),
+            'index_url' => route($routePrefix.'.index'),
         ]);
     }
 
@@ -168,7 +187,11 @@ class PostingController extends Controller
             'rejection_reason' => null,
         ]);
 
-        return back()->with('status', 'Posting submitted for admin review.');
+        $routePrefix = $this->postingRoutePrefix($request->user());
+
+        return redirect()
+            ->route($routePrefix.'.index')
+            ->with('status', 'Posting submitted for admin review.');
     }
 
     /**

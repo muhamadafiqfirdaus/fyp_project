@@ -28,10 +28,7 @@ const currentSection = computed(() => {
                 <template v-if="breadcrumbs && breadcrumbs.length > 0">
                     <Breadcrumbs :breadcrumbs="breadcrumbs" />
                 </template>
-                <p
-                    v-else
-                    class="truncate text-sm font-semibold leading-tight"
-                >
+                <p v-else class="truncate text-sm leading-tight font-semibold">
                     {{ currentSection }}
                 </p>
             </div>

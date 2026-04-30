@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -47,11 +48,24 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user
                     ? array_merge($user->toArray(), [
+                        'avatar' => $this->avatarUrl($user),
                         'profile_completion' => $user->profileCompletion(),
                     ])
                     : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    private function avatarUrl(mixed $user): ?string
+    {
+        $profilePhotoPath = $user->studentProfile?->profile_photo_path
+            ?? $user->alumniProfile?->profile_photo_path
+            ?? $user->employerProfile?->profile_photo_path
+            ?? $user->company_logo_path;
+
+        return $profilePhotoPath
+            ? Storage::disk('public')->url($profilePhotoPath)
+            : null;
     }
 }

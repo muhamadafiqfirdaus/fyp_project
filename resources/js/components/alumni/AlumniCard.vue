@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
-    ArrowUpRight,
     BriefcaseBusiness,
     Building2,
     Factory,
@@ -46,7 +45,7 @@ defineProps<{
                 </div>
             </div>
             <div class="min-w-0 flex-1">
-                <h2 class="truncate text-base font-semibold leading-tight">
+                <h2 class="truncate text-base leading-tight font-semibold">
                     {{ alumni.name }}
                 </h2>
                 <p class="mt-1 truncate text-sm text-muted-foreground">
@@ -58,9 +57,7 @@ defineProps<{
         <div class="grid gap-3 py-4 text-sm">
             <div class="grid gap-3 sm:grid-cols-2">
                 <p class="flex items-start gap-2">
-                    <Building2
-                        class="mt-0.5 size-4 shrink-0 text-primary/80"
-                    />
+                    <Building2 class="mt-0.5 size-4 shrink-0 text-primary/80" />
                     <span class="min-w-0">
                         <span class="block text-xs text-muted-foreground"
                             >Company</span
@@ -115,10 +112,9 @@ defineProps<{
         <div class="mt-auto">
             <Link
                 :href="alumni.show_url"
-                class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium transition hover:border-primary/40 hover:text-primary"
+                class="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
             >
                 View profile
-                <ArrowUpRight class="size-4" />
             </Link>
         </div>
     </article>

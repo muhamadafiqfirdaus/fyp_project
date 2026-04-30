@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import {
-    ArrowLeft,
-    BriefcaseBusiness,
-    MapPin,
-    Wallet,
-} from 'lucide-vue-next';
+import { ArrowLeft, BriefcaseBusiness, MapPin, Wallet } from 'lucide-vue-next';
 
 type Posting = {
     id: number;
@@ -85,7 +80,7 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
         <Link
             href="/postings"
-            class="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+            class="inline-flex items-center gap-2 text-sm text-muted-foreground"
         >
             <ArrowLeft class="size-4" />
             Back to listings
@@ -94,7 +89,9 @@ defineOptions({
         <section
             class="rounded-lg border border-white/10 bg-[#181d34] px-5 py-5 text-white shadow-[0_22px_60px_-35px_rgba(8,12,30,0.95)] md:px-6"
         >
-            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div
+                class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between"
+            >
                 <div class="flex min-w-0 items-start gap-4">
                     <div
                         class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
@@ -115,11 +112,16 @@ defineOptions({
 
                     <div class="min-w-0 space-y-2">
                         <div class="space-y-1">
-                            <h1 class="text-xl font-semibold leading-tight md:text-2xl">
+                            <h1
+                                class="text-xl leading-tight font-semibold md:text-2xl"
+                            >
                                 {{ posting.title }}
                             </h1>
                             <p class="text-sm font-medium text-slate-300">
-                                {{ posting.company_name || 'Company not specified' }}
+                                {{
+                                    posting.company_name ||
+                                    'Company not specified'
+                                }}
                             </p>
                         </div>
 
@@ -134,7 +136,12 @@ defineOptions({
                                     Salary range
                                 </p>
                                 <p class="font-medium text-white">
-                                    {{ formatSalaryRange(posting.salary_min, posting.salary_max) }}
+                                    {{
+                                        formatSalaryRange(
+                                            posting.salary_min,
+                                            posting.salary_max,
+                                        )
+                                    }}
                                 </p>
                             </div>
                             <a
@@ -142,7 +149,7 @@ defineOptions({
                                 :href="mapUrl() || ''"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="space-y-1.5 transition hover:text-white"
+                                class="space-y-1.5"
                             >
                                 <p
                                     class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
@@ -151,7 +158,10 @@ defineOptions({
                                     Location
                                 </p>
                                 <p class="font-medium text-white">
-                                    {{ posting.location || 'Location not specified' }}
+                                    {{
+                                        posting.location ||
+                                        'Location not specified'
+                                    }}
                                 </p>
                             </a>
                             <div v-else class="space-y-1.5">
@@ -162,14 +172,19 @@ defineOptions({
                                     Location
                                 </p>
                                 <p class="font-medium text-white">
-                                    {{ posting.location || 'Location not specified' }}
+                                    {{
+                                        posting.location ||
+                                        'Location not specified'
+                                    }}
                                 </p>
                             </div>
                             <div class="space-y-1.5">
                                 <p
                                     class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
                                 >
-                                    <BriefcaseBusiness class="size-3.5 text-primary/80" />
+                                    <BriefcaseBusiness
+                                        class="size-3.5 text-primary/80"
+                                    />
                                     Job type
                                 </p>
                                 <p class="font-medium text-white">
@@ -186,14 +201,14 @@ defineOptions({
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground"
                     >
                         Apply now
                     </a>
                     <Link
                         v-else
                         href="/postings"
-                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground"
                     >
                         Back to listings
                     </Link>
@@ -206,14 +221,15 @@ defineOptions({
         >
             <div class="space-y-4">
                 <div class="space-y-1">
-                    <p class="text-sm font-semibold text-slate-400">Job Description</p>
+                    <p class="text-sm font-semibold text-slate-400">
+                        Job Description
+                    </p>
                     <h2 class="text-lg font-semibold">About this role</h2>
                 </div>
 
-                <p class="whitespace-pre-wrap text-sm leading-7 text-slate-300">
+                <p class="text-sm leading-7 whitespace-pre-wrap text-slate-300">
                     {{ posting.description }}
                 </p>
-
             </div>
         </section>
     </div>

@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
+import {
+    ArrowLeft,
+    CalendarDays,
+    ExternalLink,
+    MapPin,
+    Monitor,
+    Ticket,
+    Users,
+} from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +17,7 @@ type Attendee = {
     id: number;
     name: string | null;
     role: string | null;
+    profile_photo_url: string | null;
 };
 
 type EventDetail = {
@@ -55,7 +64,10 @@ const formatDateTime = (value: string | null) => {
         return '-';
     }
 
-    return new Date(value).toLocaleString();
+    return new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'full',
+        timeStyle: 'short',
+    }).format(new Date(value));
 };
 
 const hasCoordinates = () =>
@@ -80,155 +92,290 @@ const canCurrentUserRegister = () => {
 
     return role === 'alumni' && props.event.can_register;
 };
+
+const seatsLabel = () => {
+    if (props.event.capacity === null) {
+        return 'Open capacity';
+    }
+
+    return `${props.event.slots_left ?? 0} of ${props.event.capacity} seats left`;
+};
+
+const attendeeInitials = (name: string | null) =>
+    (name ?? '?')
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
 </script>
 
 <template>
     <Head :title="event.title" />
 
     <div class="space-y-6 p-4">
-        <div class="flex items-center justify-between">
-            <Heading
-                :title="event.title"
-                description="Event details and attendee list."
-            />
-            <Link
-                href="/events"
-                class="text-sm text-primary underline underline-offset-4"
-                >Back to events</Link
-            >
-        </div>
+        <Link
+            href="/events"
+            class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
+        >
+            <ArrowLeft class="size-4" />
+            Back to events
+        </Link>
 
-        <section class="grid gap-6 lg:grid-cols-3">
+        <section
+            class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_420px]"
+        >
             <article
-                class="space-y-4 rounded-lg border bg-card p-4 lg:col-span-2"
+                class="overflow-hidden rounded-lg border bg-card shadow-sm"
             >
-                <img
-                    v-if="event.poster_url"
-                    :src="event.poster_url"
-                    alt="Event poster"
-                    class="max-h-80 w-full rounded-md border object-cover"
-                />
+                <div class="relative h-96 bg-muted lg:h-[28rem]">
+                    <img
+                        v-if="event.poster_url"
+                        :src="event.poster_url"
+                        alt="Event poster"
+                        class="h-full w-full object-cover"
+                    />
+                    <div
+                        v-else
+                        class="flex h-full items-center justify-center text-sm font-medium text-muted-foreground"
+                    >
+                        Event poster
+                    </div>
+                    <div class="absolute top-5 left-5 flex flex-wrap gap-2">
+                        <Badge variant="secondary" class="capitalize">
+                            {{ event.mode }}
+                        </Badge>
+                        <Badge v-if="event.is_registered">Joined</Badge>
+                        <Badge v-else-if="event.is_full" variant="destructive">
+                            Full
+                        </Badge>
+                    </div>
+                </div>
+            </article>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" class="capitalize">{{
-                        event.mode
-                    }}</Badge>
-                    <Badge v-if="event.is_registered" variant="default"
-                        >Joined</Badge
-                    >
-                    <Badge v-else-if="event.is_full" variant="destructive"
-                        >Full</Badge
-                    >
+            <aside
+                class="h-fit space-y-6 rounded-lg border bg-card p-5 shadow-sm"
+            >
+                <div class="space-y-2">
+                    <p class="text-sm font-medium text-muted-foreground">
+                        Event information
+                    </p>
+                    <h1 class="text-3xl font-semibold tracking-tight">
+                        {{ event.title }}
+                    </h1>
                 </div>
 
-                <p class="text-sm text-muted-foreground">
-                    {{ event.description }}
-                </p>
+                <div class="grid gap-4 text-sm">
+                    <div class="flex items-start gap-3">
+                        <CalendarDays class="mt-0.5 size-4 text-primary" />
+                        <div>
+                            <p class="font-medium">Starts</p>
+                            <p class="text-muted-foreground">
+                                {{ formatDateTime(event.starts_at) }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <component
+                            :is="event.mode === 'offline' ? MapPin : Monitor"
+                            class="mt-0.5 size-4 text-primary"
+                        />
+                        <div>
+                            <p class="font-medium">
+                                {{
+                                    event.mode === 'offline'
+                                        ? 'Location'
+                                        : 'Access'
+                                }}
+                            </p>
+                            <p class="text-muted-foreground">
+                                {{
+                                    event.mode === 'offline'
+                                        ? event.location || '-'
+                                        : event.meeting_url || '-'
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Ticket class="mt-0.5 size-4 text-primary" />
+                        <div>
+                            <p class="font-medium">Availability</p>
+                            <p class="text-muted-foreground">
+                                {{ seatsLabel() }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Users class="mt-0.5 size-4 text-primary" />
+                        <div>
+                            <p class="font-medium">Attendees</p>
+                            <p class="text-muted-foreground">
+                                {{ event.attendees_count }} joined
+                            </p>
+                        </div>
+                    </div>
+                </div>
 
-                <div class="grid gap-2 text-sm md:grid-cols-2">
-                    <p>
-                        <span class="font-medium">Starts:</span>
-                        {{ formatDateTime(event.starts_at) }}
+                <Form
+                    v-if="canCurrentUserRegister() && !event.is_registered"
+                    :action="event.register_url"
+                    method="post"
+                    v-slot="{ processing, errors }"
+                    class="space-y-2"
+                >
+                    <Button
+                        type="submit"
+                        class="w-full"
+                        :disabled="processing || event.is_full"
+                    >
+                        Join event
+                    </Button>
+                    <InputError :message="errors.event" />
+                </Form>
+
+                <Form
+                    v-else-if="canCurrentUserRegister()"
+                    :action="event.unregister_url"
+                    method="post"
+                    v-slot="{ processing }"
+                >
+                    <input type="hidden" name="_method" value="DELETE" />
+                    <Button
+                        type="submit"
+                        variant="secondary"
+                        class="w-full"
+                        :disabled="processing"
+                    >
+                        Leave event
+                    </Button>
+                </Form>
+                <p
+                    v-else
+                    class="rounded-md border bg-muted/30 px-4 py-3 text-sm text-muted-foreground"
+                >
+                    Only alumni can attend this event.
+                </p>
+            </aside>
+        </section>
+
+        <section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <article class="space-y-6">
+                <div class="space-y-3 rounded-lg border bg-card p-5">
+                    <h2 class="text-lg font-semibold">About this event</h2>
+                    <p class="leading-7 text-muted-foreground">
+                        {{ event.description }}
                     </p>
-                    <p>
-                        <span class="font-medium">Ends:</span>
-                        {{ formatDateTime(event.ends_at) }}
-                    </p>
-                    <p v-if="event.mode === 'offline'">
-                        <span class="font-medium">Location:</span>
-                        {{ event.location || '-' }}
-                    </p>
-                    <p v-else>
-                        <span class="font-medium">Meeting URL:</span>
-                        {{ event.meeting_url || '-' }}
-                    </p>
-                    <p>
-                        <span class="font-medium">Attendees:</span>
-                        {{ event.attendees_count }}
-                    </p>
-                    <p v-if="event.capacity !== null">
-                        <span class="font-medium">Slots left:</span>
-                        {{ event.slots_left ?? 0 }}
-                    </p>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="rounded-lg border bg-card p-5">
+                        <div class="mb-3 flex items-center gap-2">
+                            <CalendarDays class="size-4 text-primary" />
+                            <h2 class="font-semibold">Schedule</h2>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <p>
+                                <span class="font-medium">Starts:</span>
+                                {{ formatDateTime(event.starts_at) }}
+                            </p>
+                            <p>
+                                <span class="font-medium">Ends:</span>
+                                {{ formatDateTime(event.ends_at) }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-lg border bg-card p-5">
+                        <div class="mb-3 flex items-center gap-2">
+                            <component
+                                :is="
+                                    event.mode === 'offline' ? MapPin : Monitor
+                                "
+                                class="size-4 text-primary"
+                            />
+                            <h2 class="font-semibold">
+                                {{
+                                    event.mode === 'offline'
+                                        ? 'Location'
+                                        : 'Online access'
+                                }}
+                            </h2>
+                        </div>
+                        <p class="text-sm text-muted-foreground">
+                            {{
+                                event.mode === 'offline'
+                                    ? event.location || '-'
+                                    : event.meeting_url || '-'
+                            }}
+                        </p>
+                    </div>
                 </div>
 
                 <div
                     v-if="event.mode === 'offline' && event.location"
-                    class="space-y-2"
+                    class="space-y-3 rounded-lg border bg-card p-5"
                 >
-                    <p class="text-sm font-medium">Map</p>
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-semibold">Map</h2>
+                        <a
+                            :href="mapLink()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 text-sm font-medium text-primary"
+                        >
+                            Open in Google Maps
+                            <ExternalLink class="size-4" />
+                        </a>
+                    </div>
                     <iframe
                         :src="mapEmbedLink()"
-                        class="h-72 w-full rounded-md border"
+                        class="h-80 w-full rounded-md border"
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
                     ></iframe>
-                    <a
-                        :href="mapLink()"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex text-sm font-medium text-primary underline underline-offset-4"
-                    >
-                        Open in Google Maps
-                    </a>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <Form
-                        v-if="canCurrentUserRegister() && !event.is_registered"
-                        :action="event.register_url"
-                        method="post"
-                        v-slot="{ processing, errors }"
-                    >
-                        <Button
-                            type="submit"
-                            :disabled="processing || event.is_full"
-                            >Join event</Button
-                        >
-                        <InputError :message="errors.event" class="mt-2" />
-                    </Form>
-
-                    <Form
-                        v-else-if="canCurrentUserRegister()"
-                        :action="event.unregister_url"
-                        method="post"
-                        v-slot="{ processing }"
-                    >
-                        <input type="hidden" name="_method" value="DELETE" />
-                        <Button
-                            type="submit"
-                            variant="secondary"
-                            :disabled="processing"
-                            >Leave event</Button
-                        >
-                    </Form>
-                    <p
-                        v-else
-                        class="rounded-md border border-secondary px-3 py-2 text-sm text-muted-foreground"
-                    >
-                        Only alumni can attend this event.
-                    </p>
                 </div>
             </article>
 
-            <aside class="rounded-lg border bg-card p-4">
-                <h2 class="mb-3 text-sm font-medium">
-                    Attendees ({{ event.attendees_count }})
-                </h2>
-                <ul class="space-y-2">
+            <aside class="h-fit rounded-lg border bg-card p-5">
+                <div class="mb-4 flex items-center justify-between gap-3">
+                    <h2 class="font-semibold">Attendees</h2>
+                    <Badge variant="secondary">
+                        {{ event.attendees_count }}
+                    </Badge>
+                </div>
+
+                <ul class="space-y-3">
                     <li
                         v-for="attendee in event.attendees"
                         :key="attendee.id"
-                        class="rounded-md border px-3 py-2 text-sm"
+                        class="flex items-center gap-3"
                     >
-                        <p class="font-medium">{{ attendee.name || '-' }}</p>
-                        <p class="text-xs text-muted-foreground capitalize">
-                            {{ attendee.role || '-' }}
-                        </p>
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                        >
+                            <img
+                                v-if="attendee.profile_photo_url"
+                                :src="attendee.profile_photo_url"
+                                :alt="`${attendee.name || 'Attendee'} profile photo`"
+                                class="size-full rounded-full object-cover"
+                            />
+                            <span v-else>
+                                {{ attendeeInitials(attendee.name) }}
+                            </span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-medium">
+                                {{ attendee.name || '-' }}
+                            </p>
+                            <p class="text-xs text-muted-foreground capitalize">
+                                {{ attendee.role || '-' }}
+                            </p>
+                        </div>
                     </li>
                     <li
                         v-if="event.attendees.length === 0"
-                        class="text-sm text-muted-foreground"
+                        class="rounded-md border border-dashed p-4 text-sm text-muted-foreground"
                     >
                         No attendees yet.
                     </li>

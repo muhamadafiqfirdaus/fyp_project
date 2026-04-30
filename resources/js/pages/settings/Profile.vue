@@ -91,6 +91,45 @@ const completionLabel = computed(() =>
             class="space-y-6"
             v-slot="{ errors, processing, recentlySuccessful }"
         >
+            <div
+                class="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center"
+            >
+                <div
+                    class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-2xl font-semibold text-muted-foreground"
+                >
+                    <img
+                        v-if="profilePhotoUrl"
+                        :src="profilePhotoUrl"
+                        alt="Profile photo"
+                        class="h-full w-full object-cover"
+                    />
+                    <span v-else>
+                        {{
+                            `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}` ||
+                            user.name?.[0] ||
+                            'U'
+                        }}
+                    </span>
+                </div>
+
+                <div class="grid flex-1 gap-3">
+                    <div>
+                        <Label for="profile_photo">Profile photo</Label>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            Upload a clear photo for your profile and directory
+                            presence.
+                        </p>
+                    </div>
+                    <Input
+                        id="profile_photo"
+                        type="file"
+                        name="profile_photo"
+                        accept="image/png,image/jpeg,image/webp"
+                    />
+                    <InputError class="mt-2" :message="errors.profile_photo" />
+                </div>
+            </div>
+
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="grid gap-2">
                     <Label for="first_name">First name</Label>
@@ -134,27 +173,6 @@ const completionLabel = computed(() =>
                     placeholder="Email address"
                 />
                 <InputError class="mt-2" :message="errors.email" />
-            </div>
-
-            <div class="grid gap-3">
-                <Label for="profile_photo">Profile photo</Label>
-                <div
-                    v-if="profilePhotoUrl"
-                    class="h-20 w-20 overflow-hidden rounded-md border bg-background"
-                >
-                    <img
-                        :src="profilePhotoUrl"
-                        alt="Profile photo"
-                        class="h-full w-full object-cover"
-                    />
-                </div>
-                <Input
-                    id="profile_photo"
-                    type="file"
-                    name="profile_photo"
-                    accept="image/png,image/jpeg,image/webp"
-                />
-                <InputError class="mt-2" :message="errors.profile_photo" />
             </div>
 
             <div v-if="user.role === 'student'" class="space-y-4">

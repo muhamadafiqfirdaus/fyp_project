@@ -41,7 +41,7 @@ export type User = {
         verification_document_path?: string | null;
         profile_photo_path?: string | null;
     } | null;
-    avatar?: string;
+    avatar?: string | null;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

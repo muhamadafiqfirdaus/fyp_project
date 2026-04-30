@@ -60,7 +60,9 @@ defineOptions({
             <div
                 class="flex flex-col gap-5 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between"
             >
-                <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end">
+                <div
+                    class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end"
+                >
                     <div
                         class="h-28 w-28 shrink-0 overflow-hidden rounded-md border bg-background"
                     >
@@ -79,7 +81,9 @@ defineOptions({
                     </div>
 
                     <div class="min-w-0">
-                        <h1 class="text-2xl font-semibold leading-tight md:text-3xl">
+                        <h1
+                            class="text-2xl leading-tight font-semibold md:text-3xl"
+                        >
                             {{ alumni.name }}
                         </h1>
                         <p class="mt-2 text-base font-medium">
@@ -162,7 +166,7 @@ defineOptions({
                 <div>
                     <h2 class="text-base font-semibold">Bio</h2>
                     <p
-                        class="mt-3 max-w-3xl whitespace-pre-wrap text-sm leading-7 text-muted-foreground"
+                        class="mt-3 max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
                     >
                         {{ alumni.bio || '-' }}
                     </p>
