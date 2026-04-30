@@ -20,6 +20,8 @@ class PostingController extends Controller
      */
     public function browse(Request $request): Response
     {
+        $this->expireApprovedPostings();
+
         $search = trim((string) $request->query('search', ''));
         $type = in_array($request->query('type'), ['job', 'internship'], true)
             ? (string) $request->query('type')
@@ -27,6 +29,11 @@ class PostingController extends Controller
 
         $postings = Posting::query()
             ->where('status', PostingStatus::Approved->value)
+            ->where(function ($query): void {
+                $query
+                    ->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            })
             ->when($type !== '', fn ($query) => $query->where('type', $type))
             ->with([
                 'user:id,name,company_name,company_logo_path',
@@ -70,6 +77,7 @@ class PostingController extends Controller
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'rejection_reason' => $posting->rejection_reason,
                 'created_at' => $posting->created_at?->toDateTimeString(),
+                'expires_at' => $posting->expires_at?->toDateTimeString(),
                 'show_url' => route('postings.show', $posting),
             ]);
 
@@ -87,10 +95,14 @@ class PostingController extends Controller
      */
     public function showBrowse(Posting $posting): Response
     {
+        $this->expireApprovedPostings();
+        $posting->refresh();
+
         abort_unless(
             (is_string($posting->status) ? $posting->status : $posting->status?->value) === PostingStatus::Approved->value,
             404
         );
+        abort_if($posting->expires_at !== null && $posting->expires_at->isPast(), 404);
 
         $posting->loadMissing([
             'user:id,name,company_name,company_logo_path',
@@ -116,6 +128,7 @@ class PostingController extends Controller
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'rejection_reason' => $posting->rejection_reason,
                 'created_at' => $posting->created_at?->toDateTimeString(),
+                'expires_at' => $posting->expires_at?->toDateTimeString(),
             ],
         ]);
     }
@@ -125,6 +138,8 @@ class PostingController extends Controller
      */
     public function index(Request $request): Response
     {
+        $this->expireApprovedPostings();
+
         $user = $request->user();
         $routePrefix = $this->postingRoutePrefix($user);
 
@@ -146,7 +161,10 @@ class PostingController extends Controller
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'rejection_reason' => $posting->rejection_reason,
                 'created_at' => $posting->created_at?->toDateTimeString(),
+                'expires_at' => $posting->expires_at?->toDateTimeString(),
+                'renewed_at' => $posting->renewed_at?->toDateTimeString(),
                 'update_url' => route($routePrefix.'.update', $posting),
+                'renew_url' => route($routePrefix.'.renew', $posting),
                 'delete_url' => route($routePrefix.'.destroy', $posting),
             ]);
 
@@ -185,6 +203,8 @@ class PostingController extends Controller
             'user_id' => $request->user()->id,
             'status' => PostingStatus::Pending->value,
             'rejection_reason' => null,
+            'expires_at' => null,
+            'renewed_at' => null,
         ]);
 
         $routePrefix = $this->postingRoutePrefix($request->user());
@@ -207,9 +227,36 @@ class PostingController extends Controller
             ...$validated,
             'status' => PostingStatus::Pending->value,
             'rejection_reason' => null,
+            'expires_at' => null,
         ]);
 
         return back()->with('status', 'Posting updated and resubmitted for admin review.');
+    }
+
+    /**
+     * Renew an expired posting by resubmitting it for admin review.
+     */
+    public function renew(Request $request, Posting $posting): RedirectResponse
+    {
+        $this->ensurePosterApproved($request);
+        $this->expireApprovedPostings();
+        $posting->refresh();
+
+        abort_unless($posting->user_id === $request->user()->id, 403);
+        abort_unless(
+            (is_string($posting->status) ? $posting->status : $posting->status?->value) === PostingStatus::Expired->value,
+            422,
+            'Only expired postings can be renewed.'
+        );
+
+        $posting->update([
+            'status' => PostingStatus::Pending->value,
+            'rejection_reason' => null,
+            'expires_at' => null,
+            'renewed_at' => now(),
+        ]);
+
+        return back()->with('status', 'Posting renewed and resubmitted for admin review.');
     }
 
     /**
@@ -286,5 +333,19 @@ class PostingController extends Controller
             ?? $user->alumniProfile?->current_company
             ?? $user->alumniProfile?->company
             ?? $user->name;
+    }
+
+    /**
+     * Mark approved postings as expired once their three-month window ends.
+     */
+    private function expireApprovedPostings(): void
+    {
+        Posting::query()
+            ->where('status', PostingStatus::Approved->value)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->update([
+                'status' => PostingStatus::Expired->value,
+            ]);
     }
 }

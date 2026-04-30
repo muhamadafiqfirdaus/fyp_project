@@ -16,6 +16,7 @@ type Posting = {
     company_name: string | null;
     company_logo_url: string | null;
     created_at: string | null;
+    expires_at: string | null;
 };
 
 const props = defineProps<{
@@ -56,6 +57,14 @@ const mapUrl = () => {
     }
 
     return null;
+};
+
+const formatExpiresAt = (value: Posting['expires_at']) => {
+    if (!value) {
+        return 'Active listing';
+    }
+
+    return `Expires on ${new Date(value).toLocaleDateString()}`;
 };
 
 defineOptions({
@@ -126,7 +135,7 @@ defineOptions({
                         </div>
 
                         <div
-                            class="grid gap-4 pt-1 text-sm text-slate-300 sm:grid-cols-3"
+                            class="grid gap-4 pt-1 text-sm text-slate-300 sm:grid-cols-2 xl:grid-cols-4"
                         >
                             <div class="space-y-1.5">
                                 <p
@@ -189,6 +198,16 @@ defineOptions({
                                 </p>
                                 <p class="font-medium text-white">
                                     {{ formatPostingType(posting.type) }}
+                                </p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <p
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                >
+                                    Posting validity
+                                </p>
+                                <p class="font-medium text-white">
+                                    {{ formatExpiresAt(posting.expires_at) }}
                                 </p>
                             </div>
                         </div>

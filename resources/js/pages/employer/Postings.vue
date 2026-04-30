@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label';
 type Posting = {
     id: number;
     type: 'job' | 'internship';
-    status: 'pending' | 'approved' | 'rejected';
+    status: 'pending' | 'approved' | 'rejected' | 'expired';
     rejection_reason: string | null;
     title: string;
     description: string;
@@ -30,7 +30,10 @@ type Posting = {
     salary_max: number | null;
     application_url: string | null;
     created_at: string | null;
+    expires_at: string | null;
+    renewed_at: string | null;
     update_url: string;
+    renew_url: string;
     delete_url: string;
 };
 
@@ -65,6 +68,7 @@ const statusTabs: Array<{ label: string; value: StatusFilter }> = [
     { label: 'Under review', value: 'pending' },
     { label: 'Approved', value: 'approved' },
     { label: 'Rejected', value: 'rejected' },
+    { label: 'Expired', value: 'expired' },
 ];
 
 const filteredPostings = computed(() => {
@@ -101,6 +105,26 @@ const formatSalaryRange = (
     }
 
     return `RM ${salaryMin.toLocaleString()} - RM ${salaryMax.toLocaleString()} / month`;
+};
+
+const formatDate = (value: string | null) => {
+    if (!value) {
+        return '-';
+    }
+
+    return new Date(value).toLocaleDateString();
+};
+
+const expiryLabel = (posting: Posting) => {
+    if (posting.status === 'expired') {
+        return 'Expired';
+    }
+
+    if (posting.expires_at) {
+        return `Expires on ${formatDate(posting.expires_at)}`;
+    }
+
+    return 'Expiry starts after admin approval';
 };
 
 const mapUrlForPosting = (posting: Posting) => {
@@ -155,6 +179,16 @@ const deletePosting = (posting: Posting) => {
     });
 };
 
+const renewPosting = (posting: Posting) => {
+    router.patch(
+        posting.renew_url,
+        {},
+        {
+            preserveScroll: true,
+        },
+    );
+};
+
 defineOptions({
     layout: {
         breadcrumbs: [
@@ -194,7 +228,7 @@ defineOptions({
         <section class="rounded-lg border bg-card p-4 md:p-5">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
                 <div
-                    class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-4 lg:w-auto"
+                    class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-5 lg:w-auto"
                 >
                     <button
                         v-for="tab in statusTabs"
@@ -259,6 +293,14 @@ defineOptions({
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <Button
+                                v-if="posting.status === 'expired'"
+                                type="button"
+                                size="sm"
+                                @click="renewPosting(posting)"
+                            >
+                                Renew
+                            </Button>
+                            <Button
                                 type="button"
                                 size="sm"
                                 variant="secondary"
@@ -317,11 +359,28 @@ defineOptions({
                     </div>
 
                     <p
+                        class="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground"
+                    >
+                        {{ expiryLabel(posting) }}
+                        <span v-if="posting.renewed_at">
+                            · Renewed on {{ formatDate(posting.renewed_at) }}
+                        </span>
+                    </p>
+
+                    <p
                         v-if="posting.status === 'rejected'"
                         class="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
                     >
                         <span class="font-medium">Admin rejection reason:</span>
                         {{ posting.rejection_reason || 'No reason provided.' }}
+                    </p>
+
+                    <p
+                        v-if="posting.status === 'expired'"
+                        class="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300"
+                    >
+                        This posting has passed the three-month vacancy window.
+                        Renew it if the role is still available.
                     </p>
                 </div>
 

@@ -19,6 +19,7 @@ type Posting = {
     company_name: string | null;
     company_logo_url: string | null;
     created_at: string | null;
+    expires_at: string | null;
     show_url: string;
 };
 
@@ -111,6 +112,14 @@ const formatPostedAt = (value: Posting['created_at']) => {
     }
 
     return `Posted on ${date.toLocaleDateString()}`;
+};
+
+const formatExpiresAt = (value: Posting['expires_at']) => {
+    if (!value) {
+        return 'Active listing';
+    }
+
+    return `Expires on ${new Date(value).toLocaleDateString()}`;
 };
 
 defineOptions({
@@ -250,6 +259,9 @@ defineOptions({
                     </div>
                     <p class="text-xs text-muted-foreground">
                         {{ formatPostedAt(posting.created_at) }}
+                    </p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ formatExpiresAt(posting.expires_at) }}
                     </p>
                 </div>
 

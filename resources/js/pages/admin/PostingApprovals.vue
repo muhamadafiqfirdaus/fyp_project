@@ -16,9 +16,11 @@ type PostingApproval = {
     salary_min: number | null;
     salary_max: number | null;
     application_url: string | null;
-    status: 'pending' | 'approved' | 'rejected';
+    status: 'pending' | 'approved' | 'rejected' | 'expired';
     rejection_reason: string | null;
     created_at: string | null;
+    expires_at: string | null;
+    renewed_at: string | null;
     employer_name: string | null;
     company_name: string | null;
     employer_email: string | null;
@@ -44,6 +46,7 @@ const badgeVariantByStatus = {
     pending: 'secondary',
     approved: 'default',
     rejected: 'destructive',
+    expired: 'secondary',
 } as const;
 
 const formatSalaryRange = (
@@ -67,6 +70,14 @@ const mapUrlForPosting = (posting: PostingApproval) => {
     }
 
     return null;
+};
+
+const formatDate = (value: string | null) => {
+    if (!value) {
+        return '-';
+    }
+
+    return new Date(value).toLocaleDateString();
 };
 </script>
 
@@ -122,6 +133,16 @@ const mapUrlForPosting = (posting: PostingApproval) => {
                                         posting.salary_max,
                                     )
                                 }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">
+                                Expires: {{ formatDate(posting.expires_at) }}
+                            </p>
+                            <p
+                                v-if="posting.renewed_at"
+                                class="text-xs text-muted-foreground"
+                            >
+                                Renewed:
+                                {{ formatDate(posting.renewed_at) }}
                             </p>
                             <p
                                 v-if="posting.status === 'rejected'"
