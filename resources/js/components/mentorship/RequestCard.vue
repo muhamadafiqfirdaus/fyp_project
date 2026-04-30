@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
+import { CalendarDays, MessageCircle, UserRound } from 'lucide-vue-next';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 
 type RequestUser = {
@@ -24,6 +26,55 @@ const props = defineProps<{
     role: 'student' | 'alumni';
 }>();
 
+const displayName = computed(() =>
+    props.role === 'student'
+        ? props.item.alumni.name || '-'
+        : props.item.student.name || '-',
+);
+
+const displayLabel = computed(() =>
+    props.role === 'student' ? 'Mentor' : 'Student',
+);
+
+const initials = computed(() =>
+    displayName.value
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase(),
+);
+
+const statusClass = computed(() => {
+    if (props.item.status === 'accepted') {
+        return 'border-primary/30 bg-primary/10 text-primary';
+    }
+
+    if (props.item.status === 'rejected') {
+        return 'border-destructive/30 bg-destructive/10 text-destructive';
+    }
+
+    return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
+});
+
+const formattedDate = computed(() => {
+    if (!props.item.created_at) {
+        return null;
+    }
+
+    const date = new Date(props.item.created_at);
+
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    }).format(date);
+});
+
 const updateStatus = (status: 'accepted' | 'rejected') => {
     if (!props.item.update_url) {
         return;
@@ -40,29 +91,56 @@ const updateStatus = (status: 'accepted' | 'rejected') => {
 </script>
 
 <template>
-    <article class="rounded-lg border bg-card p-4 md:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-medium">
-                <template v-if="role === 'student'">
-                    Mentor: {{ item.alumni.name || '-' }}
-                </template>
-                <template v-else>
-                    Student: {{ item.student.name || '-' }}
-                </template>
-            </h3>
-            <span class="rounded-md border px-2 py-1 text-xs capitalize">
+    <article class="rounded-lg border bg-card p-4 shadow-sm md:p-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-start gap-3">
+                <div
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                >
+                    {{ initials }}
+                </div>
+                <div class="min-w-0 space-y-1">
+                    <p class="text-xs font-medium text-muted-foreground">
+                        {{ displayLabel }}
+                    </p>
+                    <h3 class="truncate text-base font-semibold">
+                        {{ displayName }}
+                    </h3>
+                </div>
+            </div>
+            <span
+                class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium capitalize"
+                :class="statusClass"
+            >
                 {{ item.status }}
             </span>
         </div>
 
-        <p class="mt-3 text-sm font-medium">
-            {{ item.title || 'No title provided.' }}
-        </p>
-        <p class="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">
-            {{ item.request_message || 'No message provided.' }}
-        </p>
+        <div class="mt-4 space-y-2">
+            <p class="text-sm font-semibold">
+                {{ item.title || 'No title provided.' }}
+            </p>
+            <p
+                class="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground"
+            >
+                {{ item.request_message || 'No message provided.' }}
+            </p>
+        </div>
 
-        <div class="mt-4 flex flex-wrap gap-2">
+        <div
+            class="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground"
+        >
+            <span v-if="formattedDate" class="inline-flex items-center gap-1.5">
+                <CalendarDays class="size-3.5" />
+                {{ formattedDate }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <UserRound class="size-3.5" />
+                {{ role === 'alumni' ? 'Incoming request' : 'Your request' }}
+            </span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-2">
             <Button
                 v-if="role === 'alumni' && item.status === 'pending'"
                 type="button"
@@ -84,8 +162,9 @@ const updateStatus = (status: 'accepted' | 'rejected') => {
             <Link
                 v-if="item.status === 'accepted'"
                 :href="item.messages_url"
-                class="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4"
+                class="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium text-primary"
             >
+                <MessageCircle class="size-4" />
                 Open messages
             </Link>
         </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import AvailableMentorCard from '@/components/mentorship/AvailableMentorCard.vue';
@@ -55,13 +55,11 @@ const props = defineProps<{
 }>();
 
 type StudentSection = 'available' | 'request' | 'accepted';
-type AlumniSection = 'incoming' | 'accepted';
 
 const page = usePage();
 const selectedAlumniId = ref<number | null>(null);
 const requestDialogOpen = ref(false);
 const activeStudentSection = ref<StudentSection>('available');
-const activeAlumniSection = ref<AlumniSection>('incoming');
 const selectedAlumni = computed(
     () =>
         props.available_alumni.find(
@@ -180,35 +178,26 @@ defineOptions({
             </button>
         </div>
 
-        <div
-            v-if="role === 'alumni'"
-            class="inline-flex rounded-lg border bg-card p-1"
-        >
-            <button
-                type="button"
-                class="rounded-md px-3 py-1.5 text-sm transition"
-                :class="
-                    activeAlumniSection === 'incoming'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                "
-                @click="activeAlumniSection = 'incoming'"
+        <section v-if="role === 'alumni'" class="rounded-lg border bg-card p-5">
+            <div
+                class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
             >
-                Incoming requests
-            </button>
-            <button
-                type="button"
-                class="rounded-md px-3 py-1.5 text-sm transition"
-                :class="
-                    activeAlumniSection === 'accepted'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                "
-                @click="activeAlumniSection = 'accepted'"
-            >
-                Accepted
-            </button>
-        </div>
+                <div class="space-y-1">
+                    <p class="text-sm font-medium text-muted-foreground">
+                        Mentor workspace
+                    </p>
+                    <h2 class="text-xl font-semibold">
+                        Review requests and continue accepted mentorships.
+                    </h2>
+                </div>
+                <Link
+                    href="/settings/profile"
+                    class="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium"
+                >
+                    Edit availability
+                </Link>
+            </div>
+        </section>
 
         <section
             v-if="role === 'student' && activeStudentSection === 'available'"
@@ -288,41 +277,50 @@ defineOptions({
         </section>
 
         <section
-            v-if="role === 'alumni' && activeAlumniSection === 'incoming'"
-            class="space-y-3"
+            v-if="role === 'alumni'"
+            class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]"
         >
-            <h2 class="text-base font-medium">Incoming requests</h2>
-            <RequestCard
-                v-for="item in incomingItems"
-                :key="item.id"
-                :item="item"
-                :role="role"
-            />
-            <p
-                v-if="incomingItems.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                You have no incoming requests.
-            </p>
-        </section>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-medium">Incoming requests</h2>
+                    <span class="rounded-full border px-2 py-0.5 text-xs">
+                        {{ incomingItems.length }}
+                    </span>
+                </div>
+                <RequestCard
+                    v-for="item in incomingItems"
+                    :key="item.id"
+                    :item="item"
+                    :role="role"
+                />
+                <p
+                    v-if="incomingItems.length === 0"
+                    class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+                >
+                    You have no incoming requests.
+                </p>
+            </div>
 
-        <section
-            v-if="role === 'alumni' && activeAlumniSection === 'accepted'"
-            class="space-y-3"
-        >
-            <h2 class="text-base font-medium">Accepted</h2>
-            <RequestCard
-                v-for="item in acceptedIncomingItems"
-                :key="item.id"
-                :item="item"
-                :role="role"
-            />
-            <p
-                v-if="acceptedIncomingItems.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                You do not have accepted mentorships yet.
-            </p>
+            <aside class="space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-medium">Accepted mentorships</h2>
+                    <span class="rounded-full border px-2 py-0.5 text-xs">
+                        {{ acceptedIncomingItems.length }}
+                    </span>
+                </div>
+                <RequestCard
+                    v-for="item in acceptedIncomingItems"
+                    :key="item.id"
+                    :item="item"
+                    :role="role"
+                />
+                <p
+                    v-if="acceptedIncomingItems.length === 0"
+                    class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+                >
+                    You do not have accepted mentorships yet.
+                </p>
+            </aside>
         </section>
     </div>
 </template>

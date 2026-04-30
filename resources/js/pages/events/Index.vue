@@ -97,7 +97,7 @@ const seatsLabel = (event: EventItem) => {
                 :key="event.id"
                 class="overflow-hidden rounded-lg border bg-card"
             >
-                <div class="relative h-48 bg-muted">
+                <div class="relative h-36 bg-muted">
                     <img
                         v-if="event.poster_url"
                         :src="event.poster_url"

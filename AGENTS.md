@@ -6,6 +6,8 @@ This repository is a Laravel 13 + Inertia + Vue 3 application. Backend code live
 ## Build, Test, and Development Commands
 Use `composer run setup` for first-time setup: install PHP and Node dependencies, create `.env`, generate the app key, migrate, and build assets. Use `composer run dev` for local development; it starts the Laravel server, queue listener, and Vite together. Use `npm run build` for a production frontend build and `npm run build:ssr` when SSR output is needed.
 
+After making code, UI, or instruction changes, always run `npm run build`, test the backend, and test the CI/CD checks before handing the work back. Use `php artisan test` for backend verification, and use `composer run ci:check` for the full local CI check unless the user asks for a narrower verification.
+
 Run quality checks before opening a PR:
 - `composer test` runs Pint checks and the Laravel test suite.
 - `composer run ci:check` runs ESLint, Prettier checks, TypeScript checks, and tests.
