@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'application_url',
     'status',
     'rejection_reason',
+    'expires_at',
+    'renewed_at',
 ])]
 class Posting extends Model
 {
@@ -32,6 +34,8 @@ class Posting extends Model
     {
         return [
             'status' => PostingStatus::class,
+            'expires_at' => 'datetime',
+            'renewed_at' => 'datetime',
         ];
     }
 

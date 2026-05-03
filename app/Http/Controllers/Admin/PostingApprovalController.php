@@ -18,7 +18,14 @@ class PostingApprovalController extends Controller
      */
     public function index(): Response
     {
+        $this->expireApprovedPostings();
+
         $postings = Posting::query()
+            ->where(function ($query): void {
+                $query
+                    ->where('status', '!=', PostingStatus::Expired->value)
+                    ->orWhereNotNull('renewed_at');
+            })
             ->with('user:id,name,company_name,email')
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->latest('created_at')
@@ -37,6 +44,8 @@ class PostingApprovalController extends Controller
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'rejection_reason' => $posting->rejection_reason,
                 'created_at' => $posting->created_at?->toDateTimeString(),
+                'expires_at' => $posting->expires_at?->toDateTimeString(),
+                'renewed_at' => $posting->renewed_at?->toDateTimeString(),
                 'employer_name' => $posting->user?->name,
                 'company_name' => $posting->user?->company_name,
                 'employer_email' => $posting->user?->email,
@@ -65,8 +74,25 @@ class PostingApprovalController extends Controller
             'rejection_reason' => $validated['status'] === PostingStatus::Rejected->value
                 ? $validated['rejection_reason']
                 : null,
+            'expires_at' => $validated['status'] === PostingStatus::Approved->value
+                ? now()->addMonths(3)
+                : null,
         ]);
 
         return back()->with('status', 'Posting status updated.');
+    }
+
+    /**
+     * Mark approved postings as expired once their three-month window ends.
+     */
+    private function expireApprovedPostings(): void
+    {
+        Posting::query()
+            ->where('status', PostingStatus::Approved->value)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->update([
+                'status' => PostingStatus::Expired->value,
+            ]);
     }
 }

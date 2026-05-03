@@ -57,6 +57,7 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:employer'])->prefi
     Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
     Route::get('postings/create', [PostingController::class, 'create'])->name('postings.create');
     Route::post('postings', [PostingController::class, 'store'])->name('postings.store');
+    Route::patch('postings/{posting}/renew', [PostingController::class, 'renew'])->name('postings.renew');
     Route::patch('postings/{posting}', [PostingController::class, 'update'])->name('postings.update');
     Route::delete('postings/{posting}', [PostingController::class, 'destroy'])->name('postings.destroy');
 });
@@ -65,6 +66,7 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:alumni'])->prefix(
     Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
     Route::get('postings/create', [PostingController::class, 'create'])->name('postings.create');
     Route::post('postings', [PostingController::class, 'store'])->name('postings.store');
+    Route::patch('postings/{posting}/renew', [PostingController::class, 'renew'])->name('postings.renew');
     Route::patch('postings/{posting}', [PostingController::class, 'update'])->name('postings.update');
     Route::delete('postings/{posting}', [PostingController::class, 'destroy'])->name('postings.destroy');
 });

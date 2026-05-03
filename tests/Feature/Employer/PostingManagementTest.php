@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PostingStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Middleware\CheckUserStatus;
@@ -586,4 +587,90 @@ test('pending posting is hidden from student listing until admin approval', func
     $responseAfterApproval->assertOk()->assertInertia(fn (Assert $page) => $page
         ->has('postings', 1)
         ->where('postings.0.title', 'Pending Job'));
+});
+
+test('admin approval gives posting a three month expiry window', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Expiry Window Role',
+        'description' => 'Needs a controlled vacancy window.',
+        'status' => PostingStatus::Pending->value,
+    ]);
+
+    $this->actingAs($admin)->patch(route('admin.posting-approvals.update', $posting), [
+        'status' => PostingStatus::Approved->value,
+    ])->assertRedirect();
+
+    $posting->refresh();
+
+    expect($posting->status)->toBe(PostingStatus::Approved)
+        ->and($posting->expires_at)->not->toBeNull()
+        ->and($posting->expires_at?->isSameDay(now()->addMonths(3)))->toBeTrue();
+});
+
+test('expired approved postings are hidden from public listings', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => 'Expired Co',
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Expired Role',
+        'description' => 'This should no longer be public.',
+        'status' => PostingStatus::Approved->value,
+        'expires_at' => now()->subDay(),
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('postings/Index')
+        ->has('postings', 0));
+
+    expect($posting->refresh()->status)->toBe(PostingStatus::Expired);
+});
+
+test('employer can renew expired posting for admin review', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'internship',
+        'title' => 'Renewable Internship',
+        'description' => 'Still available after expiry.',
+        'status' => PostingStatus::Expired->value,
+        'expires_at' => now()->subDay(),
+    ]);
+
+    $this->actingAs($employer)
+        ->patch(route('employer.postings.renew', $posting))
+        ->assertRedirect();
+
+    $posting->refresh();
+
+    expect($posting->status)->toBe(PostingStatus::Pending)
+        ->and($posting->expires_at)->toBeNull()
+        ->and($posting->renewed_at)->not->toBeNull();
 });
