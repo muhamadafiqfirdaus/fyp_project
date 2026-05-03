@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PostingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Posting;
+use App\Services\PostingExpiryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,12 +14,14 @@ use Inertia\Response;
 
 class PostingApprovalController extends Controller
 {
+    public function __construct(private readonly PostingExpiryService $postingExpiryService) {}
+
     /**
      * Display postings requiring moderation.
      */
     public function index(): Response
     {
-        $this->expireApprovedPostings();
+        $this->postingExpiryService->expireApprovedPostings();
 
         $postings = Posting::query()
             ->where(function ($query): void {
@@ -80,19 +83,5 @@ class PostingApprovalController extends Controller
         ]);
 
         return back()->with('status', 'Posting status updated.');
-    }
-
-    /**
-     * Mark approved postings as expired once their three-month window ends.
-     */
-    private function expireApprovedPostings(): void
-    {
-        Posting::query()
-            ->where('status', PostingStatus::Approved->value)
-            ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', now())
-            ->update([
-                'status' => PostingStatus::Expired->value,
-            ]);
     }
 }

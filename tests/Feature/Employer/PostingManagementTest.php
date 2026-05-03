@@ -674,3 +674,55 @@ test('employer can renew expired posting for admin review', function () {
         ->and($posting->expires_at)->toBeNull()
         ->and($posting->renewed_at)->not->toBeNull();
 });
+
+test('posting expiry command expires only approved postings past their vacancy window', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $expiredApproved = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Expired Approved Role',
+        'description' => 'This posting should be expired by the command.',
+        'status' => PostingStatus::Approved->value,
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $futureApproved = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'internship',
+        'title' => 'Future Approved Role',
+        'description' => 'This posting should remain public.',
+        'status' => PostingStatus::Approved->value,
+        'expires_at' => now()->addDay(),
+    ]);
+
+    $pendingExpired = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Pending Expired Role',
+        'description' => 'Pending postings should not be expired by this command.',
+        'status' => PostingStatus::Pending->value,
+        'expires_at' => now()->subDay(),
+    ]);
+
+    $rejectedExpired = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Rejected Expired Role',
+        'description' => 'Rejected postings should not be changed by this command.',
+        'status' => PostingStatus::Rejected->value,
+        'expires_at' => now()->subDay(),
+    ]);
+
+    $this->artisan('postings:expire')
+        ->expectsOutput('Expired postings: 1')
+        ->assertExitCode(0);
+
+    expect($expiredApproved->refresh()->status)->toBe(PostingStatus::Expired)
+        ->and($futureApproved->refresh()->status)->toBe(PostingStatus::Approved)
+        ->and($pendingExpired->refresh()->status)->toBe(PostingStatus::Pending)
+        ->and($rejectedExpired->refresh()->status)->toBe(PostingStatus::Rejected);
+});

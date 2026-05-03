@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Posting;
 use App\Models\User;
+use App\Services\PostingExpiryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,12 +16,14 @@ use Inertia\Response;
 
 class PostingController extends Controller
 {
+    public function __construct(private readonly PostingExpiryService $postingExpiryService) {}
+
     /**
      * Display postings for students and alumni.
      */
     public function browse(Request $request): Response
     {
-        $this->expireApprovedPostings();
+        $this->postingExpiryService->expireApprovedPostings();
 
         $search = trim((string) $request->query('search', ''));
         $type = in_array($request->query('type'), ['job', 'internship'], true)
@@ -95,7 +98,7 @@ class PostingController extends Controller
      */
     public function showBrowse(Posting $posting): Response
     {
-        $this->expireApprovedPostings();
+        $this->postingExpiryService->expireApprovedPostings();
         $posting->refresh();
 
         abort_unless(
@@ -138,7 +141,7 @@ class PostingController extends Controller
      */
     public function index(Request $request): Response
     {
-        $this->expireApprovedPostings();
+        $this->postingExpiryService->expireApprovedPostings();
 
         $user = $request->user();
         $routePrefix = $this->postingRoutePrefix($user);
@@ -239,7 +242,7 @@ class PostingController extends Controller
     public function renew(Request $request, Posting $posting): RedirectResponse
     {
         $this->ensurePosterApproved($request);
-        $this->expireApprovedPostings();
+        $this->postingExpiryService->expireApprovedPostings();
         $posting->refresh();
 
         abort_unless($posting->user_id === $request->user()->id, 403);
@@ -333,19 +336,5 @@ class PostingController extends Controller
             ?? $user->alumniProfile?->current_company
             ?? $user->alumniProfile?->company
             ?? $user->name;
-    }
-
-    /**
-     * Mark approved postings as expired once their three-month window ends.
-     */
-    private function expireApprovedPostings(): void
-    {
-        Posting::query()
-            ->where('status', PostingStatus::Approved->value)
-            ->whereNotNull('expires_at')
-            ->where('expires_at', '<=', now())
-            ->update([
-                'status' => PostingStatus::Expired->value,
-            ]);
     }
 }
