@@ -20,7 +20,12 @@ type UserRef = {
 
 type MentorshipRequest = {
     id: number;
-    status: 'pending' | 'accepted' | 'rejected';
+    status:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'completion_pending'
+        | 'completed';
     title: string | null;
     request_message: string | null;
     created_at: string | null;
@@ -54,7 +59,7 @@ const props = defineProps<{
     status?: string | null;
 }>();
 
-type StudentSection = 'available' | 'request' | 'accepted';
+type StudentSection = 'available' | 'request' | 'accepted' | 'completed';
 
 const page = usePage();
 const selectedAlumniId = ref<number | null>(null);
@@ -67,16 +72,31 @@ const selectedAlumni = computed(
         ) ?? null,
 );
 const requestedItems = computed(() =>
-    props.requests.outgoing.filter((item) => item.status !== 'accepted'),
+    props.requests.outgoing.filter(
+        (item) =>
+            !['accepted', 'completion_pending', 'completed'].includes(
+                item.status,
+            ),
+    ),
 );
 const acceptedItems = computed(() =>
-    props.requests.outgoing.filter((item) => item.status === 'accepted'),
+    props.requests.outgoing.filter((item) =>
+        ['accepted', 'completion_pending'].includes(item.status),
+    ),
+);
+const completedItems = computed(() =>
+    props.requests.outgoing.filter((item) => item.status === 'completed'),
 );
 const incomingItems = computed(() =>
     props.requests.incoming.filter((item) => item.status === 'pending'),
 );
 const acceptedIncomingItems = computed(() =>
-    props.requests.incoming.filter((item) => item.status === 'accepted'),
+    props.requests.incoming.filter((item) =>
+        ['accepted', 'completion_pending'].includes(item.status),
+    ),
+);
+const completedIncomingItems = computed(() =>
+    props.requests.incoming.filter((item) => item.status === 'completed'),
 );
 
 const openRequestDialog = (id: number) => {
@@ -175,6 +195,18 @@ defineOptions({
                 @click="activeStudentSection = 'accepted'"
             >
                 Accepted
+            </button>
+            <button
+                type="button"
+                class="rounded-md px-3 py-1.5 text-sm transition"
+                :class="
+                    activeStudentSection === 'completed'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                "
+                @click="activeStudentSection = 'completed'"
+            >
+                Completed
             </button>
         </div>
 
@@ -277,8 +309,27 @@ defineOptions({
         </section>
 
         <section
+            v-if="role === 'student' && activeStudentSection === 'completed'"
+            class="space-y-3"
+        >
+            <h2 class="text-base font-medium">Completed</h2>
+            <RequestCard
+                v-for="item in completedItems"
+                :key="item.id"
+                :item="item"
+                :role="role"
+            />
+            <p
+                v-if="completedItems.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                You do not have completed mentorships yet.
+            </p>
+        </section>
+
+        <section
             v-if="role === 'alumni'"
-            class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]"
+            class="grid items-start gap-5 xl:grid-cols-3"
         >
             <div class="space-y-3">
                 <div class="flex items-center justify-between gap-3">
@@ -303,7 +354,7 @@ defineOptions({
 
             <aside class="space-y-3">
                 <div class="flex items-center justify-between gap-3">
-                    <h2 class="text-base font-medium">Accepted mentorships</h2>
+                    <h2 class="text-base font-medium">Active mentorships</h2>
                     <span class="rounded-full border px-2 py-0.5 text-xs">
                         {{ acceptedIncomingItems.length }}
                     </span>
@@ -318,7 +369,28 @@ defineOptions({
                     v-if="acceptedIncomingItems.length === 0"
                     class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
                 >
-                    You do not have accepted mentorships yet.
+                    You do not have active mentorships yet.
+                </p>
+            </aside>
+
+            <aside class="space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-medium">Completed mentorships</h2>
+                    <span class="rounded-full border px-2 py-0.5 text-xs">
+                        {{ completedIncomingItems.length }}
+                    </span>
+                </div>
+                <RequestCard
+                    v-for="item in completedIncomingItems"
+                    :key="item.id"
+                    :item="item"
+                    :role="role"
+                />
+                <p
+                    v-if="completedIncomingItems.length === 0"
+                    class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+                >
+                    You do not have completed mentorships yet.
                 </p>
             </aside>
         </section>

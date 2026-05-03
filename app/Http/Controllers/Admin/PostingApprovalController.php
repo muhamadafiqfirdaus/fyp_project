@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PostingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Posting;
+use App\Services\PointsLogService;
 use App\Services\PostingExpiryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ use Inertia\Response;
 
 class PostingApprovalController extends Controller
 {
-    public function __construct(private readonly PostingExpiryService $postingExpiryService) {}
+    public function __construct(
+        private readonly PostingExpiryService $postingExpiryService,
+        private readonly PointsLogService $pointsLogService
+    ) {}
 
     /**
      * Display postings requiring moderation.
@@ -81,6 +85,20 @@ class PostingApprovalController extends Controller
                 ? now()->addMonths(3)
                 : null,
         ]);
+
+        if ($validated['status'] === PostingStatus::Approved->value) {
+            $posting->loadMissing('user');
+
+            if ($posting->user !== null) {
+                $this->pointsLogService->awardOnce(
+                    user: $posting->user,
+                    points: 15,
+                    action: 'posting_approved',
+                    contextKey: 'posting-'.$posting->id,
+                    description: 'Approved job or internship posting'
+                );
+            }
+        }
 
         return back()->with('status', 'Posting status updated.');
     }

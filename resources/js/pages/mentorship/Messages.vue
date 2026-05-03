@@ -11,7 +11,12 @@ type UserRef = {
 
 type MentorshipRequest = {
     id: number;
-    status: 'pending' | 'accepted' | 'rejected';
+    status:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'completion_pending'
+        | 'completed';
     student: UserRef;
     alumni: UserRef;
 };
@@ -103,13 +108,17 @@ defineOptions({
                 :items="messages"
                 :current-user-id="current_user_id"
                 :store-url="store_message_url"
+                :can-reply="
+                    request.status === 'accepted' ||
+                    request.status === 'completion_pending'
+                "
             />
 
             <aside class="space-y-4 rounded-lg border bg-card p-5">
                 <div>
                     <h2 class="text-base font-semibold">Mentorship info</h2>
                     <p class="mt-1 text-sm text-muted-foreground">
-                        Participants in this accepted request.
+                        Participants in this mentorship request.
                     </p>
                 </div>
 

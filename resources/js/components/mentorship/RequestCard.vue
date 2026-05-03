@@ -11,7 +11,12 @@ type RequestUser = {
 
 type MentorshipRequest = {
     id: number;
-    status: 'pending' | 'accepted' | 'rejected';
+    status:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'completion_pending'
+        | 'completed';
     title: string | null;
     request_message: string | null;
     created_at: string | null;
@@ -54,6 +59,14 @@ const statusClass = computed(() => {
         return 'border-destructive/30 bg-destructive/10 text-destructive';
     }
 
+    if (props.item.status === 'completion_pending') {
+        return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300';
+    }
+
+    if (props.item.status === 'completed') {
+        return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+    }
+
     return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
 });
 
@@ -75,7 +88,11 @@ const formattedDate = computed(() => {
     }).format(date);
 });
 
-const updateStatus = (status: 'accepted' | 'rejected') => {
+const statusLabel = computed(() => props.item.status.replace('_', ' '));
+
+const updateStatus = (
+    status: 'accepted' | 'rejected' | 'completion_pending' | 'completed',
+) => {
     if (!props.item.update_url) {
         return;
     }
@@ -112,7 +129,7 @@ const updateStatus = (status: 'accepted' | 'rejected') => {
                 class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium capitalize"
                 :class="statusClass"
             >
-                {{ item.status }}
+                {{ statusLabel }}
             </span>
         </div>
 
@@ -158,9 +175,31 @@ const updateStatus = (status: 'accepted' | 'rejected') => {
             >
                 Reject
             </Button>
+            <Button
+                v-if="role === 'alumni' && item.status === 'accepted'"
+                type="button"
+                size="sm"
+                @click="updateStatus('completion_pending')"
+            >
+                Request completion
+            </Button>
+            <Button
+                v-if="
+                    role === 'student' && item.status === 'completion_pending'
+                "
+                type="button"
+                size="sm"
+                @click="updateStatus('completed')"
+            >
+                Confirm completion
+            </Button>
 
             <Link
-                v-if="item.status === 'accepted'"
+                v-if="
+                    item.status === 'accepted' ||
+                    item.status === 'completion_pending' ||
+                    item.status === 'completed'
+                "
                 :href="item.messages_url"
                 class="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium text-primary"
             >

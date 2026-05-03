@@ -3,6 +3,7 @@
 use App\Enums\PostingStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\PointsLog;
 use App\Models\Posting;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -72,6 +73,50 @@ test('admin can approve pending posting', function () {
 
     $response->assertRedirect();
     expect($posting->refresh()->status)->toBe(PostingStatus::Approved);
+    expect(PointsLog::query()->where('user_id', $employer->id)->count())->toBe(0);
+});
+
+test('admin approval awards alumni points for approved alumni posting', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'job',
+        'title' => 'Alumni Role',
+        'description' => 'Pending review.',
+        'status' => PostingStatus::Pending->value,
+    ]);
+
+    $this->actingAs($admin)->patch(route('admin.posting-approvals.update', $posting), [
+        'status' => PostingStatus::Approved->value,
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('points_logs', [
+        'user_id' => $alumni->id,
+        'points' => 15,
+        'action' => 'posting_approved',
+        'context_key' => 'posting-'.$posting->id,
+        'description' => 'Approved job or internship posting',
+    ]);
+
+    $this->actingAs($admin)->patch(route('admin.posting-approvals.update', $posting), [
+        'status' => PostingStatus::Approved->value,
+    ])->assertRedirect();
+
+    expect(
+        PointsLog::query()
+            ->where('user_id', $alumni->id)
+            ->where('action', 'posting_approved')
+            ->count()
+    )->toBe(1);
 });
 
 test('admin rejection requires reason', function () {

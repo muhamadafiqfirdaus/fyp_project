@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\PostingApprovalController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\AlumniDirectoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employer\PostingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\MentorshipController;
@@ -19,7 +21,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'status:active'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
 
 Route::middleware(['auth', 'verified', 'status:active', 'role:student,alumni'])->group(function () {
@@ -42,6 +44,7 @@ Route::middleware(['auth', 'verified', 'status:active', 'role:alumni'])->group(f
 });
 
 Route::middleware(['auth', 'verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('user-approvals', [UserApprovalController::class, 'index'])->name('user-approvals.index');
     Route::patch('user-approvals/{user}', [UserApprovalController::class, 'update'])->name('user-approvals.update');
     Route::get('user-approvals/{user}/support-document', [UserApprovalController::class, 'document'])->name('user-approvals.document');

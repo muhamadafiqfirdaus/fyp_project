@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
 use App\Models\User;
+use App\Services\PointsLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -167,38 +168,91 @@ class MentorshipController extends Controller
     }
 
     /**
-     * Update request status (accepted/rejected) by the assigned alumni.
+     * Update request status through the student/alumni mentorship workflow.
      */
-    public function update(Request $request, MentorshipRequest $mentorshipRequest): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        MentorshipRequest $mentorshipRequest,
+        PointsLogService $pointsLogService
+    ): RedirectResponse {
         $user = $request->user();
-        abort_unless($this->roleValue($user) === UserRole::Alumni->value, 403);
-        abort_unless($mentorshipRequest->alumni_id === $user->id, 403);
-        abort_unless($mentorshipRequest->status === 'pending', 422);
+        $role = $this->roleValue($user);
 
         $validated = $request->validate([
-            'status' => ['required', 'in:accepted,rejected'],
+            'status' => ['required', 'in:accepted,rejected,completion_pending,completed'],
         ]);
 
-        $updates = ['status' => $validated['status']];
+        $targetStatus = $validated['status'];
+        $validTransition = false;
 
-        if (Schema::hasColumn('mentorship_requests', 'responded_at')) {
+        if ($role === UserRole::Alumni->value) {
+            abort_unless($mentorshipRequest->alumni_id === $user->id, 403);
+
+            $validTransition = match ($mentorshipRequest->status) {
+                'pending' => in_array($targetStatus, ['accepted', 'rejected'], true),
+                'accepted' => $targetStatus === 'completion_pending',
+                default => false,
+            };
+        }
+
+        if ($role === UserRole::Student->value) {
+            abort_unless($mentorshipRequest->student_id === $user->id, 403);
+
+            $validTransition = $mentorshipRequest->status === 'completion_pending'
+                && $targetStatus === 'completed';
+        }
+
+        abort_unless($validTransition, 422);
+
+        $updates = ['status' => $targetStatus];
+
+        if (
+            in_array($targetStatus, ['accepted', 'rejected'], true)
+            && Schema::hasColumn('mentorship_requests', 'responded_at')
+        ) {
             $updates['responded_at'] = now();
         }
 
         $mentorshipRequest->update($updates);
 
+        if ($targetStatus === 'accepted') {
+            $pointsLogService->awardOnce(
+                user: $user,
+                points: 10,
+                action: 'mentorship_accepted',
+                contextKey: 'mentorship-'.$mentorshipRequest->getKey(),
+                description: 'Accepted mentorship request'
+            );
+        }
+
+        if ($targetStatus === 'completed') {
+            $mentorshipRequest->loadMissing('alumni');
+
+            abort_unless($mentorshipRequest->alumni !== null, 422);
+
+            $pointsLogService->awardOnce(
+                user: $mentorshipRequest->alumni,
+                points: 25,
+                action: 'mentorship_completed',
+                contextKey: 'mentorship-'.$mentorshipRequest->getKey(),
+                description: 'Student confirmed completed mentorship'
+            );
+        }
+
         return back()->with('status', 'Mentorship request updated.');
     }
 
     /**
-     * Display mentorship conversation for accepted requests.
+     * Display mentorship conversation for active or completed requests.
      */
     public function messages(Request $request, MentorshipRequest $mentorshipRequest): Response
     {
         $user = $request->user();
         abort_unless($this->isParticipant($mentorshipRequest, $user->id), 403);
-        abort_unless($mentorshipRequest->status === 'accepted', 403);
+        abort_unless(
+            in_array($mentorshipRequest->status, ['accepted', 'completion_pending', 'completed'], true),
+            403
+        );
 
         $mentorshipRequest->loadMissing(['student:id,name', 'alumni:id,name']);
 
@@ -237,13 +291,13 @@ class MentorshipController extends Controller
     }
 
     /**
-     * Store a new conversation message for accepted mentorship requests.
+     * Store a new conversation message for active mentorship requests.
      */
     public function storeMessage(Request $request, MentorshipRequest $mentorshipRequest): RedirectResponse
     {
         $user = $request->user();
         abort_unless($this->isParticipant($mentorshipRequest, $user->id), 403);
-        abort_unless($mentorshipRequest->status === 'accepted', 403);
+        abort_unless(in_array($mentorshipRequest->status, ['accepted', 'completion_pending'], true), 403);
 
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:4000'],
@@ -292,11 +346,31 @@ class MentorshipController extends Controller
                 'id' => $request->alumni?->id,
                 'name' => $request->alumni?->name,
             ],
-            'update_url' => $viewerRole === UserRole::Alumni->value
-                ? route('mentorship.requests.update', $request)
-                : null,
+            'update_url' => $this->updateUrlFor($request, $viewerRole),
             'messages_url' => route('mentorship.messages.show', $request),
         ];
+    }
+
+    /**
+     * Resolve the status update URL for the current viewer.
+     */
+    private function updateUrlFor(MentorshipRequest $request, string $viewerRole): ?string
+    {
+        if (
+            $viewerRole === UserRole::Alumni->value
+            && in_array($request->status, ['pending', 'accepted'], true)
+        ) {
+            return route('mentorship.requests.update', $request);
+        }
+
+        if (
+            $viewerRole === UserRole::Student->value
+            && $request->status === 'completion_pending'
+        ) {
+            return route('mentorship.requests.update', $request);
+        }
+
+        return null;
     }
 
     /**
