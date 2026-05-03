@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
-use App\Services\PointsLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +16,7 @@ class AlumniDirectoryController extends Controller
     /**
      * Display alumni directory with search and filters.
      */
-    public function index(Request $request, PointsLogService $pointsLogService): Response
+    public function index(Request $request): Response
     {
         $filters = [
             'search' => trim((string) $request->string('search')),
@@ -109,17 +108,6 @@ class AlumniDirectoryController extends Controller
             ];
         }));
 
-        $requestUser = $request->user();
-        if ($requestUser !== null) {
-            $pointsLogService->awardOncePerDay(
-                user: $requestUser,
-                points: 1,
-                action: 'alumni_directory_view',
-                contextKey: 'directory',
-                description: 'Viewed alumni directory'
-            );
-        }
-
         return Inertia::render('alumni/Directory', [
             'alumni' => [
                 'data' => $alumni->items(),
@@ -137,7 +125,7 @@ class AlumniDirectoryController extends Controller
     /**
      * Display a public alumni profile.
      */
-    public function show(Request $request, User $user, PointsLogService $pointsLogService): Response
+    public function show(Request $request, User $user): Response
     {
         $role = is_string($user->role) ? $user->role : $user->role->value;
         $status = is_string($user->status) ? $user->status : $user->status->value;
@@ -164,16 +152,6 @@ class AlumniDirectoryController extends Controller
             && ($hasMentorshipColumn ? (bool) ($profile?->is_open_to_mentorship ?? false) : true)
             && $viewer !== null
             && ! $viewer->is($user);
-
-        if ($viewer !== null && ! $viewer->is($user)) {
-            $pointsLogService->awardOncePerDay(
-                user: $viewer,
-                points: 1,
-                action: 'alumni_profile_view',
-                contextKey: 'alumni-'.$user->id,
-                description: 'Viewed alumni profile'
-            );
-        }
 
         return Inertia::render('alumni/Show', [
             'alumni' => [

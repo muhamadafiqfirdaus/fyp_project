@@ -21,6 +21,7 @@ const props = defineProps<{
     items: MentorshipMessage[];
     currentUserId: number;
     storeUrl: string;
+    canReply?: boolean;
 }>();
 
 const form = useForm({
@@ -187,7 +188,11 @@ const formatDateTime = (value: string | null) => {
             </div>
         </div>
 
-        <form class="border-t bg-card p-3" @submit.prevent="submit">
+        <form
+            v-if="canReply !== false"
+            class="border-t bg-card p-3"
+            @submit.prevent="submit"
+        >
             <div class="flex items-end gap-2">
                 <textarea
                     v-model="form.message"
@@ -206,5 +211,9 @@ const formatDateTime = (value: string | null) => {
             </div>
             <InputError :message="form.errors.message" class="mt-2" />
         </form>
+        <div v-else class="border-t bg-card p-3 text-sm text-muted-foreground">
+            This mentorship has been completed, so the conversation is
+            read-only.
+        </div>
     </section>
 </template>

@@ -39,45 +39,48 @@ uses the following main tables and models:
 | --- | --- | --- |
 | Foundation and configuration | Done | Role/status enums, middleware, MySQL migrations, Fortify integration, and active-user route protection exist. |
 | Authentication and approval | Done | Role registration, pending accounts, admin user approval, login, verification, password reset, and two-factor pages are present. |
-| Profile management | Partial | Role profile tables, settings pages, profile fields, avatar/company logo handling, and profile update tests exist. Needs final role-specific profile UX review. |
+| Profile management | Mostly done | Role profile tables, settings pages, profile fields, avatar/company logo handling, and profile update tests exist. Alumni profile completion now awards engagement points once. Needs final role-specific UX review only. |
 | Alumni directory | Done | Directory and profile show routes/pages exist with tests. Needs final UX polish only. |
 | Jobs and internships | Mostly done | Posting create/manage/browse/detail flows exist for employers and alumni. Admin approval, search, type filtering, salary/location fields, company logo, expiry, and renew flow are implemented. |
-| Mentorship | Mostly done | Request dashboard, accept/reject, message thread, mentorship messages table, and feature tests exist. Needs final UX and notification review. |
+| Mentorship | Mostly done | Request dashboard, accept/reject, student-confirmed completion, message thread, completed sections, mentorship messages table, and feature tests exist. Needs notification review only. |
 | Events | Mostly done | Admin event management, public event listing/detail, registration, poster/location fields, reminder command, and tests exist. Needs final UX check and attendance/admin reporting decisions. |
-| Gamification | Partial | Points logging service and table exist. Badges, user badges, leaderboard, and visible points history are still pending. |
-| Admin analytics dashboard | Pending | Admin approval pages exist, but a full analytics dashboard with charts, exports, and engagement metrics is not yet implemented. |
+| Gamification | Partial | Alumni-only point rules now exist for profile completion, mentorship acceptance, student-confirmed mentorship completion, and approved alumni postings. Badges, user badges, leaderboard, and full points history are still pending. |
+| Admin analytics dashboard | Mostly done | Admin analytics dashboard now summarizes users, postings, events, mentorship, alumni engagement points, and recent platform activity. Charts and exports remain optional polish. |
 | Shared UI polish | In progress | Top navigation, auth screens, events, mentorship, and postings have received redesign work. Continue module-by-module cleanup. |
 | Deployment readiness | Partial | Azure guidance/scripts exist, but production upload/storage, scheduler, queue worker, and environment verification still need final review. |
 
 ## Priority Plan
 
-### Priority 1: Stabilize Jobs and Internships
+### Priority 1: Stabilize Current Branch
 
-Goal: make the job and internship portal reliable enough for demo and real use.
+Goal: merge the current analytics and engagement branch cleanly before starting another feature.
 
-- Verify expiry migration is present in all environments.
-- Keep the three-month vacancy rule: approval sets `expires_at` to three months
-  after approval.
-- Keep expired postings hidden from public browsing.
-- Keep renew flow: employer/alumni can resubmit expired postings for admin
-  approval.
-- Add a scheduled command for automatic posting expiry instead of relying only
-  on controller access.
-- Review admin posting approval UX for renewed postings.
-- Verify tests around approval, expiry, renewal, filtering, and role access.
+- Commit and push the `admin-analytics-dashboard` branch.
+- Confirm the MySQL mentorship status migration is included.
+- Confirm admin analytics and alumni engagement changes are included together.
+- Merge back to `main` after review.
 
-### Priority 2: Finish Mentorship UX
+### Priority 2: Build Gamification UI
 
-Goal: make the alumni and student mentorship sides feel complete.
+Goal: make alumni engagement visible and useful beyond the admin dashboard.
 
-- Review alumni mentorship dashboard layout.
-- Review student request flow and empty states.
-- Confirm only accepted mentorships can use messaging.
-- Improve message read/status feedback if needed.
+- Build alumni points history page or dashboard widget.
+- Build leaderboard page.
+- Decide whether badges are required for FYP scope.
+- Add `badges` and `user_badges` only if badges remain in scope.
+- Show points/badges on relevant profile or dashboard surfaces.
+- Keep tests for point awarding rules to avoid duplicate awards.
+
+### Priority 3: Finish Mentorship Notifications
+
+Goal: make the completed mentorship workflow clear to both sides.
+
+- Notify student when alumni requests completion.
+- Notify alumni when student confirms completion.
 - Decide whether notifications should be in-app only or also email-based.
-- Add any missing feature tests for rejected/completed requests.
+- Review message read/status feedback if needed.
 
-### Priority 3: Finish Event UX and Management
+### Priority 4: Finish Event UX and Management
 
 Goal: make event discovery and registration clear.
 
@@ -88,27 +91,10 @@ Goal: make event discovery and registration clear.
 - Review reminder command behavior and scheduler setup.
 - Add admin reporting summary for registrations if needed.
 
-### Priority 4: Build Gamification
+### Priority 5: Polish Admin Analytics Dashboard
 
-Goal: turn the existing points log into a visible engagement feature.
+Goal: improve the existing admin operating dashboard only where it helps the demo.
 
-- Define point rules for profile completion, event participation, mentorship,
-  and job posting.
-- Add `badges` and `user_badges` if badges are still required for FYP scope.
-- Build leaderboard page.
-- Build user points history page or dashboard widget.
-- Show badges/points on relevant profile or dashboard surfaces.
-- Add tests for point awarding rules to avoid duplicate awards.
-
-### Priority 5: Build Admin Analytics Dashboard
-
-Goal: give admin a real operating dashboard, not only approval lists.
-
-- Show pending and active users by role.
-- Show pending, approved, rejected, and expired postings.
-- Show upcoming events and registration counts.
-- Show mentorship request counts by status.
-- Show engagement totals from `points_logs`.
 - Add simple charts only where they help explain the FYP demo.
 - Consider CSV export only if time allows.
 
@@ -143,10 +129,8 @@ php artisan test tests/Feature/Events/EventParticipationTest.php
 
 ## Current Risks and Follow-ups
 
-- Posting expiry exists, but should be moved into a scheduled command for
-  consistent background cleanup.
-- Gamification is not yet complete beyond points logging.
-- Admin analytics is not yet a full dashboard.
+- Gamification still needs a visible leaderboard and points history.
+- Admin analytics exists, but charts/exports are optional polish.
 - Profile UX should be reviewed role-by-role.
 - Production file uploads and public storage need final deployment validation.
 - Browser-level UI checks should be done after each major redesign pass.
@@ -165,7 +149,7 @@ php artisan test tests/Feature/Events/EventParticipationTest.php
 - Expired postings can be renewed by the owner and reviewed again by admin.
 - Mentorship requests and messages work end to end.
 - Events can be created, browsed, and joined.
-- Points, badges, and leaderboard are visible if gamification remains in scope.
+- Alumni points are visible, with badges and leaderboard added if gamification remains in scope.
 - Admin can see operational analytics for users, postings, events, mentorship,
   and engagement.
 

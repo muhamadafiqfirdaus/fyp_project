@@ -128,7 +128,7 @@ const attendeeInitials = (name: string | null) =>
             <article
                 class="overflow-hidden rounded-lg border bg-card shadow-sm"
             >
-                <div class="relative h-96 bg-muted lg:h-[28rem]">
+                <div class="relative h-96 bg-muted lg:h-112">
                     <img
                         v-if="event.poster_url"
                         :src="event.poster_url"

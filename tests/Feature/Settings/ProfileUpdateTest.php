@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
+use App\Models\PointsLog;
 use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -208,6 +209,34 @@ test('alumni profile update stores role-specific details', function () {
     expect((bool) $profile?->is_open_to_mentorship)->toBeTrue();
     expect($profile?->profile_photo_path)->not->toBeNull();
     Storage::disk('public')->assertExists($profile?->profile_photo_path);
+
+    $this->assertDatabaseHas('points_logs', [
+        'user_id' => $alumni->id,
+        'points' => 20,
+        'action' => 'profile_completed',
+        'context_key' => 'profile',
+        'description' => 'Completed alumni profile',
+    ]);
+
+    $this
+        ->actingAs($alumni)
+        ->patch(route('profile.update'), [
+            'first_name' => 'Al',
+            'last_name' => 'Umni',
+            'email' => $alumni->email,
+            'graduation_year' => 2020,
+            'alumni_current_company' => 'Globex',
+            'alumni_job_title' => 'Engineer',
+            'alumni_faculty' => 'FCI',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(
+        PointsLog::query()
+            ->where('user_id', $alumni->id)
+            ->where('action', 'profile_completed')
+            ->count()
+    )->toBe(1);
 });
 
 test('employer can upload verification document from profile settings', function () {

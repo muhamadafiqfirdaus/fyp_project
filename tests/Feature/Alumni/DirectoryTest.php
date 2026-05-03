@@ -158,7 +158,31 @@ test('directory routes are forbidden for employers', function () {
     $response->assertForbidden();
 });
 
-test('directory and profile views award points once per day', function () {
+test('alumni directory and profile views do not award engagement points', function () {
+    $viewer = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    AlumniProfile::query()->create([
+        'user_id' => $alumni->id,
+        'faculty' => 'FCI',
+    ]);
+
+    $this->actingAs($viewer)->get(route('alumni-directory.index'))->assertOk();
+    $this->actingAs($viewer)->get(route('alumni-directory.index'))->assertOk();
+    $this->actingAs($viewer)->get(route('alumni-directory.show', $alumni))->assertOk();
+    $this->actingAs($viewer)->get(route('alumni-directory.show', $alumni))->assertOk();
+
+    expect(PointsLog::query()->where('user_id', $viewer->id)->count())->toBe(0);
+});
+
+test('students can browse alumni directory but do not earn engagement points', function () {
     $student = User::factory()->create([
         'role' => UserRole::Student->value,
         'status' => UserStatus::Active->value,
@@ -175,24 +199,9 @@ test('directory and profile views award points once per day', function () {
     ]);
 
     $this->actingAs($student)->get(route('alumni-directory.index'))->assertOk();
-    $this->actingAs($student)->get(route('alumni-directory.index'))->assertOk();
-    $this->actingAs($student)->get(route('alumni-directory.show', $alumni))->assertOk();
     $this->actingAs($student)->get(route('alumni-directory.show', $alumni))->assertOk();
 
-    expect(
-        PointsLog::query()
-            ->where('user_id', $student->id)
-            ->where('action', 'alumni_directory_view')
-            ->count()
-    )->toBe(1);
-
-    expect(
-        PointsLog::query()
-            ->where('user_id', $student->id)
-            ->where('action', 'alumni_profile_view')
-            ->where('context_key', 'alumni-'.$alumni->id)
-            ->count()
-    )->toBe(1);
+    expect(PointsLog::query()->where('user_id', $student->id)->count())->toBe(0);
 });
 
 test('alumni profile information is reflected in alumni directory and profile views', function () {

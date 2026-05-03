@@ -10,6 +10,7 @@ use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Services\PointsLogService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -78,7 +79,7 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, PointsLogService $pointsLogService): RedirectResponse
     {
         $validated = $request->validated();
         $user = $request->user()->loadMissing(['studentProfile', 'alumniProfile', 'employerProfile']);
@@ -166,6 +167,18 @@ class ProfileController extends Controller
 
             $alumniProfile->user()->associate($user);
             $alumniProfile->save();
+
+            $user->load('alumniProfile');
+
+            if ($user->profileCompletion()['complete']) {
+                $pointsLogService->awardOnce(
+                    user: $user,
+                    points: 20,
+                    action: 'profile_completed',
+                    contextKey: 'profile',
+                    description: 'Completed alumni profile'
+                );
+            }
         }
 
         if ($role === UserRole::Employer->value) {

@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BriefcaseBusiness,
     CalendarDays,
+    ChartNoAxesColumn,
     LayoutGrid,
     Menu,
     MessageCircle,
@@ -94,6 +95,11 @@ const navItems = computed<NavItem[]>(() => {
 
     if (user.value.role === 'admin') {
         items.push(
+            {
+                title: 'Admin analytics',
+                href: '/admin/dashboard',
+                icon: ChartNoAxesColumn,
+            },
             {
                 title: 'User approvals',
                 href: '/admin/user-approvals',

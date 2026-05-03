@@ -5,6 +5,7 @@ use App\Enums\UserStatus;
 use App\Models\AlumniProfile;
 use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
+use App\Models\PointsLog;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -87,7 +88,7 @@ test('student can create mentorship request but cannot duplicate pending request
         ->assertSessionHasErrors('alumni_id');
 });
 
-test('alumni can accept own request and cannot update others request', function () {
+test('mentorship completion requires student confirmation before alumni gets completion points', function () {
     $student = User::factory()->create([
         'role' => UserRole::Student->value,
         'status' => UserStatus::Active->value,
@@ -118,6 +119,54 @@ test('alumni can accept own request and cannot update others request', function 
     $request->refresh();
     expect($request->status)->toBe('accepted');
 
+    $this->assertDatabaseHas('points_logs', [
+        'user_id' => $alumni->id,
+        'points' => 10,
+        'action' => 'mentorship_accepted',
+        'context_key' => 'mentorship-'.$request->id,
+        'description' => 'Accepted mentorship request',
+    ]);
+
+    $this->actingAs($alumni)
+        ->patch(route('mentorship.requests.update', $request), ['status' => 'completed'])
+        ->assertStatus(422);
+
+    $this->actingAs($alumni)
+        ->patch(route('mentorship.requests.update', $request), ['status' => 'completion_pending'])
+        ->assertSessionHasNoErrors();
+
+    $request->refresh();
+    expect($request->status)->toBe('completion_pending');
+
+    expect(
+        PointsLog::query()
+            ->where('user_id', $alumni->id)
+            ->where('action', 'mentorship_completed')
+            ->count()
+    )->toBe(0);
+
+    $this->actingAs($student)
+        ->patch(route('mentorship.requests.update', $request), ['status' => 'completed'])
+        ->assertSessionHasNoErrors();
+
+    $request->refresh();
+    expect($request->status)->toBe('completed');
+
+    $this->assertDatabaseHas('points_logs', [
+        'user_id' => $alumni->id,
+        'points' => 25,
+        'action' => 'mentorship_completed',
+        'context_key' => 'mentorship-'.$request->id,
+        'description' => 'Student confirmed completed mentorship',
+    ]);
+
+    expect(
+        PointsLog::query()
+            ->where('user_id', $alumni->id)
+            ->whereIn('action', ['mentorship_accepted', 'mentorship_completed'])
+            ->count()
+    )->toBe(2);
+
     $otherRequest = MentorshipRequest::query()->create([
         'student_id' => $student->id,
         'alumni_id' => $otherAlumni->id,
@@ -131,7 +180,7 @@ test('alumni can accept own request and cannot update others request', function 
         ->assertForbidden();
 });
 
-test('participants can only message accepted mentorship requests', function () {
+test('participants can only message active mentorship requests', function () {
     $student = User::factory()->create([
         'role' => UserRole::Student->value,
         'status' => UserStatus::Active->value,
@@ -163,6 +212,14 @@ test('participants can only message accepted mentorship requests', function () {
         'status' => 'pending',
     ]);
 
+    $completionPendingRequest = MentorshipRequest::query()->create([
+        'student_id' => $student->id,
+        'alumni_id' => $alumni->id,
+        'title' => 'Completion pending request',
+        'request_message' => 'Please confirm once everything is done.',
+        'status' => 'completion_pending',
+    ]);
+
     $this->actingAs($student)
         ->post(route('mentorship.messages.store', $acceptedRequest), [
             'message' => 'Thank you for accepting my request.',
@@ -172,6 +229,17 @@ test('participants can only message accepted mentorship requests', function () {
     $this->assertDatabaseHas('mentorship_messages', [
         'sender_id' => $student->id,
         'message' => 'Thank you for accepting my request.',
+    ]);
+
+    $this->actingAs($student)
+        ->post(route('mentorship.messages.store', $completionPendingRequest), [
+            'message' => 'I will confirm after our final discussion.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('mentorship_messages', [
+        'sender_id' => $student->id,
+        'message' => 'I will confirm after our final discussion.',
     ]);
 
     $this->actingAs($outsider)
@@ -184,5 +252,5 @@ test('participants can only message accepted mentorship requests', function () {
         ])
         ->assertForbidden();
 
-    expect(MentorshipMessage::query()->count())->toBe(1);
+    expect(MentorshipMessage::query()->count())->toBe(2);
 });
