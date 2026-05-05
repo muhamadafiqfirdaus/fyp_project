@@ -72,18 +72,6 @@ class PointsLogService
      */
     private function canReceivePoints(User $user): bool
     {
-        return $this->roleValue($user) === UserRole::Alumni->value;
-    }
-
-    /**
-     * Resolve the role as a string value regardless of enum casting state.
-     */
-    private function roleValue(User $user): string
-    {
-        if ($user->role instanceof UserRole) {
-            return $user->role->value;
-        }
-
-        return (string) $user->role;
+        return $user->roleValue() === UserRole::Alumni->value;
     }
 }

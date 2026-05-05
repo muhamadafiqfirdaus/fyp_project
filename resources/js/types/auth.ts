@@ -8,7 +8,6 @@ export type User = {
     status: 'pending' | 'active' | 'suspended';
     graduation_year?: number | null;
     company_name?: string | null;
-    support_document_path?: string | null;
     company_logo_path?: string | null;
     profile_completion?: {
         required: number;
@@ -38,7 +37,6 @@ export type User = {
         industry?: string | null;
         company_size?: string | null;
         company_description?: string | null;
-        verification_document_path?: string | null;
         profile_photo_path?: string | null;
     } | null;
     avatar?: string | null;

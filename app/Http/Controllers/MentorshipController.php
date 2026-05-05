@@ -24,7 +24,7 @@ class MentorshipController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $role = $this->roleValue($user);
+        $role = $user->roleValue();
 
         abort_unless(in_array($role, [UserRole::Student->value, UserRole::Alumni->value], true), 403);
 
@@ -102,7 +102,7 @@ class MentorshipController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $student = $request->user();
-        abort_unless($this->roleValue($student) === UserRole::Student->value, 403);
+        abort_unless($student->roleValue() === UserRole::Student->value, 403);
 
         $validated = $request->validate([
             'alumni_id' => ['required', 'integer', 'exists:users,id'],
@@ -176,7 +176,7 @@ class MentorshipController extends Controller
         PointsLogService $pointsLogService
     ): RedirectResponse {
         $user = $request->user();
-        $role = $this->roleValue($user);
+        $role = $user->roleValue();
 
         $validated = $request->validate([
             'status' => ['required', 'in:accepted,rejected,completion_pending,completed'],
@@ -411,15 +411,5 @@ class MentorshipController extends Controller
         }
 
         return Schema::hasColumn('mentorship_messages', 'id') ? 'id' : 'message_id';
-    }
-
-    /**
-     * Resolve role value from casted enum or scalar.
-     */
-    private function roleValue(User $user): string
-    {
-        $role = $user->role;
-
-        return is_string($role) ? $role : $role->value;
     }
 }

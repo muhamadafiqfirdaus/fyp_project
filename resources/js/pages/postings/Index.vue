@@ -27,6 +27,16 @@ type PostingTypeFilter = '' | 'job' | 'internship';
 
 const props = defineProps<{
     postings: Posting[];
+    pagination: {
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+        from: number | null;
+        to: number | null;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
     filters: {
         search: string;
         type: PostingTypeFilter;
@@ -325,5 +335,46 @@ defineOptions({
                 </p>
             </div>
         </section>
+
+        <nav
+            v-if="pagination.last_page > 1"
+            class="flex flex-col gap-3 border-t border-white/10 pt-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+            aria-label="Postings pagination"
+        >
+            <p>
+                Showing {{ pagination.from }} to {{ pagination.to }} of
+                {{ pagination.total }} postings
+            </p>
+            <div class="flex items-center gap-2">
+                <Link
+                    v-if="pagination.prev_page_url"
+                    :href="pagination.prev_page_url"
+                    preserve-scroll
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium text-foreground"
+                >
+                    Previous
+                </Link>
+                <span
+                    v-else
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium opacity-45"
+                >
+                    Previous
+                </span>
+                <Link
+                    v-if="pagination.next_page_url"
+                    :href="pagination.next_page_url"
+                    preserve-scroll
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium text-foreground"
+                >
+                    Next
+                </Link>
+                <span
+                    v-else
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium opacity-45"
+                >
+                    Next
+                </span>
+            </div>
+        </nav>
     </div>
 </template>

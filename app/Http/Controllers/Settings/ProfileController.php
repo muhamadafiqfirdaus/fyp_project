@@ -9,9 +9,7 @@ use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\StudentProfile;
-use App\Models\User;
 use App\Services\PointsLogService;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -30,15 +28,13 @@ class ProfileController extends Controller
     public function edit(Request $request): Response
     {
         $user = $request->user()->loadMissing(['studentProfile', 'alumniProfile', 'employerProfile']);
-        $role = $this->roleValue($user);
+        $role = $user->roleValue();
 
         $studentProfile = $role === UserRole::Student->value ? $user->studentProfile : null;
         $alumniProfile = $role === UserRole::Alumni->value ? $user->alumniProfile : null;
         $employerProfile = $role === UserRole::Employer->value ? $user->employerProfile : null;
 
         return Inertia::render('settings/Profile', [
-            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
-            'status' => $request->session()->get('status'),
             'profileCompletion' => $user->profileCompletion(),
             'companyLogoUrl' => $user->company_logo_path
                 ? Storage::disk('public')->url($user->company_logo_path)
@@ -83,7 +79,7 @@ class ProfileController extends Controller
     {
         $validated = $request->validated();
         $user = $request->user()->loadMissing(['studentProfile', 'alumniProfile', 'employerProfile']);
-        $role = $this->roleValue($user);
+        $role = $user->roleValue();
 
         $firstName = (string) ($validated['first_name'] ?? $user->first_name ?? '');
         $lastName = (string) ($validated['last_name'] ?? $user->last_name ?? '');
@@ -96,10 +92,6 @@ class ProfileController extends Controller
             'company_name',
         ]));
         $user->name = trim($firstName.' '.$lastName);
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
 
         if (($validated['company_logo'] ?? null) instanceof UploadedFile) {
             if ($user->company_logo_path !== null) {
@@ -250,14 +242,6 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
-    }
-
-    /**
-     * Resolve the user's role as a string value.
-     */
-    private function roleValue(User $user): string
-    {
-        return is_string($user->role) ? $user->role : $user->role->value;
     }
 
     /**

@@ -4,14 +4,15 @@ import {
     Award,
     BriefcaseBusiness,
     CalendarDays,
-    ChartNoAxesColumn,
-    CircleCheck,
+    CheckCircle2,
+    Clock3,
+    ExternalLink,
     GraduationCap,
     MessageCircle,
-    Users,
+    Plus,
+    UserRoundCheck,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
-import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
 import { dashboard } from '@/routes';
 import type { User } from '@/types/auth';
 
@@ -30,88 +31,151 @@ type EngagementLog = {
 type AlumniEngagement = {
     total_points: number;
     points_today: number;
+    points_this_month: number;
     recent: EngagementLog[];
     rules: EngagementRule[];
 };
 
+type ActionItem = {
+    label: string;
+    description: string;
+    href: string;
+    priority: 'high' | 'medium' | 'low';
+};
+
+type DashboardPosting = {
+    id: number;
+    title: string;
+    type: 'job' | 'internship';
+    status: 'pending' | 'approved' | 'rejected' | 'expired';
+    expires_at: string | null;
+    href: string;
+};
+
+type DashboardEvent = {
+    id: number | null;
+    title: string | null;
+    starts_at: string | null;
+    mode: 'online' | 'offline' | null;
+    location: string | null;
+    href: string;
+};
+
+type AlumniDashboard = {
+    profile: {
+        completion: {
+            required: number;
+            filled: number;
+            percentage: number;
+            complete: boolean;
+        };
+        job_title: string | null;
+        company: string | null;
+        industry: string | null;
+        open_to_mentorship: boolean;
+    };
+    action_items: ActionItem[];
+    mentorship: {
+        pending_requests: number;
+        active: number;
+        completion_pending: number;
+        completed: number;
+        latest: {
+            id: number;
+            title: string | null;
+            status: string;
+            student_name: string | null;
+            href: string;
+        } | null;
+    };
+    postings: {
+        approved: number;
+        pending: number;
+        expired: number;
+        rejected: number;
+        expiring_soon: number;
+        latest: DashboardPosting[];
+        href: string;
+        create_href: string;
+    };
+    events: {
+        upcoming_joined: number;
+        next: DashboardEvent[];
+        href: string;
+    };
+};
+
 const props = defineProps<{
     engagement?: AlumniEngagement | null;
+    alumniDashboard?: AlumniDashboard | null;
 }>();
 
 const page = usePage();
 const user = computed(() => page.props.auth.user as User);
-const completion = computed(
-    () => user.value.profile_completion?.percentage ?? 0,
+const roleLabel = computed(
+    () => user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1),
 );
-const roleLabel = computed(() => {
-    return user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1);
-});
+const completion = computed(
+    () =>
+        props.alumniDashboard?.profile.completion.percentage ??
+        user.value.profile_completion?.percentage ??
+        0,
+);
+const isAlumniDashboard = computed(
+    () => user.value.role === 'alumni' && props.alumniDashboard !== null,
+);
 
-const metrics = computed(() => [
-    {
-        label: 'Profile completion',
-        value: `${completion.value}%`,
-        helper:
-            completion.value >= 80
-                ? 'Strong profile health'
-                : 'Update profile to improve visibility',
-        icon: ChartNoAxesColumn,
-    },
-    {
-        label: 'Role',
-        value: roleLabel.value,
-        helper: 'Access is tailored by role permissions',
-        icon: GraduationCap,
-    },
-    {
-        label: 'Account status',
-        value: user.value.status,
-        helper: 'Approval and access state',
-        icon: Users,
-    },
-    {
-        label: user.value.role === 'alumni' ? 'Engagement points' : 'Workspace',
-        value:
-            user.value.role === 'alumni'
-                ? String(props.engagement?.total_points ?? 0)
-                : 'MMU Connect',
-        helper:
-            user.value.role === 'alumni'
-                ? `${props.engagement?.points_today ?? 0} points earned today`
-                : 'Student, alumni, and employer ecosystem',
-        icon: user.value.role === 'alumni' ? Award : BriefcaseBusiness,
-    },
-]);
+const alumniHeadline = computed(() => {
+    const profile = props.alumniDashboard?.profile;
 
-const quickLinks = computed(() => {
-    const links = [
-        { title: 'Mentorship', href: '/mentorship', icon: MessageCircle },
-        { title: 'Events', href: '/events', icon: CalendarDays },
-    ];
-
-    if (user.value.role === 'student' || user.value.role === 'alumni') {
-        links.unshift({
-            title: 'Jobs & internships',
-            href: '/postings',
-            icon: BriefcaseBusiness,
-        });
+    if (!profile) {
+        return 'Alumni workspace';
     }
 
-    if (user.value.role === 'admin') {
-        links.unshift({
-            title: 'Admin analytics',
-            href: '/admin/dashboard',
-            icon: ChartNoAxesColumn,
-        });
-        links.unshift({
-            title: 'User approvals',
-            href: '/admin/user-approvals',
-            icon: Users,
-        });
+    return [profile.job_title, profile.company].filter(Boolean).join(' at ');
+});
+
+const priorityClass = (priority: ActionItem['priority']) => {
+    if (priority === 'high') {
+        return 'border-red-500/30 bg-red-500/10 text-red-200';
     }
 
-    return links.slice(0, 4);
-});
+    if (priority === 'medium') {
+        return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
+    }
+
+    return 'border-border bg-card text-muted-foreground';
+};
+
+const statusClass = (status: DashboardPosting['status'] | string) => {
+    if (status === 'approved') {
+        return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
+    }
+
+    if (status === 'pending') {
+        return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
+    }
+
+    if (status === 'expired' || status === 'rejected') {
+        return 'border-red-500/30 bg-red-500/10 text-red-200';
+    }
+
+    return 'border-border bg-card text-muted-foreground';
+};
+
+const formatDate = (value: string | null) => {
+    if (!value) {
+        return 'No date';
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    }).format(new Date(value));
+};
+
+const formatPostingType = (type: DashboardPosting['type']) =>
+    type === 'job' ? 'Full time' : 'Internship';
 
 defineOptions({
     layout: {
@@ -129,215 +193,430 @@ defineOptions({
     <Head title="Dashboard" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
-        <section class="surface-card relative overflow-hidden p-6 md:p-7">
-            <div
-                class="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-primary/15 blur-3xl"
-            ></div>
-            <p class="text-xs tracking-[0.2em] text-muted-foreground uppercase">
-                Workspace
-            </p>
-            <h1 class="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
-                Welcome back, {{ user.name }}
-            </h1>
-            <p class="mt-2 max-w-2xl text-sm text-muted-foreground">
-                Manage mentorship requests, events, and opportunities from one
-                unified alumni engagement dashboard.
-            </p>
-            <div class="mt-5 flex flex-wrap gap-2">
-                <span
-                    class="rounded-full border border-border/80 bg-card/80 px-3 py-1 text-xs uppercase"
-                    >{{ roleLabel }}</span
-                >
-                <span
-                    class="rounded-full border border-border/80 bg-card/80 px-3 py-1 text-xs uppercase"
-                    >{{ user.status }}</span
-                >
-                <span
-                    class="rounded-full border border-border/80 bg-card/80 px-3 py-1 text-xs uppercase"
-                    >Profile {{ completion }}%</span
-                >
-            </div>
-        </section>
-
-        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <article
-                v-for="item in metrics"
-                :key="item.label"
-                class="surface-card p-4"
+        <template v-if="isAlumniDashboard && alumniDashboard">
+            <section
+                class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
             >
-                <div
-                    class="mb-3 inline-flex rounded-lg bg-secondary/70 p-2 text-primary"
-                >
-                    <component :is="item.icon" class="size-4" />
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-muted-foreground">
+                        Alumni dashboard
+                    </p>
+                    <h1
+                        class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
+                    >
+                        Welcome back, {{ user.name }}
+                    </h1>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                        {{ alumniHeadline || 'Alumni profile' }}
+                    </p>
                 </div>
-                <p class="text-xs text-muted-foreground">{{ item.label }}</p>
-                <p class="mt-1 text-xl font-semibold capitalize">
-                    {{ item.value }}
-                </p>
-                <p class="mt-1 text-xs text-muted-foreground">
-                    {{ item.helper }}
-                </p>
-            </article>
-        </section>
+            </section>
 
-        <section class="grid gap-4 lg:grid-cols-3">
-            <article class="surface-card lg:col-span-2">
-                <header
-                    class="flex items-center justify-between border-b border-border/70 px-5 py-4"
-                >
-                    <div>
-                        <h2 class="text-base font-semibold">
-                            Activity snapshot
-                        </h2>
-                        <p class="text-xs text-muted-foreground">
-                            Use this area for role-specific trends and KPIs.
+            <section class="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Next actions
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                Items that need alumni attention.
+                            </p>
+                        </div>
+                        <Link
+                            :href="alumniDashboard.postings.create_href"
+                            class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                        >
+                            <Plus class="size-4" />
+                            Post
+                        </Link>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 md:grid-cols-2">
+                        <Link
+                            v-for="item in alumniDashboard.action_items"
+                            :key="item.label"
+                            :href="item.href"
+                            class="rounded-md border p-4 transition-colors hover:border-primary/50"
+                            :class="priorityClass(item.priority)"
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="font-medium">
+                                        {{ item.label }}
+                                    </p>
+                                    <p class="mt-1 text-sm opacity-80">
+                                        {{ item.description }}
+                                    </p>
+                                </div>
+                                <ExternalLink class="mt-0.5 size-4 shrink-0" />
+                            </div>
+                        </Link>
+
+                        <div
+                            v-if="alumniDashboard.action_items.length === 0"
+                            class="rounded-md border border-dashed p-4 text-sm text-muted-foreground md:col-span-2"
+                        >
+                            No urgent alumni actions.
+                        </div>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <h2 class="text-base font-semibold">Engagement points</h2>
+                    <div class="mt-4 grid grid-cols-3 gap-3">
+                        <div>
+                            <p class="text-xs text-muted-foreground">Total</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ engagement?.total_points ?? 0 }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-muted-foreground">Month</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ engagement?.points_this_month ?? 0 }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-muted-foreground">Today</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ engagement?.points_today ?? 0 }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-5 space-y-2">
+                        <div
+                            v-for="item in engagement?.recent ?? []"
+                            :key="`${item.description}-${item.awarded_on}-${item.points}`"
+                            class="flex items-center justify-between gap-3 border-t border-border/70 pt-2 text-sm"
+                        >
+                            <span class="text-muted-foreground">
+                                {{ item.description || 'Engagement points' }}
+                            </span>
+                            <span class="font-medium">+{{ item.points }}</span>
+                        </div>
+                        <p
+                            v-if="(engagement?.recent.length ?? 0) === 0"
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No points earned yet.
                         </p>
                     </div>
-                </header>
-                <div
-                    v-if="user.role === 'alumni' && engagement"
-                    class="grid gap-4 p-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
-                >
-                    <div class="rounded-lg border bg-card/70 p-4">
-                        <div
-                            class="flex items-start justify-between gap-4 border-b pb-4"
+                </article>
+            </section>
+
+            <section class="grid gap-4 xl:grid-cols-3">
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">Mentorship</h2>
+                        <Link
+                            href="/mentorship"
+                            class="text-sm font-medium text-primary"
                         >
-                            <div>
-                                <p
-                                    class="text-xs font-medium text-muted-foreground"
-                                >
-                                    Total points
-                                </p>
-                                <p class="mt-1 text-3xl font-semibold">
-                                    {{ engagement.total_points }}
-                                </p>
-                            </div>
-                            <div
-                                class="rounded-lg bg-primary/10 p-2 text-primary"
-                            >
-                                <Award class="size-5" />
-                            </div>
+                            Open
+                        </Link>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Pending</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{
+                                    alumniDashboard.mentorship.pending_requests
+                                }}
+                            </p>
                         </div>
-
-                        <div class="mt-4">
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Active</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ alumniDashboard.mentorship.active }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
                             <p class="text-xs text-muted-foreground">
-                                Earned today
+                                Pending completion
                             </p>
-                            <p class="mt-1 text-lg font-semibold">
-                                {{ engagement.points_today }} pts
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{
+                                    alumniDashboard.mentorship
+                                        .completion_pending
+                                }}
                             </p>
                         </div>
-
-                        <div class="mt-5 space-y-2">
-                            <p class="text-sm font-medium">Recent points</p>
-                            <div
-                                v-for="item in engagement.recent"
-                                :key="`${item.description}-${item.awarded_on}-${item.points}`"
-                                class="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"
-                            >
-                                <span class="text-muted-foreground">
-                                    {{
-                                        item.description || 'Engagement points'
-                                    }}
-                                </span>
-                                <span class="font-medium">
-                                    +{{ item.points }}
-                                </span>
-                            </div>
-                            <p
-                                v-if="engagement.recent.length === 0"
-                                class="rounded-md border border-dashed px-3 py-4 text-sm text-muted-foreground"
-                            >
-                                No engagement points yet.
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                Completed
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ alumniDashboard.mentorship.completed }}
                             </p>
                         </div>
                     </div>
+                    <Link
+                        v-if="alumniDashboard.mentorship.latest"
+                        :href="alumniDashboard.mentorship.latest.href"
+                        class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
+                    >
+                        <MessageCircle class="mt-0.5 size-4 text-primary" />
+                        <span>
+                            <span class="block font-medium">
+                                {{
+                                    alumniDashboard.mentorship.latest.title ||
+                                    'Mentorship request'
+                                }}
+                            </span>
+                            <span class="text-muted-foreground">
+                                {{
+                                    alumniDashboard.mentorship.latest
+                                        .student_name || 'Student'
+                                }}
+                                ·
+                                {{ alumniDashboard.mentorship.latest.status }}
+                            </span>
+                        </span>
+                    </Link>
+                </article>
 
-                    <div class="rounded-lg border bg-card/70 p-4">
-                        <h3 class="text-sm font-semibold">
-                            How alumni earn points
-                        </h3>
-                        <div class="mt-4 space-y-3">
-                            <div
-                                v-for="rule in engagement.rules"
-                                :key="rule.label"
-                                class="flex items-start gap-3"
-                            >
-                                <div
-                                    class="mt-0.5 rounded-md bg-primary/10 p-1.5 text-primary"
-                                >
-                                    <CircleCheck class="size-4" />
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div
-                                        class="flex items-start justify-between gap-3"
-                                    >
-                                        <p class="text-sm font-medium">
-                                            {{ rule.label }}
-                                        </p>
-                                        <span
-                                            class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
-                                        >
-                                            +{{ rule.points }}
-                                        </span>
-                                    </div>
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">
+                            Jobs & internships
+                        </h2>
+                        <Link
+                            :href="alumniDashboard.postings.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Manage
+                        </Link>
+                    </div>
+                    <div class="mt-4 grid grid-cols-4 gap-2 text-center">
+                        <div>
+                            <p class="text-lg font-semibold">
+                                {{ alumniDashboard.postings.approved }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">
+                                Approved
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold">
+                                {{ alumniDashboard.postings.pending }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">Pending</p>
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold">
+                                {{ alumniDashboard.postings.expired }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">Expired</p>
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold">
+                                {{ alumniDashboard.postings.expiring_soon }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">Soon</p>
+                        </div>
+                    </div>
+                    <div class="mt-5 space-y-3">
+                        <Link
+                            v-for="posting in alumniDashboard.postings.latest"
+                            :key="posting.id"
+                            :href="posting.href"
+                            class="block border-t border-border/70 pt-3"
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="line-clamp-1 text-sm font-medium">
+                                        {{ posting.title }}
+                                    </p>
                                     <p
                                         class="mt-1 text-xs text-muted-foreground"
                                     >
-                                        {{ rule.description }}
+                                        {{ formatPostingType(posting.type) }}
+                                        <span v-if="posting.expires_at">
+                                            · expires {{ posting.expires_at }}
+                                        </span>
                                     </p>
                                 </div>
+                                <span
+                                    class="rounded-full border px-2 py-0.5 text-xs capitalize"
+                                    :class="statusClass(posting.status)"
+                                >
+                                    {{ posting.status }}
+                                </span>
+                            </div>
+                        </Link>
+                        <p
+                            v-if="alumniDashboard.postings.latest.length === 0"
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No alumni postings yet.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">Events</h2>
+                        <Link
+                            :href="alumniDashboard.events.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Browse
+                        </Link>
+                    </div>
+                    <div class="mt-4 space-y-3">
+                        <Link
+                            v-for="event in alumniDashboard.events.next"
+                            :key="event.id ?? event.href"
+                            :href="event.href"
+                            class="flex items-start gap-3 border-t border-border/70 pt-3"
+                        >
+                            <CalendarDays
+                                class="mt-0.5 size-4 shrink-0 text-primary"
+                            />
+                            <span class="min-w-0 text-sm">
+                                <span class="line-clamp-1 font-medium">
+                                    {{ event.title || 'Event' }}
+                                </span>
+                                <span class="mt-1 block text-muted-foreground">
+                                    {{ formatDate(event.starts_at) }}
+                                </span>
+                                <span class="mt-1 block text-xs capitalize">
+                                    {{
+                                        event.mode === 'offline'
+                                            ? event.location ||
+                                              'Location pending'
+                                            : 'Online'
+                                    }}
+                                </span>
+                            </span>
+                        </Link>
+                        <p
+                            v-if="alumniDashboard.events.next.length === 0"
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No joined upcoming events.
+                        </p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+                <article class="surface-card p-5">
+                    <h2 class="text-base font-semibold">Profile health</h2>
+                    <div class="mt-4">
+                        <div
+                            class="h-2 overflow-hidden rounded-full bg-secondary"
+                        >
+                            <div
+                                class="h-full rounded-full bg-primary"
+                                :style="{ width: `${completion}%` }"
+                            ></div>
+                        </div>
+                        <p class="mt-3 text-sm text-muted-foreground">
+                            {{ alumniDashboard.profile.completion.filled }} of
+                            {{ alumniDashboard.profile.completion.required }}
+                            required fields completed.
+                        </p>
+                    </div>
+                    <div class="mt-5 grid gap-2 text-sm">
+                        <div class="flex items-center gap-2">
+                            <UserRoundCheck class="size-4 text-primary" />
+                            <span>
+                                {{
+                                    alumniDashboard.profile.industry ||
+                                    'Industry not set'
+                                }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <GraduationCap class="size-4 text-primary" />
+                            <span>{{ roleLabel }}</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <h2 class="text-base font-semibold">Point earning rules</h2>
+                    <div class="mt-4 grid gap-3 md:grid-cols-2">
+                        <div
+                            v-for="rule in engagement?.rules ?? []"
+                            :key="rule.label"
+                            class="flex items-start gap-3 border-t border-border/70 pt-3"
+                        >
+                            <CheckCircle2
+                                class="mt-0.5 size-4 shrink-0 text-primary"
+                            />
+                            <div class="min-w-0">
+                                <div
+                                    class="flex items-start justify-between gap-3"
+                                >
+                                    <p class="text-sm font-medium">
+                                        {{ rule.label }}
+                                    </p>
+                                    <span
+                                        class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
+                                    >
+                                        +{{ rule.points }}
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    {{ rule.description }}
+                                </p>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div v-else class="relative min-h-[20rem] overflow-hidden p-4">
-                    <PlaceholderPattern />
-                </div>
-            </article>
+                </article>
+            </section>
+        </template>
 
-            <article class="surface-card p-5">
-                <h2 class="text-base font-semibold">Quick access</h2>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Jump into the modules you will use most often.
+        <template v-else>
+            <section class="surface-card p-6">
+                <p class="text-sm font-medium text-muted-foreground">
+                    Dashboard
                 </p>
-                <div class="mt-4 space-y-2">
-                    <Link
-                        v-for="link in quickLinks"
-                        :key="link.href"
-                        :href="link.href"
-                        class="flex items-center gap-3 rounded-lg border border-border/80 bg-card/70 px-3 py-2 text-sm"
-                    >
-                        <component
-                            :is="link.icon"
-                            class="size-4 text-primary"
-                        />
-                        <span>{{ link.title }}</span>
-                    </Link>
-                </div>
-            </article>
-        </section>
+                <h1 class="mt-1 text-2xl font-semibold tracking-tight">
+                    Welcome back, {{ user.name }}
+                </h1>
+                <p class="mt-2 text-sm text-muted-foreground">
+                    {{ roleLabel }} account · {{ user.status }}
+                </p>
+            </section>
 
-        <section class="surface-card">
-            <header
-                class="flex items-center justify-between border-b border-border/70 px-5 py-4"
-            >
-                <div>
-                    <h2 class="text-base font-semibold">Workspace canvas</h2>
-                    <p class="text-xs text-muted-foreground">
-                        Extend this panel with upcoming events, mentorship
-                        queue, or posting insights.
-                    </p>
-                </div>
+            <section class="grid gap-4 md:grid-cols-3">
                 <Link
-                    :href="dashboard()"
-                    class="text-sm text-primary underline underline-offset-4"
-                    >Refresh view</Link
+                    v-if="user.role === 'student' || user.role === 'alumni'"
+                    href="/postings"
+                    class="surface-card p-5"
                 >
-            </header>
-            <div class="relative min-h-[20rem] overflow-hidden p-4">
-                <PlaceholderPattern />
-            </div>
-        </section>
+                    <BriefcaseBusiness class="size-5 text-primary" />
+                    <p class="mt-3 font-medium">Jobs & internships</p>
+                </Link>
+                <Link href="/events" class="surface-card p-5">
+                    <CalendarDays class="size-5 text-primary" />
+                    <p class="mt-3 font-medium">Events</p>
+                </Link>
+                <Link href="/mentorship" class="surface-card p-5">
+                    <MessageCircle class="size-5 text-primary" />
+                    <p class="mt-3 font-medium">Mentorship</p>
+                </Link>
+                <Link
+                    v-if="user.role === 'admin'"
+                    href="/admin/dashboard"
+                    class="surface-card p-5"
+                >
+                    <Award class="size-5 text-primary" />
+                    <p class="mt-3 font-medium">Admin analytics</p>
+                </Link>
+                <Link
+                    v-if="user.role === 'employer'"
+                    href="/employer/postings"
+                    class="surface-card p-5"
+                >
+                    <Clock3 class="size-5 text-primary" />
+                    <p class="mt-3 font-medium">Employer postings</p>
+                </Link>
+            </section>
+        </template>
     </div>
 </template>

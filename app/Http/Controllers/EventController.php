@@ -26,14 +26,13 @@ class EventController extends Controller
         $events = Event::query()
             ->where('status', EventStatus::Published->value)
             ->withCount('registrations')
+            ->withExists([
+                'registrations as is_registered' => fn ($query) => $query
+                    ->where('user_id', $user->id),
+            ])
             ->latest('starts_at')
             ->get()
             ->map(function (Event $event) use ($user): array {
-                $isRegistered = EventRegistration::query()
-                    ->where('event_id', $event->getKey())
-                    ->where('user_id', $user->id)
-                    ->exists();
-
                 return [
                     'id' => $event->getKey(),
                     'title' => $event->title,
@@ -50,7 +49,7 @@ class EventController extends Controller
                     'attendees_count' => $event->registrations_count,
                     'slots_left' => $event->capacity === null ? null : max($event->capacity - $event->registrations_count, 0),
                     'is_full' => $event->capacity !== null && $event->registrations_count >= $event->capacity,
-                    'is_registered' => $isRegistered,
+                    'is_registered' => (bool) $event->getAttribute('is_registered'),
                     'can_register' => $this->isAlumni($user),
                     'show_url' => route('events.show', $event),
                 ];

@@ -30,7 +30,7 @@ class PostingController extends Controller
             ? (string) $request->query('type')
             : '';
 
-        $postings = Posting::query()
+        $postingsPaginator = Posting::query()
             ->where('status', PostingStatus::Approved->value)
             ->where(function ($query): void {
                 $query
@@ -61,8 +61,9 @@ class PostingController extends Controller
                 });
             })
             ->latest('created_at')
-            ->get()
-            ->map(fn (Posting $posting): array => [
+            ->paginate(12)
+            ->withQueryString()
+            ->through(fn (Posting $posting): array => [
                 'id' => $posting->id,
                 'type' => $posting->type,
                 'title' => $posting->title,
@@ -85,7 +86,17 @@ class PostingController extends Controller
             ]);
 
         return Inertia::render('postings/Index', [
-            'postings' => $postings,
+            'postings' => $postingsPaginator->items(),
+            'pagination' => [
+                'current_page' => $postingsPaginator->currentPage(),
+                'last_page' => $postingsPaginator->lastPage(),
+                'per_page' => $postingsPaginator->perPage(),
+                'total' => $postingsPaginator->total(),
+                'from' => $postingsPaginator->firstItem(),
+                'to' => $postingsPaginator->lastItem(),
+                'prev_page_url' => $postingsPaginator->previousPageUrl(),
+                'next_page_url' => $postingsPaginator->nextPageUrl(),
+            ],
             'filters' => [
                 'search' => $search,
                 'type' => $type,

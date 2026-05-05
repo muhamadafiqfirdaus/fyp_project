@@ -2,7 +2,12 @@
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\AlumniProfile;
+use App\Models\Event;
+use App\Models\EventRegistration;
+use App\Models\MentorshipRequest;
 use App\Models\PointsLog;
+use App\Models\Posting;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -17,6 +22,30 @@ test('authenticated users can visit the dashboard', function () {
 
     $response = $this->get(route('dashboard'));
     $response->assertOk();
+});
+
+test('unverified users can visit the dashboard because email verification is disabled', function () {
+    $user = User::factory()->unverified()->create();
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk();
+});
+
+test('shared auth user does not expose sensitive verification fields', function () {
+    $user = User::factory()->create([
+        'national_id' => '901231-10-1234',
+        'passport_number' => 'A12345678',
+        'support_document_path' => 'support-documents/private.pdf',
+    ]);
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->missing('auth.user.national_id')
+        ->missing('auth.user.passport_number')
+        ->missing('auth.user.support_document_path')
+    );
 });
 
 test('alumni dashboard shows engagement points and earning rules', function () {
@@ -45,6 +74,92 @@ test('alumni dashboard shows engagement points and earning rules', function () {
         ->where('engagement.rules.1.label', 'Accept mentorship request')
         ->where('engagement.rules.2.label', 'Complete mentorship')
         ->where('engagement.rules.3.label', 'Approved job or internship')
+    );
+});
+
+test('alumni dashboard shows operational alumni summary', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'first_name' => 'Aina',
+        'last_name' => 'Rahman',
+        'graduation_year' => 2021,
+    ]);
+
+    AlumniProfile::query()->create([
+        'user_id' => $alumni->id,
+        'current_company' => 'Nexus Digital',
+        'job_title' => 'Product Engineer',
+        'industry' => 'Technology',
+        'is_open_to_mentorship' => true,
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    MentorshipRequest::query()->create([
+        'student_id' => $student->id,
+        'alumni_id' => $alumni->id,
+        'title' => 'Career guidance',
+        'request_message' => 'Can we discuss software roles?',
+        'status' => 'pending',
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'job',
+        'title' => 'Junior Developer',
+        'description' => 'Build internal tools.',
+        'status' => 'approved',
+        'expires_at' => now()->addDays(7),
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'internship',
+        'title' => 'Engineering Intern',
+        'description' => 'Assist the product team.',
+        'status' => 'expired',
+        'expires_at' => now()->subDay(),
+    ]);
+
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $event = Event::query()->create([
+        'created_by' => $admin->id,
+        'title' => 'Alumni Networking Night',
+        'description' => 'Meet other MMU alumni.',
+        'mode' => 'offline',
+        'starts_at' => now()->addWeek(),
+        'location' => 'Cyberjaya',
+        'status' => 'published',
+    ]);
+
+    EventRegistration::query()->create([
+        'event_id' => $event->getKey(),
+        'user_id' => $alumni->id,
+    ]);
+
+    $response = $this->actingAs($alumni)->get(route('dashboard'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Dashboard')
+        ->where('alumniDashboard.profile.company', 'Nexus Digital')
+        ->where('alumniDashboard.profile.job_title', 'Product Engineer')
+        ->where('alumniDashboard.profile.open_to_mentorship', true)
+        ->where('alumniDashboard.mentorship.pending_requests', 1)
+        ->where('alumniDashboard.postings.approved', 1)
+        ->where('alumniDashboard.postings.expired', 1)
+        ->where('alumniDashboard.postings.expiring_soon', 1)
+        ->where('alumniDashboard.events.upcoming_joined', 1)
+        ->has('alumniDashboard.action_items')
+        ->has('alumniDashboard.postings.latest', 2)
+        ->has('alumniDashboard.events.next', 1)
     );
 });
 

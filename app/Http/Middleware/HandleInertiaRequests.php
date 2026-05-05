@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AlumniProfile;
+use App\Models\EmployerProfile;
+use App\Models\StudentProfile;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
@@ -38,7 +42,7 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
-        if ($user !== null) {
+        if ($user instanceof User) {
             $user->loadMissing(['studentProfile', 'alumniProfile', 'employerProfile']);
         }
 
@@ -46,18 +50,99 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $user
-                    ? array_merge($user->toArray(), [
-                        'avatar' => $this->avatarUrl($user),
-                        'profile_completion' => $user->profileCompletion(),
-                    ])
-                    : null,
+                'user' => $user instanceof User ? $this->sharedUser($user) : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
 
-    private function avatarUrl(mixed $user): ?string
+    /**
+     * Return only the user fields the frontend needs globally.
+     *
+     * @return array<string, mixed>
+     */
+    private function sharedUser(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'first_name' => $user->first_name,
+            'last_name' => $user->last_name,
+            'email' => $user->email,
+            'email_verified_at' => $user->email_verified_at?->toDateTimeString(),
+            'role' => $user->roleValue(),
+            'status' => $user->statusValue(),
+            'graduation_year' => $user->graduation_year,
+            'company_name' => $user->company_name,
+            'company_logo_path' => $user->company_logo_path,
+            'avatar' => $this->avatarUrl($user),
+            'profile_completion' => $user->profileCompletion(),
+            'student_profile' => $this->studentProfileData($user->studentProfile),
+            'alumni_profile' => $this->alumniProfileData($user->alumniProfile),
+            'employer_profile' => $this->employerProfileData($user->employerProfile),
+            'created_at' => $user->created_at?->toDateTimeString(),
+            'updated_at' => $user->updated_at?->toDateTimeString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function studentProfileData(?StudentProfile $profile): ?array
+    {
+        if ($profile === null) {
+            return null;
+        }
+
+        return [
+            'student_id' => $profile->student_id,
+            'faculty' => $profile->faculty,
+            'program' => $profile->program,
+            'bio' => $profile->bio,
+            'linkedin_url' => $profile->linkedin_url,
+            'profile_photo_path' => $profile->profile_photo_path,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function alumniProfileData(?AlumniProfile $profile): ?array
+    {
+        if ($profile === null) {
+            return null;
+        }
+
+        return [
+            'current_company' => $profile->current_company,
+            'job_title' => $profile->job_title,
+            'industry' => $profile->industry,
+            'location' => $profile->location,
+            'bio' => $profile->bio,
+            'linkedin_url' => $profile->linkedin_url,
+            'profile_photo_path' => $profile->profile_photo_path,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function employerProfileData(?EmployerProfile $profile): ?array
+    {
+        if ($profile === null) {
+            return null;
+        }
+
+        return [
+            'company_website' => $profile->company_website,
+            'industry' => $profile->industry,
+            'company_size' => $profile->company_size,
+            'company_description' => $profile->company_description,
+            'profile_photo_path' => $profile->profile_photo_path,
+        ];
+    }
+
+    private function avatarUrl(User $user): ?string
     {
         $profilePhotoPath = $user->studentProfile?->profile_photo_path
             ?? $user->alumniProfile?->profile_photo_path

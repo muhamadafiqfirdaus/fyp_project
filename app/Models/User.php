@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -30,7 +29,15 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'support_document_path',
     'company_logo_path',
 ])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden([
+    'password',
+    'two_factor_secret',
+    'two_factor_recovery_codes',
+    'remember_token',
+    'national_id',
+    'passport_number',
+    'support_document_path',
+])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -178,6 +185,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Resolve the role as a string value regardless of enum casting state.
+     */
+    public function roleValue(): string
+    {
+        if ($this->role instanceof UserRole) {
+            return $this->role->value;
+        }
+
+        return (string) $this->role;
+    }
+
+    /**
+     * Resolve the account status as a string value regardless of enum casting state.
+     */
+    public function statusValue(): string
+    {
+        if ($this->status instanceof UserStatus) {
+            return $this->status->value;
+        }
+
+        return (string) $this->status;
+    }
+
+    /**
      * Determine whether a profile field has a meaningful value.
      */
     private function isProfileFieldFilled(mixed $value): bool
@@ -187,17 +218,5 @@ class User extends Authenticatable
         }
 
         return $value !== null;
-    }
-
-    /**
-     * Resolve the role as a string value regardless of enum casting state.
-     */
-    private function roleValue(): string
-    {
-        if ($this->role instanceof UserRole) {
-            return $this->role->value;
-        }
-
-        return (string) $this->role;
     }
 }
