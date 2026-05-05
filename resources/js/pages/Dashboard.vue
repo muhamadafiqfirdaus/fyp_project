@@ -3,13 +3,16 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     Award,
     BriefcaseBusiness,
+    Building2,
     CalendarDays,
     CheckCircle2,
     Clock3,
     ExternalLink,
     GraduationCap,
+    MapPin,
     MessageCircle,
     Plus,
+    Search,
     UserRoundCheck,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
@@ -61,6 +64,25 @@ type DashboardEvent = {
     href: string;
 };
 
+type StudentMentor = {
+    id: number;
+    name: string;
+    job_title: string | null;
+    company: string | null;
+    industry: string | null;
+    href: string;
+};
+
+type StudentPosting = {
+    id: number;
+    title: string;
+    type: 'job' | 'internship';
+    company_name: string | null;
+    location: string | null;
+    expires_at: string | null;
+    href: string;
+};
+
 type AlumniDashboard = {
     profile: {
         completion: {
@@ -105,9 +127,54 @@ type AlumniDashboard = {
     };
 };
 
+type StudentDashboard = {
+    profile: {
+        completion: {
+            required: number;
+            filled: number;
+            percentage: number;
+            complete: boolean;
+        };
+        student_id: string | null;
+        faculty: string | null;
+        program: string | null;
+    };
+    action_items: ActionItem[];
+    mentorship: {
+        pending: number;
+        active: number;
+        completion_pending: number;
+        completed: number;
+        latest: {
+            id: number;
+            title: string | null;
+            status: string;
+            alumni_name: string | null;
+            href: string;
+        } | null;
+        href: string;
+    };
+    mentors: {
+        available: number;
+        featured: StudentMentor[];
+        href: string;
+    };
+    postings: {
+        available: number;
+        latest: StudentPosting[];
+        href: string;
+    };
+    events: {
+        available_upcoming: number;
+        next: DashboardEvent[];
+        href: string;
+    };
+};
+
 const props = defineProps<{
     engagement?: AlumniEngagement | null;
     alumniDashboard?: AlumniDashboard | null;
+    studentDashboard?: StudentDashboard | null;
 }>();
 
 const page = usePage();
@@ -118,11 +185,15 @@ const roleLabel = computed(
 const completion = computed(
     () =>
         props.alumniDashboard?.profile.completion.percentage ??
+        props.studentDashboard?.profile.completion.percentage ??
         user.value.profile_completion?.percentage ??
         0,
 );
 const isAlumniDashboard = computed(
     () => user.value.role === 'alumni' && props.alumniDashboard !== null,
+);
+const isStudentDashboard = computed(
+    () => user.value.role === 'student' && props.studentDashboard !== null,
 );
 
 const alumniHeadline = computed(() => {
@@ -564,6 +635,313 @@ defineOptions({
                                     {{ rule.description }}
                                 </p>
                             </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </template>
+
+        <template v-else-if="isStudentDashboard && studentDashboard">
+            <section
+                class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
+            >
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-muted-foreground">
+                        Student dashboard
+                    </p>
+                    <h1
+                        class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
+                    >
+                        Welcome back, {{ user.name }}
+                    </h1>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <Link
+                        :href="studentDashboard.mentors.href"
+                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                    >
+                        <Search class="size-4" />
+                        Find mentor
+                    </Link>
+                    <Link
+                        :href="studentDashboard.postings.href"
+                        class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium"
+                    >
+                        <BriefcaseBusiness class="size-4" />
+                        Browse jobs
+                    </Link>
+                </div>
+            </section>
+
+            <section class="grid gap-4 xl:grid-cols-3">
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">Mentorship</h2>
+                        <Link
+                            :href="studentDashboard.mentorship.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Open
+                        </Link>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Pending</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ studentDashboard.mentorship.pending }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Active</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ studentDashboard.mentorship.active }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                Pending completion
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{
+                                    studentDashboard.mentorship
+                                        .completion_pending
+                                }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                Completed
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ studentDashboard.mentorship.completed }}
+                            </p>
+                        </div>
+                    </div>
+                    <Link
+                        v-if="studentDashboard.mentorship.latest"
+                        :href="studentDashboard.mentorship.latest.href"
+                        class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
+                    >
+                        <MessageCircle class="mt-0.5 size-4 text-primary" />
+                        <span>
+                            <span class="block font-medium">
+                                {{
+                                    studentDashboard.mentorship.latest.title ||
+                                    'Mentorship request'
+                                }}
+                            </span>
+                            <span class="text-muted-foreground">
+                                {{
+                                    studentDashboard.mentorship.latest
+                                        .alumni_name || 'Alumni mentor'
+                                }}
+                            </span>
+                            <span
+                                class="mt-2 inline-flex rounded-full border px-2 py-0.5 text-xs capitalize"
+                                :class="
+                                    statusClass(
+                                        studentDashboard.mentorship.latest
+                                            .status,
+                                    )
+                                "
+                            >
+                                {{ studentDashboard.mentorship.latest.status }}
+                            </span>
+                        </span>
+                    </Link>
+                </article>
+
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Available mentors
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {{ studentDashboard.mentors.available }} alumni
+                                open to mentorship.
+                            </p>
+                        </div>
+                        <Link
+                            :href="studentDashboard.mentors.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Browse
+                        </Link>
+                    </div>
+                    <div class="mt-4 space-y-3">
+                        <Link
+                            v-for="mentor in studentDashboard.mentors.featured"
+                            :key="mentor.id"
+                            :href="mentor.href"
+                            class="block border-t border-border/70 pt-3"
+                        >
+                            <p class="line-clamp-1 text-sm font-medium">
+                                {{ mentor.name }}
+                            </p>
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                {{
+                                    [mentor.job_title, mentor.company]
+                                        .filter(Boolean)
+                                        .join(' at ') || 'Alumni mentor'
+                                }}
+                            </p>
+                            <p
+                                v-if="mentor.industry"
+                                class="mt-1 text-xs text-muted-foreground"
+                            >
+                                {{ mentor.industry }}
+                            </p>
+                        </Link>
+                        <p
+                            v-if="
+                                studentDashboard.mentors.featured.length === 0
+                            "
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No mentors available right now.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Jobs & internships
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {{ studentDashboard.postings.available }}
+                                approved opportunities.
+                            </p>
+                        </div>
+                        <Link
+                            :href="studentDashboard.postings.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Browse
+                        </Link>
+                    </div>
+                    <div class="mt-4 space-y-3">
+                        <Link
+                            v-for="posting in studentDashboard.postings.latest"
+                            :key="posting.id"
+                            :href="posting.href"
+                            class="block border-t border-border/70 pt-3"
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="line-clamp-1 text-sm font-medium">
+                                        {{ posting.title }}
+                                    </p>
+                                    <p
+                                        class="mt-1 text-xs text-muted-foreground"
+                                    >
+                                        {{ formatPostingType(posting.type) }}
+                                        <span v-if="posting.company_name">
+                                            · {{ posting.company_name }}
+                                        </span>
+                                    </p>
+                                    <p
+                                        v-if="posting.location"
+                                        class="mt-1 flex items-center gap-1 text-xs text-muted-foreground"
+                                    >
+                                        <MapPin class="size-3" />
+                                        {{ posting.location }}
+                                    </p>
+                                </div>
+                                <Building2
+                                    class="mt-0.5 size-4 shrink-0 text-primary"
+                                />
+                            </div>
+                        </Link>
+                        <p
+                            v-if="studentDashboard.postings.latest.length === 0"
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No approved opportunities right now.
+                        </p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Upcoming events
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {{ studentDashboard.events.available_upcoming }}
+                                published events to view.
+                            </p>
+                        </div>
+                        <Link
+                            :href="studentDashboard.events.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Browse
+                        </Link>
+                    </div>
+                    <div class="mt-4 space-y-3">
+                        <Link
+                            v-for="event in studentDashboard.events.next"
+                            :key="event.id ?? event.href"
+                            :href="event.href"
+                            class="flex items-start gap-3 border-t border-border/70 pt-3"
+                        >
+                            <CalendarDays
+                                class="mt-0.5 size-4 shrink-0 text-primary"
+                            />
+                            <span class="min-w-0 text-sm">
+                                <span class="line-clamp-1 font-medium">
+                                    {{ event.title || 'Event' }}
+                                </span>
+                                <span class="mt-1 block text-muted-foreground">
+                                    {{ formatDate(event.starts_at) }}
+                                </span>
+                                <span class="mt-1 block text-xs capitalize">
+                                    {{
+                                        event.mode === 'offline'
+                                            ? event.location ||
+                                              'Location pending'
+                                            : 'Online'
+                                    }}
+                                </span>
+                            </span>
+                        </Link>
+                        <p
+                            v-if="studentDashboard.events.next.length === 0"
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No upcoming published events.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <h2 class="text-base font-semibold">Student snapshot</h2>
+                    <div class="mt-4 grid gap-3 md:grid-cols-3">
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Mentors</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ studentDashboard.mentors.available }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                Opportunities
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ studentDashboard.postings.available }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Events</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ studentDashboard.events.available_upcoming }}
+                            </p>
                         </div>
                     </div>
                 </article>

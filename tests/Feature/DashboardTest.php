@@ -8,6 +8,7 @@ use App\Models\EventRegistration;
 use App\Models\MentorshipRequest;
 use App\Models\PointsLog;
 use App\Models\Posting;
+use App\Models\StudentProfile;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -160,6 +161,86 @@ test('alumni dashboard shows operational alumni summary', function () {
         ->has('alumniDashboard.action_items')
         ->has('alumniDashboard.postings.latest', 2)
         ->has('alumniDashboard.events.next', 1)
+    );
+});
+
+test('student dashboard shows mentorship opportunities and next steps', function () {
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+        'first_name' => 'Danish',
+        'last_name' => 'Azman',
+    ]);
+
+    StudentProfile::query()->create([
+        'user_id' => $student->id,
+        'student_id' => '1211100011',
+        'faculty' => 'Computing',
+        'program' => 'Software Engineering',
+        'profile_photo_path' => 'profile-photos/student.jpg',
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'name' => 'Aina Rahman',
+    ]);
+
+    AlumniProfile::query()->create([
+        'user_id' => $alumni->id,
+        'current_company' => 'Nexus Digital',
+        'job_title' => 'Product Engineer',
+        'industry' => 'Technology',
+        'is_open_to_mentorship' => true,
+    ]);
+
+    MentorshipRequest::query()->create([
+        'student_id' => $student->id,
+        'alumni_id' => $alumni->id,
+        'title' => 'Portfolio review',
+        'request_message' => 'Can you review my portfolio?',
+        'status' => 'accepted',
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'internship',
+        'title' => 'Software Engineering Intern',
+        'description' => 'Assist the product team.',
+        'location' => 'Cyberjaya',
+        'status' => 'approved',
+        'expires_at' => now()->addMonth(),
+    ]);
+
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    Event::query()->create([
+        'created_by' => $admin->id,
+        'title' => 'Career Readiness Workshop',
+        'description' => 'Prepare for internship interviews.',
+        'mode' => 'online',
+        'starts_at' => now()->addWeek(),
+        'status' => 'published',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('dashboard'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Dashboard')
+        ->where('studentDashboard.profile.student_id', '1211100011')
+        ->where('studentDashboard.profile.faculty', 'Computing')
+        ->where('studentDashboard.profile.program', 'Software Engineering')
+        ->where('studentDashboard.mentorship.active', 1)
+        ->where('studentDashboard.mentors.available', 1)
+        ->where('studentDashboard.postings.available', 1)
+        ->where('studentDashboard.events.available_upcoming', 1)
+        ->has('studentDashboard.action_items')
+        ->has('studentDashboard.mentors.featured', 1)
+        ->has('studentDashboard.postings.latest', 1)
+        ->has('studentDashboard.events.next', 1)
     );
 });
 
