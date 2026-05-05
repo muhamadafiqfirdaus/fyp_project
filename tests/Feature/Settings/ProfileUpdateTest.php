@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\PointsLog;
@@ -24,7 +25,20 @@ test('profile page is displayed', function () {
     );
 });
 
-test('profile information can be updated', function () {
+test('pending users cannot access profile settings', function () {
+    $user = User::factory()->create([
+        'status' => UserStatus::Pending->value,
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('profile.edit'));
+
+    $response->assertRedirect(route('login'));
+    $this->assertGuest();
+});
+
+test('profile information can be updated without resetting email verification state', function () {
     $user = User::factory()->create();
 
     $response = $this
@@ -45,7 +59,7 @@ test('profile information can be updated', function () {
     expect($user->first_name)->toBe('Test');
     expect($user->last_name)->toBe('User');
     expect($user->email)->toBe('test@example.com');
-    expect($user->email_verified_at)->toBeNull();
+    expect($user->email_verified_at)->not->toBeNull();
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
