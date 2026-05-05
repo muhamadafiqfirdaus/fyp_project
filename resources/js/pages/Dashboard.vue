@@ -37,6 +37,23 @@ type AlumniEngagement = {
     points_this_month: number;
     recent: EngagementLog[];
     rules: EngagementRule[];
+    level: {
+        current: {
+            name: string;
+            min_points: number;
+        };
+        next: {
+            name: string;
+            min_points: number;
+        } | null;
+        progress: {
+            percentage: number;
+            points_to_next: number;
+            current_points: number;
+            next_points: number;
+        };
+    };
+    engagement_href: string;
 };
 
 type ActionItem = {
@@ -334,7 +351,20 @@ defineOptions({
                 </article>
 
                 <article class="surface-card p-5">
-                    <h2 class="text-base font-semibold">Engagement points</h2>
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">
+                            Engagement points
+                        </h2>
+                        <Link
+                            :href="
+                                engagement?.engagement_href ??
+                                '/alumni/engagement'
+                            "
+                            class="text-sm font-medium text-primary"
+                        >
+                            Open
+                        </Link>
+                    </div>
                     <div class="mt-4 grid grid-cols-3 gap-3">
                         <div>
                             <p class="text-xs text-muted-foreground">Total</p>
@@ -354,6 +384,38 @@ defineOptions({
                                 {{ engagement?.points_today ?? 0 }}
                             </p>
                         </div>
+                    </div>
+                    <div
+                        v-if="engagement?.level"
+                        class="mt-5 border-t border-border/70 pt-4"
+                    >
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-medium">
+                                {{ engagement.level.current.name }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">
+                                {{ engagement.level.progress.percentage }}%
+                            </p>
+                        </div>
+                        <div
+                            class="mt-3 h-2 overflow-hidden rounded-full bg-secondary"
+                        >
+                            <div
+                                class="h-full rounded-full bg-primary"
+                                :style="{
+                                    width: `${engagement.level.progress.percentage}%`,
+                                }"
+                            ></div>
+                        </div>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            <span v-if="engagement.level.next">
+                                {{ engagement.level.progress.points_to_next }}
+                                points to {{ engagement.level.next.name }}.
+                            </span>
+                            <span v-else
+                                >Highest engagement level reached.</span
+                            >
+                        </p>
                     </div>
                     <div class="mt-5 space-y-2">
                         <div

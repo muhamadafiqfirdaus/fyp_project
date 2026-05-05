@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\PostingApprovalController;
 use App\Http\Controllers\Admin\UserApprovalController;
+use App\Http\Controllers\Alumni\EngagementController as AlumniEngagementController;
 use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employer\PostingController;
@@ -66,6 +67,7 @@ Route::middleware(['auth', 'status:active', 'role:employer'])->prefix('employer'
 });
 
 Route::middleware(['auth', 'status:active', 'role:alumni'])->prefix('alumni')->name('alumni.')->group(function () {
+    Route::get('engagement', AlumniEngagementController::class)->name('engagement');
     Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
     Route::get('postings/create', [PostingController::class, 'create'])->name('postings.create');
     Route::post('postings', [PostingController::class, 'store'])->name('postings.store');
