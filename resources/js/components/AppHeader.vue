@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     Menu,
     MessageCircle,
+    Trophy,
     UserCheck,
     Users,
 } from 'lucide-vue-next';
@@ -56,6 +57,14 @@ const navItems = computed<NavItem[]>(() => {
             icon: LayoutGrid,
         },
     ];
+
+    if (user.value.role === 'alumni') {
+        items.push({
+            title: 'Engagement',
+            href: '/alumni/engagement',
+            icon: Trophy,
+        });
+    }
 
     if (user.value.role === 'student' || user.value.role === 'alumni') {
         items.push(

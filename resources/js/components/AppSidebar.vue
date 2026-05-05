@@ -5,6 +5,7 @@ import {
     CalendarDays,
     LayoutGrid,
     MessageCircle,
+    Trophy,
     UserCheck,
     Users,
 } from 'lucide-vue-next';
@@ -41,7 +42,17 @@ const engagementNavItems = computed<NavItem[]>(() => {
         return [];
     }
 
-    return [
+    const items: NavItem[] = [];
+
+    if (user.value.role === 'alumni') {
+        items.push({
+            title: 'Engagement',
+            href: '/alumni/engagement',
+            icon: Trophy,
+        });
+    }
+
+    items.push(
         {
             title: 'Jobs & internships',
             href: '/postings',
@@ -62,7 +73,9 @@ const engagementNavItems = computed<NavItem[]>(() => {
             href: '/events',
             icon: CalendarDays,
         },
-    ];
+    );
+
+    return items;
 });
 
 const managementNavItems = computed<NavItem[]>(() => {
