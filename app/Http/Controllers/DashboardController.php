@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Services\AlumniDashboardService;
 use App\Services\AlumniEngagementService;
+use App\Services\StudentDashboardService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,10 +18,12 @@ class DashboardController extends Controller
     public function __invoke(
         Request $request,
         AlumniEngagementService $engagementService,
-        AlumniDashboardService $alumniDashboardService
+        AlumniDashboardService $alumniDashboardService,
+        StudentDashboardService $studentDashboardService
     ): Response {
         $user = $request->user();
         $isAlumni = $user->roleValue() === UserRole::Alumni->value;
+        $isStudent = $user->roleValue() === UserRole::Student->value;
 
         return Inertia::render('Dashboard', [
             'engagement' => $isAlumni
@@ -28,6 +31,9 @@ class DashboardController extends Controller
                 : null,
             'alumniDashboard' => $isAlumni
                 ? $alumniDashboardService->summary($user)
+                : null,
+            'studentDashboard' => $isStudent
+                ? $studentDashboardService->summary($user)
                 : null,
         ]);
     }
