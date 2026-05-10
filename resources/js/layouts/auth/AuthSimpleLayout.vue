@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -14,7 +13,7 @@ defineProps<{
         class="flex min-h-svh items-center justify-center bg-background p-3 sm:p-5 lg:p-6"
     >
         <div
-            class="fade-in-up grid w-full max-w-6xl overflow-hidden rounded-lg border border-border bg-card shadow-[0_24px_70px_-42px_rgba(34,21,51,0.55)] lg:grid-cols-[0.75fr_1.25fr]"
+            class="fade-in-up grid w-full max-w-6xl overflow-hidden rounded-lg border border-border bg-card shadow-sm lg:grid-cols-[0.75fr_1.25fr]"
         >
             <section
                 class="hidden border-r border-border bg-foreground p-7 text-background lg:flex lg:flex-col lg:justify-between"
@@ -24,13 +23,6 @@ defineProps<{
                         :href="home()"
                         class="inline-flex items-center gap-3 font-medium"
                     >
-                        <div
-                            class="flex h-11 w-11 items-center justify-center rounded-lg bg-background text-foreground"
-                        >
-                            <AppLogoIcon
-                                class="size-6 fill-current text-foreground"
-                            />
-                        </div>
                         <span class="text-lg">MMU Connect</span>
                     </Link>
 
@@ -55,13 +47,6 @@ defineProps<{
                         :href="home()"
                         class="inline-flex items-center gap-3 font-medium lg:hidden"
                     >
-                        <div
-                            class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-                        >
-                            <AppLogoIcon
-                                class="size-6 fill-current text-primary-foreground"
-                            />
-                        </div>
                         <span>MMU Connect</span>
                     </Link>
                     <div class="space-y-2">

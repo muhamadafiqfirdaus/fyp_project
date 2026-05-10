@@ -225,11 +225,11 @@ defineOptions({
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="flex h-full flex-col gap-5 rounded-lg border border-white/10 bg-[#181d34] p-5 shadow-[0_18px_60px_-30px_rgba(8,12,30,0.95)] md:p-6"
+                class="flex h-full flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm md:p-6"
             >
                 <div class="flex items-start justify-between gap-4">
                     <div
-                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
+                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-secondary"
                     >
                         <img
                             v-if="posting.company_logo_url"
@@ -239,14 +239,14 @@ defineOptions({
                         />
                         <span
                             v-else
-                            class="text-sm font-semibold tracking-wide text-white"
+                            class="text-sm font-semibold tracking-wide text-secondary-foreground"
                         >
                             {{ companyInitials(posting.company_name) }}
                         </span>
                     </div>
                     <Badge
                         :variant="postingTypeVariant(posting.type)"
-                        class="rounded-full border-0 bg-primary/18 px-3 py-1 text-[11px] font-semibold tracking-normal text-primary capitalize"
+                        class="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium tracking-normal text-secondary-foreground capitalize"
                     >
                         {{ formatPostingType(posting.type) }}
                     </Badge>
@@ -255,14 +255,14 @@ defineOptions({
                 <div class="space-y-1.5">
                     <div class="space-y-1">
                         <p
-                            class="line-clamp-1 text-sm font-medium text-primary/85"
+                            class="line-clamp-1 text-sm font-medium text-muted-foreground"
                         >
                             {{
                                 posting.company_name || 'Company not specified'
                             }}
                         </p>
                         <h2
-                            class="line-clamp-2 text-xl leading-tight font-semibold text-white"
+                            class="line-clamp-2 text-xl leading-tight font-semibold text-foreground"
                         >
                             {{ posting.title }}
                         </h2>
@@ -276,16 +276,16 @@ defineOptions({
                 </div>
 
                 <div
-                    class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300"
+                    class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
                 >
                     <p class="inline-flex items-center gap-1.5">
-                        <MapPin class="size-4 text-primary/80" />
+                        <MapPin class="size-4 text-primary" />
                         <span>{{
                             posting.location || 'Location not specified'
                         }}</span>
                     </p>
                     <p class="inline-flex items-center gap-1.5">
-                        <Wallet class="size-4 text-primary/80" />
+                        <Wallet class="size-4 text-primary" />
                         <span>{{
                             formatSalaryRange(
                                 posting.salary_min,
@@ -295,7 +295,7 @@ defineOptions({
                     </p>
                 </div>
 
-                <p class="line-clamp-3 text-sm leading-7 text-slate-300/90">
+                <p class="line-clamp-3 text-sm leading-7 text-muted-foreground">
                     {{ posting.description }}
                 </p>
 
@@ -305,20 +305,20 @@ defineOptions({
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                        class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
                     >
                         Apply now
                     </a>
                     <Link
                         v-else
                         :href="posting.show_url"
-                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                        class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
                     >
                         View details
                     </Link>
                     <Link
                         :href="posting.show_url"
-                        class="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-slate-200"
+                        class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground"
                     >
                         See details
                     </Link>
@@ -338,7 +338,7 @@ defineOptions({
 
         <nav
             v-if="pagination.last_page > 1"
-            class="flex flex-col gap-3 border-t border-white/10 pt-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+            class="flex flex-col gap-3 border-t border-border pt-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
             aria-label="Postings pagination"
         >
             <p>
@@ -350,13 +350,13 @@ defineOptions({
                     v-if="pagination.prev_page_url"
                     :href="pagination.prev_page_url"
                     preserve-scroll
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium text-foreground"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium text-foreground"
                 >
                     Previous
                 </Link>
                 <span
                     v-else
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium opacity-45"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium opacity-45"
                 >
                     Previous
                 </span>
@@ -364,13 +364,13 @@ defineOptions({
                     v-if="pagination.next_page_url"
                     :href="pagination.next_page_url"
                     preserve-scroll
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium text-foreground"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium text-foreground"
                 >
                     Next
                 </Link>
                 <span
                     v-else
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium opacity-45"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium opacity-45"
                 >
                     Next
                 </span>

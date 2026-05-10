@@ -23,15 +23,15 @@ class UserApprovalController extends Controller
     {
         $users = User::query()
             ->where('role', '!=', UserRole::Admin->value)
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [UserStatus::Pending->value])
             ->latest('created_at')
             ->get()
             ->map(fn (User $user): array => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => is_string($user->role) ? $user->role : $user->role->value,
-                'status' => is_string($user->status) ? $user->status : $user->status->value,
+                'role' => $user->roleValue(),
+                'status' => $user->statusValue(),
                 'created_at' => $user->created_at?->toDateTimeString(),
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
@@ -56,19 +56,22 @@ class UserApprovalController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        $admin = $request->user();
+        abort_unless($admin instanceof User, 403);
+
         $validated = $request->validate([
             'status' => ['required', Rule::in(array_column(UserStatus::cases(), 'value'))],
         ]);
 
-        if ($request->user()->is($user)) {
+        if ($admin->is($user)) {
             return back()->withErrors([
                 'status' => 'You cannot change your own account status.',
             ]);
         }
 
-        $user->update([
+        $user->fill([
             'status' => $validated['status'],
-        ]);
+        ])->save();
 
         return back()->with('status', 'User status updated.');
     }
@@ -78,9 +81,11 @@ class UserApprovalController extends Controller
      */
     public function document(User $user): StreamedResponse
     {
-        abort_unless($user->support_document_path, 404);
-        abort_unless(Storage::disk('local')->exists($user->support_document_path), 404);
+        $supportDocumentPath = $user->support_document_path;
 
-        return Storage::disk('local')->download($user->support_document_path);
+        abort_unless(is_string($supportDocumentPath) && $supportDocumentPath !== '', 404);
+        abort_unless(Storage::disk('local')->exists($supportDocumentPath), 404);
+
+        return Storage::disk('local')->download($supportDocumentPath);
     }
 }

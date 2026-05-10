@@ -225,11 +225,11 @@ const alumniHeadline = computed(() => {
 
 const priorityClass = (priority: ActionItem['priority']) => {
     if (priority === 'high') {
-        return 'border-red-500/30 bg-red-500/10 text-red-200';
+        return 'border-red-200 bg-red-50 text-red-900';
     }
 
     if (priority === 'medium') {
-        return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
+        return 'border-amber-200 bg-amber-50 text-amber-900';
     }
 
     return 'border-border bg-card text-muted-foreground';
@@ -237,15 +237,15 @@ const priorityClass = (priority: ActionItem['priority']) => {
 
 const statusClass = (status: DashboardPosting['status'] | string) => {
     if (status === 'approved') {
-        return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
+        return 'border-emerald-200 bg-emerald-50 text-emerald-900';
     }
 
     if (status === 'pending') {
-        return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
+        return 'border-amber-200 bg-amber-50 text-amber-900';
     }
 
     if (status === 'expired' || status === 'rejected') {
-        return 'border-red-500/30 bg-red-500/10 text-red-200';
+        return 'border-red-200 bg-red-50 text-red-900';
     }
 
     return 'border-border bg-card text-muted-foreground';
@@ -490,22 +490,20 @@ defineOptions({
                         class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
                     >
                         <MessageCircle class="mt-0.5 size-4 text-primary" />
-                        <span>
+                        <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
                                     alumniDashboard.mentorship.latest.title ||
                                     'Mentorship request'
                                 }}
                             </span>
-                            <span class="text-muted-foreground">
+                            <span class="mt-1 block text-muted-foreground">
                                 {{
                                     alumniDashboard.mentorship.latest
                                         .student_name || 'Student'
                                 }}
-                                ·
-                                {{ alumniDashboard.mentorship.latest.status }}
                             </span>
-                        </span>
+                        </div>
                     </Link>
                 </article>
 
@@ -785,7 +783,7 @@ defineOptions({
                         class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
                     >
                         <MessageCircle class="mt-0.5 size-4 text-primary" />
-                        <span>
+                        <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
                                     studentDashboard.mentorship.latest.title ||
@@ -798,18 +796,7 @@ defineOptions({
                                         .alumni_name || 'Alumni mentor'
                                 }}
                             </span>
-                            <span
-                                class="mt-2 inline-flex rounded-full border px-2 py-0.5 text-xs capitalize"
-                                :class="
-                                    statusClass(
-                                        studentDashboard.mentorship.latest
-                                            .status,
-                                    )
-                                "
-                            >
-                                {{ studentDashboard.mentorship.latest.status }}
-                            </span>
-                        </span>
+                        </div>
                     </Link>
                 </article>
 

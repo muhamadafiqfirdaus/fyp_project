@@ -124,7 +124,7 @@ const adminNavItems = computed<NavItem[]>(() => {
     <Sidebar
         collapsible="icon"
         variant="inset"
-        class="border-r border-sidebar-border/80 bg-sidebar/75 backdrop-blur-xl"
+        class="border-r border-sidebar-border bg-sidebar"
     >
         <SidebarHeader>
             <SidebarMenu>

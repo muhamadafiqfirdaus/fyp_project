@@ -21,7 +21,7 @@ createInertiaApp({
         }
     },
     progress: {
-        color: '#63099c',
+        color: '#2563eb',
     },
 });
 

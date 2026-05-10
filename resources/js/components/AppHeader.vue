@@ -4,6 +4,7 @@ import {
     BriefcaseBusiness,
     CalendarDays,
     ChartNoAxesColumn,
+    ChevronDown,
     LayoutGrid,
     Menu,
     MessageCircle,
@@ -13,7 +14,6 @@ import {
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -48,6 +48,9 @@ const page = usePage();
 const auth = computed(() => page.props.auth);
 const user = computed(() => page.props.auth.user as User);
 const { isCurrentUrl } = useCurrentUrl();
+const roleLabel = computed(
+    () => user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1),
+);
 
 const navItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
@@ -133,7 +136,7 @@ const navItems = computed<NavItem[]>(() => {
 
 <template>
     <header
-        class="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur"
+        class="sticky top-0 z-30 border-b border-[#174ea6] bg-[#1d4ed8] text-white"
     >
         <div
             class="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-4 px-4 md:px-6"
@@ -141,7 +144,11 @@ const navItems = computed<NavItem[]>(() => {
             <div class="lg:hidden">
                 <Sheet>
                     <SheetTrigger :as-child="true">
-                        <Button variant="ghost" size="icon" class="h-9 w-9">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            class="h-9 w-9 text-white hover:bg-white/8 hover:text-white"
+                        >
                             <Menu class="size-5" />
                         </Button>
                     </SheetTrigger>
@@ -152,9 +159,6 @@ const navItems = computed<NavItem[]>(() => {
                                 :href="dashboard()"
                                 class="inline-flex items-center gap-3"
                             >
-                                <AppLogoIcon
-                                    class="size-7 fill-current text-foreground"
-                                />
                                 <span class="text-sm font-semibold">
                                     MMU Connect
                                 </span>
@@ -169,7 +173,7 @@ const navItems = computed<NavItem[]>(() => {
                                 class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium"
                                 :class="
                                     isCurrentUrl(item.href)
-                                        ? 'bg-secondary text-foreground'
+                                        ? 'bg-primary text-primary-foreground'
                                         : 'text-muted-foreground'
                                 "
                             >
@@ -182,7 +186,7 @@ const navItems = computed<NavItem[]>(() => {
             </div>
 
             <Link :href="dashboard()" class="flex items-center gap-2">
-                <AppLogo />
+                <AppLogo inverse />
             </Link>
 
             <nav class="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
@@ -193,8 +197,8 @@ const navItems = computed<NavItem[]>(() => {
                     class="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium"
                     :class="
                         isCurrentUrl(item.href)
-                            ? 'bg-secondary text-foreground'
-                            : 'text-muted-foreground'
+                            ? 'bg-[#dc2626] text-white'
+                            : 'text-white/75 hover:bg-white/8 hover:text-white'
                     "
                 >
                     <component :is="item.icon" class="size-4" />
@@ -206,8 +210,7 @@ const navItems = computed<NavItem[]>(() => {
                 <DropdownMenuTrigger :as-child="true">
                     <Button
                         variant="ghost"
-                        size="icon"
-                        class="relative size-10 w-auto rounded-full p-1 focus-within:ring-2 focus-within:ring-primary"
+                        class="h-11 min-w-0 gap-2 rounded-md px-2 text-white focus-within:ring-2 focus-within:ring-white/60 hover:bg-white/8 hover:text-white"
                     >
                         <Avatar class="size-8 overflow-hidden rounded-full">
                             <AvatarImage
@@ -216,11 +219,28 @@ const navItems = computed<NavItem[]>(() => {
                                 :alt="auth.user.name"
                             />
                             <AvatarFallback
-                                class="rounded-lg bg-secondary font-semibold text-foreground"
+                                class="rounded-lg bg-white/12 font-semibold text-white"
                             >
                                 {{ getInitials(auth.user?.name) }}
                             </AvatarFallback>
                         </Avatar>
+                        <span
+                            class="hidden max-w-36 min-w-0 text-left leading-tight md:block"
+                        >
+                            <span
+                                class="block truncate text-sm font-medium text-white"
+                            >
+                                {{ auth.user.name }}
+                            </span>
+                            <span
+                                class="block truncate text-xs font-normal text-white/65"
+                            >
+                                {{ roleLabel }}
+                            </span>
+                        </span>
+                        <ChevronDown
+                            class="hidden size-4 shrink-0 text-white/65 md:block"
+                        />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" class="w-56">
@@ -231,10 +251,10 @@ const navItems = computed<NavItem[]>(() => {
 
         <div
             v-if="props.breadcrumbs.length > 1"
-            class="border-t border-border/70"
+            class="border-t border-white/10"
         >
             <div
-                class="mx-auto flex h-11 w-full max-w-[1440px] items-center px-4 text-muted-foreground md:px-6"
+                class="mx-auto flex h-11 w-full max-w-[1440px] items-center px-4 text-white/70 md:px-6"
             >
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </div>
