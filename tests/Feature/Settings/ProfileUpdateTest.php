@@ -22,6 +22,45 @@ test('profile page is displayed', function () {
         ->component('settings/Profile')
         ->where('profileCompletion.required', 7)
         ->where('profileCompletion.filled', 1)
+        ->has('profileCompletion.items', 7)
+        ->where('profileCompletion.items.0.label', 'First name')
+        ->where('profileCompletion.items.0.complete', false)
+        ->where('profileCompletion.items.2.label', 'Email address')
+        ->where('profileCompletion.items.2.complete', true)
+        ->where('profileCompletion.items.3.label', 'Student ID')
+        ->where('profileCompletion.items.3.complete', false)
+    );
+});
+
+test('profile completion checklist uses role specific required fields', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'first_name' => 'Emp',
+        'last_name' => 'Loyer',
+        'company_name' => 'Acme Sdn Bhd',
+        'company_logo_path' => 'company-logos/acme.png',
+    ]);
+
+    EmployerProfile::query()->create([
+        'user_id' => $employer->id,
+        'company_website' => 'https://acme.test',
+        'industry' => 'Technology',
+    ]);
+
+    $response = $this
+        ->actingAs($employer)
+        ->get(route('profile.edit'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('settings/Profile')
+        ->where('profileCompletion.required', 8)
+        ->where('profileCompletion.filled', 7)
+        ->where('profileCompletion.complete', false)
+        ->where('profileCompletion.items.3.label', 'Company name')
+        ->where('profileCompletion.items.3.complete', true)
+        ->where('profileCompletion.items.7.label', 'Verification document')
+        ->where('profileCompletion.items.7.complete', false)
     );
 });
 
