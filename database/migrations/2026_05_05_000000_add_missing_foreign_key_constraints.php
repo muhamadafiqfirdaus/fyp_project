@@ -16,6 +16,7 @@ return new class extends Migration
 
         $this->deleteOrphanedRows();
         $this->normalizeUserReferenceColumns();
+        $this->normalizeEventRegistrationReferenceColumns();
 
         $this->addForeignKey('postings', 'postings_user_id_foreign', 'user_id', 'users', 'id');
         $this->addForeignKey('student_profiles', 'student_profiles_user_id_foreign', 'user_id', 'users', 'id');
@@ -54,8 +55,50 @@ return new class extends Migration
     private function normalizeUserReferenceColumns(): void
     {
         foreach (['postings', 'student_profiles', 'alumni_profiles', 'employer_profiles', 'points_logs'] as $table) {
-            DB::statement("ALTER TABLE `{$table}` MODIFY `user_id` BIGINT UNSIGNED NOT NULL");
+            if ($this->columnType($table, 'user_id') === $this->columnType('users', 'id')) {
+                continue;
+            }
+
+            DB::statement("ALTER TABLE `{$table}` MODIFY `user_id` {$this->userIdColumnSqlType()} NOT NULL");
         }
+    }
+
+    private function normalizeEventRegistrationReferenceColumns(): void
+    {
+        if (
+            $this->columnType('event_registrations', 'event_id')
+            !== $this->columnType('events', 'event_id')
+        ) {
+            DB::statement(
+                "ALTER TABLE `event_registrations` MODIFY `event_id` {$this->columnSqlType('events', 'event_id')} NOT NULL"
+            );
+        }
+
+        if (
+            $this->columnType('event_registrations', 'user_id')
+            !== $this->columnType('users', 'id')
+        ) {
+            DB::statement(
+                "ALTER TABLE `event_registrations` MODIFY `user_id` {$this->userIdColumnSqlType()} NOT NULL"
+            );
+        }
+    }
+
+    private function userIdColumnSqlType(): string
+    {
+        return $this->columnSqlType('users', 'id');
+    }
+
+    private function columnSqlType(string $table, string $column): string
+    {
+        return strtoupper($this->columnType($table, $column));
+    }
+
+    private function columnType(string $table, string $column): string
+    {
+        $columnInfo = DB::selectOne("SHOW COLUMNS FROM `{$table}` WHERE Field = ?", [$column]);
+
+        return strtolower((string) $columnInfo->Type);
     }
 
     private function addForeignKey(

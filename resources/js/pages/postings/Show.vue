@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, BriefcaseBusiness, MapPin, Wallet } from 'lucide-vue-next';
+import { Head, Link, router } from '@inertiajs/vue3';
+import {
+    ArrowLeft,
+    BookmarkCheck,
+    BriefcaseBusiness,
+    MapPin,
+    Wallet,
+} from 'lucide-vue-next';
 
 type Posting = {
     id: number;
@@ -17,11 +23,30 @@ type Posting = {
     company_logo_url: string | null;
     created_at: string | null;
     expires_at: string | null;
+    tracking_status: TrackingStatus | null;
+    tracking_url: string;
+    tracking_delete_url: string;
 };
+
+type TrackingStatus =
+    | 'saved'
+    | 'applied'
+    | 'interview'
+    | 'accepted'
+    | 'rejected';
+type TrackingFilter = '' | TrackingStatus;
 
 const props = defineProps<{
     posting: Posting;
 }>();
+
+const trackingOptions: { label: string; value: TrackingStatus }[] = [
+    { label: 'Saved', value: 'saved' },
+    { label: 'Applied', value: 'applied' },
+    { label: 'Interview', value: 'interview' },
+    { label: 'Accepted', value: 'accepted' },
+    { label: 'Rejected', value: 'rejected' },
+];
 
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
@@ -65,6 +90,47 @@ const formatExpiresAt = (value: Posting['expires_at']) => {
     }
 
     return `Expires on ${new Date(value).toLocaleDateString()}`;
+};
+
+const updateTracking = (status: TrackingFilter) => {
+    if (status === '') {
+        router.delete(props.posting.tracking_delete_url, {
+            preserveScroll: true,
+        });
+
+        return;
+    }
+
+    router.post(
+        props.posting.tracking_url,
+        {
+            status,
+        },
+        {
+            preserveScroll: true,
+        },
+    );
+};
+
+const updateTrackingFromSelect = (event: Event) => {
+    const status = (event.target as HTMLSelectElement).value as TrackingFilter;
+
+    updateTracking(status);
+};
+
+const openApplication = () => {
+    if (!props.posting.application_url) {
+        return;
+    }
+
+    if (
+        props.posting.tracking_status === null ||
+        props.posting.tracking_status === 'saved'
+    ) {
+        updateTracking('applied');
+    }
+
+    window.open(props.posting.application_url, '_blank', 'noopener,noreferrer');
 };
 
 defineOptions({
@@ -216,13 +282,37 @@ defineOptions({
                     </div>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-3">
+                <div class="grid shrink-0 gap-3 sm:grid-cols-[220px_auto]">
+                    <div
+                        class="flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3"
+                    >
+                        <BookmarkCheck class="size-4 text-primary" />
+                        <label for="posting-tracking" class="sr-only">
+                            Application status
+                        </label>
+                        <select
+                            id="posting-tracking"
+                            :value="posting.tracking_status ?? ''"
+                            class="h-full min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none"
+                            @change="updateTrackingFromSelect"
+                        >
+                            <option value="">Not saved</option>
+                            <option
+                                v-for="option in trackingOptions"
+                                :key="option.value"
+                                :value="option.value"
+                            >
+                                {{ option.label }}
+                            </option>
+                        </select>
+                    </div>
                     <a
                         v-if="posting.application_url"
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
+                        @click.prevent="openApplication"
                     >
                         Apply now
                     </a>
