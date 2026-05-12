@@ -14,7 +14,6 @@ import {
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,7 +39,7 @@ type Props = {
     breadcrumbs?: BreadcrumbItem[];
 };
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
 
@@ -247,17 +246,6 @@ const navItems = computed<NavItem[]>(() => {
                     <UserMenuContent :user="auth.user" />
                 </DropdownMenuContent>
             </DropdownMenu>
-        </div>
-
-        <div
-            v-if="props.breadcrumbs.length > 1"
-            class="border-t border-white/10"
-        >
-            <div
-                class="mx-auto flex h-11 w-full max-w-[1440px] items-center px-4 text-white/70 md:px-6"
-            >
-                <Breadcrumbs :breadcrumbs="breadcrumbs" />
-            </div>
         </div>
     </header>
 </template>

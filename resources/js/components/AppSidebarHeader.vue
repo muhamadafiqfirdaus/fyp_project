@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem } from '@/types';
 
@@ -25,10 +24,7 @@ const currentSection = computed(() => {
         <div class="flex min-w-0 items-center gap-2">
             <SidebarTrigger class="-ml-1" />
             <div class="min-w-0">
-                <template v-if="breadcrumbs && breadcrumbs.length > 0">
-                    <Breadcrumbs :breadcrumbs="breadcrumbs" />
-                </template>
-                <p v-else class="truncate text-sm leading-tight font-semibold">
+                <p class="truncate text-sm leading-tight font-semibold">
                     {{ currentSection }}
                 </p>
             </div>

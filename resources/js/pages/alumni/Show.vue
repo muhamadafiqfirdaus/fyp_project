@@ -27,21 +27,6 @@ defineProps<{
         mentorship_url: string | null;
     };
 }>();
-
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Alumni directory',
-                href: '/alumni-directory',
-            },
-            {
-                title: 'Profile',
-                href: '',
-            },
-        ],
-    },
-});
 </script>
 
 <template>
