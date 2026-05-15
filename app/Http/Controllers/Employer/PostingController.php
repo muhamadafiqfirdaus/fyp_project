@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Employer;
 
 use App\Enums\PostingStatus;
-use App\Enums\PostingTrackingStatus;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Posting;
@@ -30,10 +29,6 @@ class PostingController extends Controller
         $type = in_array($request->query('type'), ['job', 'internship'], true)
             ? (string) $request->query('type')
             : '';
-        $tracking = in_array($request->query('tracking'), array_column(PostingTrackingStatus::cases(), 'value'), true)
-            ? (string) $request->query('tracking')
-            : '';
-        $userId = $request->user()->getAuthIdentifier();
 
         $postingsPaginator = Posting::query()
             ->where('status', PostingStatus::Approved->value)
@@ -43,16 +38,9 @@ class PostingController extends Controller
                     ->orWhere('expires_at', '>', now());
             })
             ->when($type !== '', fn ($query) => $query->where('type', $type))
-            ->when($tracking !== '', fn ($query) => $query->whereHas(
-                'trackings',
-                fn ($trackingQuery) => $trackingQuery
-                    ->where('user_id', $userId)
-                    ->where('status', $tracking)
-            ))
             ->with([
                 'user:id,name,company_name,company_logo_path',
                 'user.alumniProfile:profile_id,user_id,current_company,company',
-                'trackings' => fn ($query) => $query->where('user_id', $userId),
             ])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($innerQuery) use ($search): void {
@@ -95,9 +83,6 @@ class PostingController extends Controller
                 'created_at' => $posting->created_at?->toDateTimeString(),
                 'expires_at' => $posting->expires_at?->toDateTimeString(),
                 'show_url' => route('postings.show', $posting),
-                'tracking_status' => $posting->trackings->first()?->statusValue(),
-                'tracking_url' => route('postings.tracking.store', $posting),
-                'tracking_delete_url' => route('postings.tracking.destroy', $posting),
             ]);
 
         return Inertia::render('postings/Index', [
@@ -115,7 +100,6 @@ class PostingController extends Controller
             'filters' => [
                 'search' => $search,
                 'type' => $type,
-                'tracking' => $tracking,
             ],
         ]);
     }
@@ -123,7 +107,7 @@ class PostingController extends Controller
     /**
      * Display posting details for students and alumni.
      */
-    public function showBrowse(Request $request, Posting $posting): Response
+    public function showBrowse(Posting $posting): Response
     {
         $this->postingExpiryService->expireApprovedPostings();
         $posting->refresh();
@@ -138,9 +122,6 @@ class PostingController extends Controller
             'user:id,name,company_name,company_logo_path',
             'user.alumniProfile:profile_id,user_id,current_company,company',
         ]);
-        $tracking = $posting->trackings()
-            ->where('user_id', $request->user()->getAuthIdentifier())
-            ->first();
 
         return Inertia::render('postings/Show', [
             'posting' => [
@@ -162,9 +143,6 @@ class PostingController extends Controller
                 'rejection_reason' => $posting->rejection_reason,
                 'created_at' => $posting->created_at?->toDateTimeString(),
                 'expires_at' => $posting->expires_at?->toDateTimeString(),
-                'tracking_status' => $tracking?->statusValue(),
-                'tracking_url' => route('postings.tracking.store', $posting),
-                'tracking_delete_url' => route('postings.tracking.destroy', $posting),
             ],
         ]);
     }

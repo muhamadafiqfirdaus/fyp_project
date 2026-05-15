@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { BookmarkCheck, MapPin, Search, Wallet } from 'lucide-vue-next';
+import { MapPin, Search, Wallet } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,19 +21,9 @@ type Posting = {
     created_at: string | null;
     expires_at: string | null;
     show_url: string;
-    tracking_status: TrackingStatus | null;
-    tracking_url: string;
-    tracking_delete_url: string;
 };
 
 type PostingTypeFilter = '' | 'job' | 'internship';
-type TrackingStatus =
-    | 'saved'
-    | 'applied'
-    | 'interview'
-    | 'accepted'
-    | 'rejected';
-type TrackingFilter = '' | TrackingStatus;
 
 const props = defineProps<{
     postings: Posting[];
@@ -50,23 +40,13 @@ const props = defineProps<{
     filters: {
         search: string;
         type: PostingTypeFilter;
-        tracking: TrackingFilter;
     };
 }>();
 
 const searchForm = useForm({
     search: props.filters.search ?? '',
     type: props.filters.type ?? '',
-    tracking: props.filters.tracking ?? '',
 });
-
-const trackingOptions: { label: string; value: TrackingStatus }[] = [
-    { label: 'Saved', value: 'saved' },
-    { label: 'Applied', value: 'applied' },
-    { label: 'Interview', value: 'interview' },
-    { label: 'Accepted', value: 'accepted' },
-    { label: 'Rejected', value: 'rejected' },
-];
 
 const submitSearch = () => {
     router.get(
@@ -74,7 +54,6 @@ const submitSearch = () => {
         {
             search: searchForm.search || undefined,
             type: searchForm.type || undefined,
-            tracking: searchForm.tracking || undefined,
         },
         {
             preserveState: true,
@@ -86,54 +65,12 @@ const submitSearch = () => {
 const clearSearch = () => {
     searchForm.search = '';
     searchForm.type = '';
-    searchForm.tracking = '';
     submitSearch();
 };
 
 const setPostingType = (type: PostingTypeFilter) => {
     searchForm.type = type;
     submitSearch();
-};
-
-const updateTracking = (posting: Posting, status: TrackingFilter) => {
-    if (status === '') {
-        router.delete(posting.tracking_delete_url, {
-            preserveScroll: true,
-        });
-
-        return;
-    }
-
-    router.post(
-        posting.tracking_url,
-        {
-            status,
-        },
-        {
-            preserveScroll: true,
-        },
-    );
-};
-
-const updateTrackingFromSelect = (posting: Posting, event: Event) => {
-    const status = (event.target as HTMLSelectElement).value as TrackingFilter;
-
-    updateTracking(posting, status);
-};
-
-const openApplication = (posting: Posting) => {
-    if (!posting.application_url) {
-        return;
-    }
-
-    if (
-        posting.tracking_status === null ||
-        posting.tracking_status === 'saved'
-    ) {
-        updateTracking(posting, 'applied');
-    }
-
-    window.open(posting.application_url, '_blank', 'noopener,noreferrer');
 };
 
 const formatPostingType = (type: Posting['type']) =>
@@ -213,7 +150,7 @@ defineOptions({
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
         <section>
             <form
-                class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto_220px]"
+                class="grid gap-4 xl:grid-cols-[1fr_auto]"
                 @submit.prevent="submitSearch"
             >
                 <div class="grid gap-2">
@@ -269,27 +206,7 @@ defineOptions({
                         </button>
                     </div>
                 </div>
-                <div class="grid gap-2">
-                    <label for="tracking" class="text-sm font-medium"
-                        >Tracking</label
-                    >
-                    <select
-                        id="tracking"
-                        v-model="searchForm.tracking"
-                        class="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/20"
-                        @change="submitSearch"
-                    >
-                        <option value="">All statuses</option>
-                        <option
-                            v-for="option in trackingOptions"
-                            :key="option.value"
-                            :value="option.value"
-                        >
-                            {{ option.label }}
-                        </option>
-                    </select>
-                </div>
-                <div class="flex gap-2 xl:col-span-3">
+                <div class="flex gap-2 xl:col-span-2">
                     <Button type="submit" class="gap-2">
                         <Search class="size-4" />
                         Search
@@ -382,59 +299,29 @@ defineOptions({
                     {{ posting.description }}
                 </p>
 
-                <div class="mt-auto space-y-3 pt-1">
-                    <div
-                        class="flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3"
+                <div class="mt-auto flex items-center gap-3 pt-1">
+                    <a
+                        v-if="posting.application_url"
+                        :href="posting.application_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
                     >
-                        <BookmarkCheck class="size-4 text-primary" />
-                        <label
-                            :for="`posting-tracking-${posting.id}`"
-                            class="sr-only"
-                        >
-                            Application status
-                        </label>
-                        <select
-                            :id="`posting-tracking-${posting.id}`"
-                            :value="posting.tracking_status ?? ''"
-                            class="h-full min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none"
-                            @change="updateTrackingFromSelect(posting, $event)"
-                        >
-                            <option value="">Not saved</option>
-                            <option
-                                v-for="option in trackingOptions"
-                                :key="option.value"
-                                :value="option.value"
-                            >
-                                {{ option.label }}
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <a
-                            v-if="posting.application_url"
-                            :href="posting.application_url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-                            @click.prevent="openApplication(posting)"
-                        >
-                            Apply now
-                        </a>
-                        <Link
-                            v-else
-                            :href="posting.show_url"
-                            class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-                        >
-                            View details
-                        </Link>
-                        <Link
-                            :href="posting.show_url"
-                            class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground"
-                        >
-                            See details
-                        </Link>
-                    </div>
+                        Apply now
+                    </a>
+                    <Link
+                        v-else
+                        :href="posting.show_url"
+                        class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                    >
+                        View details
+                    </Link>
+                    <Link
+                        :href="posting.show_url"
+                        class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground"
+                    >
+                        See details
+                    </Link>
                 </div>
             </article>
 

@@ -68,14 +68,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get saved/application tracking entries owned by this user.
-     */
-    public function postingTrackings(): HasMany
-    {
-        return $this->hasMany(PostingTracking::class);
-    }
-
-    /**
      * Get events created by this user.
      */
     public function createdEvents(): HasMany
