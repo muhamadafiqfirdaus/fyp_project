@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { MapPin, Search, Wallet } from 'lucide-vue-next';
+import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,12 +40,14 @@ const props = defineProps<{
     };
     filters: {
         search: string;
+        location: string;
         type: PostingTypeFilter;
     };
 }>();
 
 const searchForm = useForm({
     search: props.filters.search ?? '',
+    location: props.filters.location ?? '',
     type: props.filters.type ?? '',
 });
 
@@ -53,6 +56,7 @@ const submitSearch = () => {
         '/postings',
         {
             search: searchForm.search || undefined,
+            location: searchForm.location || undefined,
             type: searchForm.type || undefined,
         },
         {
@@ -64,6 +68,7 @@ const submitSearch = () => {
 
 const clearSearch = () => {
     searchForm.search = '';
+    searchForm.location = '';
     searchForm.type = '';
     submitSearch();
 };
@@ -148,75 +153,100 @@ defineOptions({
     <Head title="Jobs & internships" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
+        <div
+            class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+        >
+            <Heading
+                title="Jobs & internships"
+                description="Find active jobs and internships by title, company, location, and type."
+            />
+            <p class="text-sm text-muted-foreground">
+                {{ pagination.total }} postings found
+            </p>
+        </div>
+
         <section>
-            <form
-                class="grid gap-4 xl:grid-cols-[1fr_auto]"
-                @submit.prevent="submitSearch"
-            >
-                <div class="grid gap-2">
-                    <label for="search" class="text-sm font-medium"
-                        >Search jobs & internships</label
-                    >
-                    <Input
-                        id="search"
-                        v-model="searchForm.search"
-                        placeholder="Search title, company, location, or keyword"
-                    />
-                </div>
-                <div class="grid gap-2">
-                    <p class="text-sm font-medium">Type</p>
-                    <div
-                        class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-3"
-                    >
-                        <button
-                            type="button"
-                            class="rounded-sm px-3 py-2 text-sm font-medium"
-                            :class="
-                                searchForm.type === ''
-                                    ? 'bg-background text-foreground shadow-sm'
-                                    : 'text-muted-foreground'
-                            "
-                            @click="setPostingType('')"
+            <form class="flex flex-col gap-4" @submit.prevent="submitSearch">
+                <div class="flex flex-col gap-3 xl:flex-row xl:items-end">
+                    <div class="grid w-full max-w-sm gap-2">
+                        <label for="search" class="text-sm font-medium"
+                            >Search jobs & internships</label
                         >
-                            All
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded-sm px-3 py-2 text-sm font-medium"
-                            :class="
-                                searchForm.type === 'job'
-                                    ? 'bg-background text-foreground shadow-sm'
-                                    : 'text-muted-foreground'
-                            "
-                            @click="setPostingType('job')"
-                        >
-                            Full time
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded-sm px-3 py-2 text-sm font-medium"
-                            :class="
-                                searchForm.type === 'internship'
-                                    ? 'bg-background text-foreground shadow-sm'
-                                    : 'text-muted-foreground'
-                            "
-                            @click="setPostingType('internship')"
-                        >
-                            Internship
-                        </button>
+                        <Input
+                            id="search"
+                            v-model="searchForm.search"
+                            placeholder="Search title or company"
+                        />
                     </div>
-                </div>
-                <div class="flex gap-2 xl:col-span-2">
-                    <Button type="submit" class="gap-2">
-                        <Search class="size-4" />
-                        Search
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        @click="clearSearch"
-                        >Clear</Button
+
+                    <div class="grid w-full max-w-xs gap-2">
+                        <label for="location" class="text-sm font-medium"
+                            >Location</label
+                        >
+                        <Input
+                            id="location"
+                            v-model="searchForm.location"
+                            placeholder="Search location"
+                        />
+                    </div>
+                    <div class="flex gap-2">
+                        <Button type="submit" class="gap-2">
+                            <Search class="size-4" />
+                            Search
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            @click="clearSearch"
+                            >Clear</Button
+                        >
+                    </div>
+
+                    <div
+                        class="grid w-full max-w-lg gap-2 xl:ml-auto xl:max-w-md"
                     >
+                        <p class="text-sm font-medium">Type</p>
+                        <div
+                            class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-3"
+                        >
+                            <button
+                                type="button"
+                                class="rounded-sm px-3 py-2 text-sm font-medium"
+                                :class="
+                                    searchForm.type === ''
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground'
+                                "
+                                @click="setPostingType('')"
+                            >
+                                All
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-sm px-3 py-2 text-sm font-medium"
+                                :class="
+                                    searchForm.type === 'job'
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground'
+                                "
+                                @click="setPostingType('job')"
+                            >
+                                Full time
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-sm px-3 py-2 text-sm font-medium"
+                                :class="
+                                    searchForm.type === 'internship'
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground'
+                                "
+                                @click="setPostingType('internship')"
+                            >
+                                Internship
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </form>
         </section>
@@ -317,6 +347,7 @@ defineOptions({
                         View details
                     </Link>
                     <Link
+                        v-if="posting.application_url"
                         :href="posting.show_url"
                         class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground"
                     >

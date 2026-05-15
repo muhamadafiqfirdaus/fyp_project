@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
+import { Search } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -44,46 +45,55 @@ const clearFilters = () => {
 </script>
 
 <template>
-    <section class="rounded-lg border border-border/80 bg-card p-4 md:p-5">
-        <form
-            class="grid gap-3 md:grid-cols-2 lg:grid-cols-4"
-            @submit.prevent="applyFilters"
-        >
-            <div class="grid gap-2 lg:col-span-2">
-                <label for="search" class="text-sm font-medium">Search</label>
-                <Input
-                    id="search"
-                    v-model="form.search"
-                    placeholder="Name, company, industry"
-                />
-            </div>
+    <section>
+        <form class="flex flex-col gap-4" @submit.prevent="applyFilters">
+            <div class="flex flex-col gap-3 xl:flex-row xl:items-end">
+                <div class="grid w-full max-w-sm gap-2">
+                    <label for="search" class="text-sm font-medium"
+                        >Search</label
+                    >
+                    <Input
+                        id="search"
+                        v-model="form.search"
+                        placeholder="Name, company, industry"
+                    />
+                </div>
 
-            <div class="grid gap-2">
-                <label for="faculty" class="text-sm font-medium">Faculty</label>
-                <Input
-                    id="faculty"
-                    v-model="form.faculty"
-                    placeholder="e.g. FCI"
-                />
-            </div>
+                <div class="grid w-full max-w-xs gap-2">
+                    <label for="faculty" class="text-sm font-medium"
+                        >Faculty</label
+                    >
+                    <Input
+                        id="faculty"
+                        v-model="form.faculty"
+                        placeholder="e.g. FCI"
+                    />
+                </div>
 
-            <div class="grid gap-2">
-                <label for="year" class="text-sm font-medium"
-                    >Graduation year</label
-                >
-                <Input
-                    id="year"
-                    v-model="form.year"
-                    type="number"
-                    placeholder="e.g. 2023"
-                />
-            </div>
+                <div class="grid w-full max-w-xs gap-2">
+                    <label for="year" class="text-sm font-medium"
+                        >Graduation year</label
+                    >
+                    <Input
+                        id="year"
+                        v-model="form.year"
+                        type="number"
+                        placeholder="e.g. 2023"
+                    />
+                </div>
 
-            <div class="flex gap-2 md:col-span-2 lg:col-span-4">
-                <Button type="submit">Apply filters</Button>
-                <Button type="button" variant="secondary" @click="clearFilters"
-                    >Clear</Button
-                >
+                <div class="flex gap-2">
+                    <Button type="submit" class="gap-2">
+                        <Search class="size-4" />
+                        Search
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        @click="clearFilters"
+                        >Clear</Button
+                    >
+                </div>
             </div>
         </form>
     </section>

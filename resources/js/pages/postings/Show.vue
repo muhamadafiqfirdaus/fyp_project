@@ -216,9 +216,11 @@ defineOptions({
                     </div>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-3">
+                <div
+                    v-if="posting.application_url"
+                    class="flex shrink-0 items-center gap-3"
+                >
                     <a
-                        v-if="posting.application_url"
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -226,13 +228,6 @@ defineOptions({
                     >
                         Apply now
                     </a>
-                    <Link
-                        v-else
-                        href="/postings"
-                        class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
-                    >
-                        Back to listings
-                    </Link>
                 </div>
             </div>
         </section>
