@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+defineProps<{
+    inverse?: boolean;
+}>();
 </script>
 
 <template>
-    <div
-        class="flex aspect-square size-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-violet-600 to-fuchsia-500 text-sidebar-primary-foreground shadow-[0_10px_22px_-10px_rgba(99,9,156,0.75)]"
-    >
-        <AppLogoIcon class="size-5 fill-current text-white" />
-    </div>
-    <div class="ml-1.5 grid flex-1 text-left text-sm">
+    <div class="grid flex-1 text-left text-sm">
         <span
-            class="truncate text-[10px] tracking-[0.22em] text-muted-foreground uppercase"
-            >Alumni Network</span
+            class="truncate text-[10px] tracking-[0.22em] uppercase"
+            :class="inverse ? 'text-white/70' : 'text-muted-foreground'"
+            >MMU Connect</span
         >
     </div>
 </template>

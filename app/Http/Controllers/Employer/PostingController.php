@@ -26,6 +26,7 @@ class PostingController extends Controller
         $this->postingExpiryService->expireApprovedPostings();
 
         $search = trim((string) $request->query('search', ''));
+        $location = trim((string) $request->query('location', ''));
         $type = in_array($request->query('type'), ['job', 'internship'], true)
             ? (string) $request->query('type')
             : '';
@@ -47,7 +48,6 @@ class PostingController extends Controller
                     $innerQuery
                         ->where('title', 'like', "%{$search}%")
                         ->orWhere('description', 'like', "%{$search}%")
-                        ->orWhere('location', 'like', "%{$search}%")
                         ->orWhereHas('user', function ($userQuery) use ($search): void {
                             $userQuery
                                 ->where('company_name', 'like', "%{$search}%")
@@ -60,6 +60,7 @@ class PostingController extends Controller
                         });
                 });
             })
+            ->when($location !== '', fn ($query) => $query->where('location', 'like', "%{$location}%"))
             ->latest('created_at')
             ->paginate(12)
             ->withQueryString()
@@ -99,6 +100,7 @@ class PostingController extends Controller
             ],
             'filters' => [
                 'search' => $search,
+                'location' => $location,
                 'type' => $type,
             ],
         ]);

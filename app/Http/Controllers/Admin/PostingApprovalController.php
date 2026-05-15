@@ -34,7 +34,7 @@ class PostingApprovalController extends Controller
                     ->orWhereNotNull('renewed_at');
             })
             ->with('user:id,name,company_name,email')
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [PostingStatus::Pending->value])
             ->latest('created_at')
             ->get()
             ->map(fn (Posting $posting): array => [
@@ -76,7 +76,7 @@ class PostingApprovalController extends Controller
             )],
         ]);
 
-        $posting->update([
+        $posting->fill([
             'status' => $validated['status'],
             'rejection_reason' => $validated['status'] === PostingStatus::Rejected->value
                 ? $validated['rejection_reason']
@@ -84,7 +84,7 @@ class PostingApprovalController extends Controller
             'expires_at' => $validated['status'] === PostingStatus::Approved->value
                 ? now()->addMonths(3)
                 : null,
-        ]);
+        ])->save();
 
         if ($validated['status'] === PostingStatus::Approved->value) {
             $posting->loadMissing('user');

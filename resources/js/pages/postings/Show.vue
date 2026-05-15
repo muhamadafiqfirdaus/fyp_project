@@ -96,14 +96,14 @@ defineOptions({
         </Link>
 
         <section
-            class="rounded-lg border border-white/10 bg-[#181d34] px-5 py-5 text-white shadow-[0_22px_60px_-35px_rgba(8,12,30,0.95)] md:px-6"
+            class="rounded-lg border border-border bg-card px-5 py-5 shadow-sm md:px-6"
         >
             <div
                 class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between"
             >
                 <div class="flex min-w-0 items-start gap-4">
                     <div
-                        class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
+                        class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-secondary"
                     >
                         <img
                             v-if="posting.company_logo_url"
@@ -113,7 +113,7 @@ defineOptions({
                         />
                         <span
                             v-else
-                            class="text-base font-semibold tracking-wide text-white"
+                            class="text-base font-semibold tracking-wide text-secondary-foreground"
                         >
                             {{ companyInitials(posting.company_name) }}
                         </span>
@@ -126,7 +126,9 @@ defineOptions({
                             >
                                 {{ posting.title }}
                             </h1>
-                            <p class="text-sm font-medium text-slate-300">
+                            <p
+                                class="text-sm font-medium text-muted-foreground"
+                            >
                                 {{
                                     posting.company_name ||
                                     'Company not specified'
@@ -135,16 +137,16 @@ defineOptions({
                         </div>
 
                         <div
-                            class="grid gap-4 pt-1 text-sm text-slate-300 sm:grid-cols-2 xl:grid-cols-4"
+                            class="grid gap-4 pt-1 text-sm text-muted-foreground sm:grid-cols-2 xl:grid-cols-4"
                         >
                             <div class="space-y-1.5">
                                 <p
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
-                                    <Wallet class="size-3.5 text-primary/80" />
+                                    <Wallet class="size-3.5 text-primary" />
                                     Salary range
                                 </p>
-                                <p class="font-medium text-white">
+                                <p class="font-medium text-foreground">
                                     {{
                                         formatSalaryRange(
                                             posting.salary_min,
@@ -161,12 +163,12 @@ defineOptions({
                                 class="space-y-1.5"
                             >
                                 <p
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
-                                    <MapPin class="size-3.5 text-primary/80" />
+                                    <MapPin class="size-3.5 text-primary" />
                                     Location
                                 </p>
-                                <p class="font-medium text-white">
+                                <p class="font-medium text-foreground">
                                     {{
                                         posting.location ||
                                         'Location not specified'
@@ -175,12 +177,12 @@ defineOptions({
                             </a>
                             <div v-else class="space-y-1.5">
                                 <p
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
-                                    <MapPin class="size-3.5 text-primary/80" />
+                                    <MapPin class="size-3.5 text-primary" />
                                     Location
                                 </p>
-                                <p class="font-medium text-white">
+                                <p class="font-medium text-foreground">
                                     {{
                                         posting.location ||
                                         'Location not specified'
@@ -189,24 +191,24 @@ defineOptions({
                             </div>
                             <div class="space-y-1.5">
                                 <p
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
                                     <BriefcaseBusiness
-                                        class="size-3.5 text-primary/80"
+                                        class="size-3.5 text-primary"
                                     />
                                     Job type
                                 </p>
-                                <p class="font-medium text-white">
+                                <p class="font-medium text-foreground">
                                     {{ formatPostingType(posting.type) }}
                                 </p>
                             </div>
                             <div class="space-y-1.5">
                                 <p
-                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase"
+                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
                                     Posting validity
                                 </p>
-                                <p class="font-medium text-white">
+                                <p class="font-medium text-foreground">
                                     {{ formatExpiresAt(posting.expires_at) }}
                                 </p>
                             </div>
@@ -214,39 +216,34 @@ defineOptions({
                     </div>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-3">
+                <div
+                    v-if="posting.application_url"
+                    class="flex shrink-0 items-center gap-3"
+                >
                     <a
-                        v-if="posting.application_url"
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground"
+                        class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
                     >
                         Apply now
                     </a>
-                    <Link
-                        v-else
-                        href="/postings"
-                        class="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground"
-                    >
-                        Back to listings
-                    </Link>
                 </div>
             </div>
         </section>
 
-        <section
-            class="rounded-lg border border-white/10 bg-[#181d34] p-6 text-white shadow-[0_22px_60px_-35px_rgba(8,12,30,0.95)]"
-        >
+        <section class="rounded-lg border border-border bg-card p-6 shadow-sm">
             <div class="space-y-4">
                 <div class="space-y-1">
-                    <p class="text-sm font-semibold text-slate-400">
+                    <p class="text-sm font-semibold text-muted-foreground">
                         Job Description
                     </p>
                     <h2 class="text-lg font-semibold">About this role</h2>
                 </div>
 
-                <p class="text-sm leading-7 whitespace-pre-wrap text-slate-300">
+                <p
+                    class="text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
+                >
                     {{ posting.description }}
                 </p>
             </div>

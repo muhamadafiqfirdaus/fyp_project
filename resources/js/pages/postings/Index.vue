@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { MapPin, Search, Wallet } from 'lucide-vue-next';
+import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,12 +40,14 @@ const props = defineProps<{
     };
     filters: {
         search: string;
+        location: string;
         type: PostingTypeFilter;
     };
 }>();
 
 const searchForm = useForm({
     search: props.filters.search ?? '',
+    location: props.filters.location ?? '',
     type: props.filters.type ?? '',
 });
 
@@ -53,6 +56,7 @@ const submitSearch = () => {
         '/postings',
         {
             search: searchForm.search || undefined,
+            location: searchForm.location || undefined,
             type: searchForm.type || undefined,
         },
         {
@@ -64,6 +68,7 @@ const submitSearch = () => {
 
 const clearSearch = () => {
     searchForm.search = '';
+    searchForm.location = '';
     searchForm.type = '';
     submitSearch();
 };
@@ -148,75 +153,100 @@ defineOptions({
     <Head title="Jobs & internships" />
 
     <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
+        <div
+            class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+        >
+            <Heading
+                title="Jobs & internships"
+                description="Find active jobs and internships by title, company, location, and type."
+            />
+            <p class="text-sm text-muted-foreground">
+                {{ pagination.total }} postings found
+            </p>
+        </div>
+
         <section>
-            <form
-                class="grid gap-4 xl:grid-cols-[1fr_auto]"
-                @submit.prevent="submitSearch"
-            >
-                <div class="grid gap-2">
-                    <label for="search" class="text-sm font-medium"
-                        >Search jobs & internships</label
-                    >
-                    <Input
-                        id="search"
-                        v-model="searchForm.search"
-                        placeholder="Search title, company, location, or keyword"
-                    />
-                </div>
-                <div class="grid gap-2">
-                    <p class="text-sm font-medium">Type</p>
-                    <div
-                        class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-3"
-                    >
-                        <button
-                            type="button"
-                            class="rounded-sm px-3 py-2 text-sm font-medium"
-                            :class="
-                                searchForm.type === ''
-                                    ? 'bg-background text-foreground shadow-sm'
-                                    : 'text-muted-foreground'
-                            "
-                            @click="setPostingType('')"
+            <form class="flex flex-col gap-4" @submit.prevent="submitSearch">
+                <div class="flex flex-col gap-3 xl:flex-row xl:items-end">
+                    <div class="grid w-full max-w-sm gap-2">
+                        <label for="search" class="text-sm font-medium"
+                            >Search jobs & internships</label
                         >
-                            All
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded-sm px-3 py-2 text-sm font-medium"
-                            :class="
-                                searchForm.type === 'job'
-                                    ? 'bg-background text-foreground shadow-sm'
-                                    : 'text-muted-foreground'
-                            "
-                            @click="setPostingType('job')"
-                        >
-                            Full time
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded-sm px-3 py-2 text-sm font-medium"
-                            :class="
-                                searchForm.type === 'internship'
-                                    ? 'bg-background text-foreground shadow-sm'
-                                    : 'text-muted-foreground'
-                            "
-                            @click="setPostingType('internship')"
-                        >
-                            Internship
-                        </button>
+                        <Input
+                            id="search"
+                            v-model="searchForm.search"
+                            placeholder="Search title or company"
+                        />
                     </div>
-                </div>
-                <div class="flex gap-2 xl:col-span-2">
-                    <Button type="submit" class="gap-2">
-                        <Search class="size-4" />
-                        Search
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        @click="clearSearch"
-                        >Clear</Button
+
+                    <div class="grid w-full max-w-xs gap-2">
+                        <label for="location" class="text-sm font-medium"
+                            >Location</label
+                        >
+                        <Input
+                            id="location"
+                            v-model="searchForm.location"
+                            placeholder="Search location"
+                        />
+                    </div>
+                    <div class="flex gap-2">
+                        <Button type="submit" class="gap-2">
+                            <Search class="size-4" />
+                            Search
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            @click="clearSearch"
+                            >Clear</Button
+                        >
+                    </div>
+
+                    <div
+                        class="grid w-full max-w-lg gap-2 xl:ml-auto xl:max-w-md"
                     >
+                        <p class="text-sm font-medium">Type</p>
+                        <div
+                            class="grid gap-2 rounded-md bg-muted p-1 sm:grid-cols-3"
+                        >
+                            <button
+                                type="button"
+                                class="rounded-sm px-3 py-2 text-sm font-medium"
+                                :class="
+                                    searchForm.type === ''
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground'
+                                "
+                                @click="setPostingType('')"
+                            >
+                                All
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-sm px-3 py-2 text-sm font-medium"
+                                :class="
+                                    searchForm.type === 'job'
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground'
+                                "
+                                @click="setPostingType('job')"
+                            >
+                                Full time
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-sm px-3 py-2 text-sm font-medium"
+                                :class="
+                                    searchForm.type === 'internship'
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground'
+                                "
+                                @click="setPostingType('internship')"
+                            >
+                                Internship
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </form>
         </section>
@@ -225,11 +255,11 @@ defineOptions({
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="flex h-full flex-col gap-5 rounded-lg border border-white/10 bg-[#181d34] p-5 shadow-[0_18px_60px_-30px_rgba(8,12,30,0.95)] md:p-6"
+                class="flex h-full flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm md:p-6"
             >
                 <div class="flex items-start justify-between gap-4">
                     <div
-                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/8 ring-1 ring-white/10"
+                        class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-secondary"
                     >
                         <img
                             v-if="posting.company_logo_url"
@@ -239,14 +269,14 @@ defineOptions({
                         />
                         <span
                             v-else
-                            class="text-sm font-semibold tracking-wide text-white"
+                            class="text-sm font-semibold tracking-wide text-secondary-foreground"
                         >
                             {{ companyInitials(posting.company_name) }}
                         </span>
                     </div>
                     <Badge
                         :variant="postingTypeVariant(posting.type)"
-                        class="rounded-full border-0 bg-primary/18 px-3 py-1 text-[11px] font-semibold tracking-normal text-primary capitalize"
+                        class="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium tracking-normal text-secondary-foreground capitalize"
                     >
                         {{ formatPostingType(posting.type) }}
                     </Badge>
@@ -255,14 +285,14 @@ defineOptions({
                 <div class="space-y-1.5">
                     <div class="space-y-1">
                         <p
-                            class="line-clamp-1 text-sm font-medium text-primary/85"
+                            class="line-clamp-1 text-sm font-medium text-muted-foreground"
                         >
                             {{
                                 posting.company_name || 'Company not specified'
                             }}
                         </p>
                         <h2
-                            class="line-clamp-2 text-xl leading-tight font-semibold text-white"
+                            class="line-clamp-2 text-xl leading-tight font-semibold text-foreground"
                         >
                             {{ posting.title }}
                         </h2>
@@ -276,16 +306,16 @@ defineOptions({
                 </div>
 
                 <div
-                    class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300"
+                    class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
                 >
                     <p class="inline-flex items-center gap-1.5">
-                        <MapPin class="size-4 text-primary/80" />
+                        <MapPin class="size-4 text-primary" />
                         <span>{{
                             posting.location || 'Location not specified'
                         }}</span>
                     </p>
                     <p class="inline-flex items-center gap-1.5">
-                        <Wallet class="size-4 text-primary/80" />
+                        <Wallet class="size-4 text-primary" />
                         <span>{{
                             formatSalaryRange(
                                 posting.salary_min,
@@ -295,7 +325,7 @@ defineOptions({
                     </p>
                 </div>
 
-                <p class="line-clamp-3 text-sm leading-7 text-slate-300/90">
+                <p class="line-clamp-3 text-sm leading-7 text-muted-foreground">
                     {{ posting.description }}
                 </p>
 
@@ -305,20 +335,21 @@ defineOptions({
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                        class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
                     >
                         Apply now
                     </a>
                     <Link
                         v-else
                         :href="posting.show_url"
-                        class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                        class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
                     >
                         View details
                     </Link>
                     <Link
+                        v-if="posting.application_url"
                         :href="posting.show_url"
-                        class="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-slate-200"
+                        class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground"
                     >
                         See details
                     </Link>
@@ -338,7 +369,7 @@ defineOptions({
 
         <nav
             v-if="pagination.last_page > 1"
-            class="flex flex-col gap-3 border-t border-white/10 pt-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+            class="flex flex-col gap-3 border-t border-border pt-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
             aria-label="Postings pagination"
         >
             <p>
@@ -350,13 +381,13 @@ defineOptions({
                     v-if="pagination.prev_page_url"
                     :href="pagination.prev_page_url"
                     preserve-scroll
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium text-foreground"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium text-foreground"
                 >
                     Previous
                 </Link>
                 <span
                     v-else
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium opacity-45"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium opacity-45"
                 >
                     Previous
                 </span>
@@ -364,13 +395,13 @@ defineOptions({
                     v-if="pagination.next_page_url"
                     :href="pagination.next_page_url"
                     preserve-scroll
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium text-foreground"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium text-foreground"
                 >
                     Next
                 </Link>
                 <span
                     v-else
-                    class="inline-flex h-10 items-center justify-center rounded-md border border-white/10 px-4 font-medium opacity-45"
+                    class="inline-flex h-10 items-center justify-center rounded-md border border-border px-4 font-medium opacity-45"
                 >
                     Next
                 </span>

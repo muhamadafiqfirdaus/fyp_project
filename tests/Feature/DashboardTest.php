@@ -159,7 +159,8 @@ test('alumni dashboard shows operational alumni summary', function () {
         ->where('alumniDashboard.postings.expiring_soon', 1)
         ->where('alumniDashboard.events.upcoming_joined', 1)
         ->has('alumniDashboard.action_items')
-        ->has('alumniDashboard.postings.latest', 2)
+        ->has('alumniDashboard.postings.latest', 1)
+        ->where('alumniDashboard.postings.latest.0.title', 'Junior Developer')
         ->has('alumniDashboard.events.next', 1)
     );
 });

@@ -14,6 +14,11 @@ export type User = {
         filled: number;
         percentage: number;
         complete: boolean;
+        items?: {
+            key: string;
+            label: string;
+            complete: boolean;
+        }[];
     };
     student_profile?: {
         student_id?: string | null;

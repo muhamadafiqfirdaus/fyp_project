@@ -118,62 +118,16 @@ class User extends Authenticatable
     /**
      * Calculate the user's profile completion status.
      *
-     * @return array{required:int,filled:int,percentage:int,complete:bool}
+     * @return array{required:int,filled:int,percentage:int,complete:bool,items:array<int,array{key:string,label:string,complete:bool}>}
      */
     public function profileCompletion(): array
     {
-        $requiredValues = [
-            $this->first_name,
-            $this->last_name,
-            $this->email,
-        ];
+        $items = $this->profileCompletionItems();
 
-        switch ($this->roleValue()) {
-            case UserRole::Student->value:
-                $studentProfile = $this->relationLoaded('studentProfile')
-                    ? $this->getRelation('studentProfile')
-                    : $this->studentProfile()->first();
-
-                $requiredValues = array_merge($requiredValues, [
-                    $studentProfile?->student_id,
-                    $studentProfile?->faculty,
-                    $studentProfile?->program,
-                    $studentProfile?->profile_photo_path,
-                ]);
-                break;
-
-            case UserRole::Alumni->value:
-                $alumniProfile = $this->relationLoaded('alumniProfile')
-                    ? $this->getRelation('alumniProfile')
-                    : $this->alumniProfile()->first();
-
-                $requiredValues = array_merge($requiredValues, [
-                    $this->graduation_year,
-                    $alumniProfile?->current_company,
-                    $alumniProfile?->job_title,
-                    $alumniProfile?->profile_photo_path,
-                ]);
-                break;
-
-            case UserRole::Employer->value:
-                $employerProfile = $this->relationLoaded('employerProfile')
-                    ? $this->getRelation('employerProfile')
-                    : $this->employerProfile()->first();
-
-                $requiredValues = array_merge($requiredValues, [
-                    $this->company_name,
-                    $employerProfile?->company_website,
-                    $employerProfile?->industry,
-                    $this->company_logo_path,
-                    $employerProfile?->verification_document_path,
-                ]);
-                break;
-        }
-
-        $required = count($requiredValues);
+        $required = count($items);
         $filled = count(array_filter(
-            $requiredValues,
-            fn (mixed $value): bool => $this->isProfileFieldFilled($value)
+            $items,
+            fn (array $item): bool => $item['complete']
         ));
 
         return [
@@ -181,6 +135,7 @@ class User extends Authenticatable
             'filled' => $filled,
             'percentage' => $required > 0 ? (int) floor(($filled / $required) * 100) : 100,
             'complete' => $required > 0 && $filled === $required,
+            'items' => $items,
         ];
     }
 
@@ -218,5 +173,74 @@ class User extends Authenticatable
         }
 
         return $value !== null;
+    }
+
+    /**
+     * Build the role-aware profile completion checklist.
+     *
+     * @return array<int,array{key:string,label:string,complete:bool}>
+     */
+    private function profileCompletionItems(): array
+    {
+        $items = [
+            $this->completionItem('first_name', 'First name', $this->first_name),
+            $this->completionItem('last_name', 'Last name', $this->last_name),
+            $this->completionItem('email', 'Email address', $this->email),
+        ];
+
+        switch ($this->roleValue()) {
+            case UserRole::Student->value:
+                $studentProfile = $this->relationLoaded('studentProfile')
+                    ? $this->getRelation('studentProfile')
+                    : $this->studentProfile()->first();
+
+                return array_merge($items, [
+                    $this->completionItem('student_id', 'Student ID', $studentProfile?->student_id),
+                    $this->completionItem('student_faculty', 'Faculty', $studentProfile?->faculty),
+                    $this->completionItem('student_program', 'Program', $studentProfile?->program),
+                    $this->completionItem('profile_photo', 'Profile photo', $studentProfile?->profile_photo_path),
+                ]);
+
+            case UserRole::Alumni->value:
+                $alumniProfile = $this->relationLoaded('alumniProfile')
+                    ? $this->getRelation('alumniProfile')
+                    : $this->alumniProfile()->first();
+
+                return array_merge($items, [
+                    $this->completionItem('graduation_year', 'Graduation year', $this->graduation_year),
+                    $this->completionItem('current_company', 'Current company', $alumniProfile?->current_company),
+                    $this->completionItem('job_title', 'Job title', $alumniProfile?->job_title),
+                    $this->completionItem('profile_photo', 'Profile photo', $alumniProfile?->profile_photo_path),
+                ]);
+
+            case UserRole::Employer->value:
+                $employerProfile = $this->relationLoaded('employerProfile')
+                    ? $this->getRelation('employerProfile')
+                    : $this->employerProfile()->first();
+
+                return array_merge($items, [
+                    $this->completionItem('company_name', 'Company name', $this->company_name),
+                    $this->completionItem('company_website', 'Company website', $employerProfile?->company_website),
+                    $this->completionItem('industry', 'Industry', $employerProfile?->industry),
+                    $this->completionItem('company_logo', 'Company logo', $this->company_logo_path),
+                    $this->completionItem('verification_document', 'Verification document', $employerProfile?->verification_document_path),
+                ]);
+        }
+
+        return $items;
+    }
+
+    /**
+     * Build one checklist item from a profile field value.
+     *
+     * @return array{key:string,label:string,complete:bool}
+     */
+    private function completionItem(string $key, string $label, mixed $value): array
+    {
+        return [
+            'key' => $key,
+            'label' => $label,
+            'complete' => $this->isProfileFieldFilled($value),
+        ];
     }
 }

@@ -79,6 +79,12 @@ class AlumniDashboardService
         $expiringCutoff = $now->copy()->addDays(14);
 
         $latest = (clone $query)
+            ->where('status', PostingStatus::Approved->value)
+            ->where(function ($query) use ($now): void {
+                $query
+                    ->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', $now);
+            })
             ->latest('created_at')
             ->limit(3)
             ->get()

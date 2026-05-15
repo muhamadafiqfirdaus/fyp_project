@@ -8,15 +8,14 @@ import {
     CheckCircle2,
     Clock3,
     ExternalLink,
-    GraduationCap,
     MapPin,
     MessageCircle,
     Plus,
     Search,
-    UserRoundCheck,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { dashboard } from '@/routes';
+import { edit as editProfile } from '@/routes/profile';
 import type { User } from '@/types/auth';
 
 type EngagementRule = {
@@ -63,6 +62,12 @@ type ActionItem = {
     priority: 'high' | 'medium' | 'low';
 };
 
+type ProfileCompletionItem = {
+    key: string;
+    label: string;
+    complete: boolean;
+};
+
 type DashboardPosting = {
     id: number;
     title: string;
@@ -107,6 +112,7 @@ type AlumniDashboard = {
             filled: number;
             percentage: number;
             complete: boolean;
+            items: ProfileCompletionItem[];
         };
         job_title: string | null;
         company: string | null;
@@ -151,6 +157,7 @@ type StudentDashboard = {
             filled: number;
             percentage: number;
             complete: boolean;
+            items: ProfileCompletionItem[];
         };
         student_id: string | null;
         faculty: string | null;
@@ -223,29 +230,25 @@ const alumniHeadline = computed(() => {
     return [profile.job_title, profile.company].filter(Boolean).join(' at ');
 });
 
+const profileCompletionMessage = computed(() => {
+    const profile = props.alumniDashboard?.profile.completion;
+
+    if (!profile) {
+        return 'Complete your profile to improve visibility.';
+    }
+
+    return profile.complete
+        ? 'All required profile fields are completed.'
+        : `${profile.required - profile.filled} required field still needs attention.`;
+});
+
 const priorityClass = (priority: ActionItem['priority']) => {
     if (priority === 'high') {
-        return 'border-red-500/30 bg-red-500/10 text-red-200';
+        return 'border-red-200 bg-red-50 text-red-900';
     }
 
     if (priority === 'medium') {
-        return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
-    }
-
-    return 'border-border bg-card text-muted-foreground';
-};
-
-const statusClass = (status: DashboardPosting['status'] | string) => {
-    if (status === 'approved') {
-        return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
-    }
-
-    if (status === 'pending') {
-        return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
-    }
-
-    if (status === 'expired' || status === 'rejected') {
-        return 'border-red-500/30 bg-red-500/10 text-red-200';
+        return 'border-amber-200 bg-amber-50 text-amber-900';
     }
 
     return 'border-border bg-card text-muted-foreground';
@@ -490,30 +493,34 @@ defineOptions({
                         class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
                     >
                         <MessageCircle class="mt-0.5 size-4 text-primary" />
-                        <span>
+                        <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
                                     alumniDashboard.mentorship.latest.title ||
                                     'Mentorship request'
                                 }}
                             </span>
-                            <span class="text-muted-foreground">
+                            <span class="mt-1 block text-muted-foreground">
                                 {{
                                     alumniDashboard.mentorship.latest
                                         .student_name || 'Student'
                                 }}
-                                ·
-                                {{ alumniDashboard.mentorship.latest.status }}
                             </span>
-                        </span>
+                        </div>
                     </Link>
                 </article>
 
                 <article class="surface-card p-5">
                     <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">
-                            Jobs & internships
-                        </h2>
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Available jobs
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                {{ alumniDashboard.postings.approved }}
+                                approved opportunities.
+                            </p>
+                        </div>
                         <Link
                             :href="alumniDashboard.postings.href"
                             class="text-sm font-medium text-primary"
@@ -521,35 +528,7 @@ defineOptions({
                             Manage
                         </Link>
                     </div>
-                    <div class="mt-4 grid grid-cols-4 gap-2 text-center">
-                        <div>
-                            <p class="text-lg font-semibold">
-                                {{ alumniDashboard.postings.approved }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">
-                                Approved
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-lg font-semibold">
-                                {{ alumniDashboard.postings.pending }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">Pending</p>
-                        </div>
-                        <div>
-                            <p class="text-lg font-semibold">
-                                {{ alumniDashboard.postings.expired }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">Expired</p>
-                        </div>
-                        <div>
-                            <p class="text-lg font-semibold">
-                                {{ alumniDashboard.postings.expiring_soon }}
-                            </p>
-                            <p class="text-xs text-muted-foreground">Soon</p>
-                        </div>
-                    </div>
-                    <div class="mt-5 space-y-3">
+                    <div class="mt-4 space-y-3">
                         <Link
                             v-for="posting in alumniDashboard.postings.latest"
                             :key="posting.id"
@@ -570,19 +549,16 @@ defineOptions({
                                         </span>
                                     </p>
                                 </div>
-                                <span
-                                    class="rounded-full border px-2 py-0.5 text-xs capitalize"
-                                    :class="statusClass(posting.status)"
-                                >
-                                    {{ posting.status }}
-                                </span>
+                                <BriefcaseBusiness
+                                    class="mt-0.5 size-4 shrink-0 text-primary"
+                                />
                             </div>
                         </Link>
                         <p
                             v-if="alumniDashboard.postings.latest.length === 0"
                             class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
                         >
-                            No alumni postings yet.
+                            No available approved jobs right now.
                         </p>
                     </div>
                 </article>
@@ -634,12 +610,27 @@ defineOptions({
                 </article>
             </section>
 
-            <section class="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+            <section class="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
                 <article class="surface-card p-5">
-                    <h2 class="text-base font-semibold">Profile health</h2>
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p
+                                class="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase"
+                            >
+                                Profile
+                            </p>
+                            <h2 class="mt-1 text-base font-semibold">
+                                Profile completeness
+                            </h2>
+                        </div>
+                        <span class="text-2xl font-semibold">
+                            {{ completion }}%
+                        </span>
+                    </div>
                     <div class="mt-4">
                         <div
                             class="h-2 overflow-hidden rounded-full bg-secondary"
+                            aria-hidden="true"
                         >
                             <div
                                 class="h-full rounded-full bg-primary"
@@ -647,26 +638,41 @@ defineOptions({
                             ></div>
                         </div>
                         <p class="mt-3 text-sm text-muted-foreground">
-                            {{ alumniDashboard.profile.completion.filled }} of
-                            {{ alumniDashboard.profile.completion.required }}
-                            required fields completed.
+                            {{ profileCompletionMessage }}
                         </p>
                     </div>
-                    <div class="mt-5 grid gap-2 text-sm">
-                        <div class="flex items-center gap-2">
-                            <UserRoundCheck class="size-4 text-primary" />
-                            <span>
-                                {{
-                                    alumniDashboard.profile.industry ||
-                                    'Industry not set'
-                                }}
+                    <div class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+                        <div
+                            v-for="item in alumniDashboard.profile.completion
+                                .items"
+                            :key="item.key"
+                            class="flex items-center gap-2"
+                        >
+                            <CheckCircle2
+                                v-if="item.complete"
+                                class="size-4 shrink-0 text-primary"
+                            />
+                            <Clock3
+                                v-else
+                                class="size-4 shrink-0 text-muted-foreground"
+                            />
+                            <span
+                                :class="
+                                    item.complete
+                                        ? 'text-foreground'
+                                        : 'text-muted-foreground'
+                                "
+                            >
+                                {{ item.label }}
                             </span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <GraduationCap class="size-4 text-primary" />
-                            <span>{{ roleLabel }}</span>
-                        </div>
                     </div>
+                    <Link
+                        :href="editProfile()"
+                        class="mt-5 inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                    >
+                        Edit profile
+                    </Link>
                 </article>
 
                 <article class="surface-card p-5">
@@ -785,7 +791,7 @@ defineOptions({
                         class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
                     >
                         <MessageCircle class="mt-0.5 size-4 text-primary" />
-                        <span>
+                        <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
                                     studentDashboard.mentorship.latest.title ||
@@ -798,18 +804,7 @@ defineOptions({
                                         .alumni_name || 'Alumni mentor'
                                 }}
                             </span>
-                            <span
-                                class="mt-2 inline-flex rounded-full border px-2 py-0.5 text-xs capitalize"
-                                :class="
-                                    statusClass(
-                                        studentDashboard.mentorship.latest
-                                            .status,
-                                    )
-                                "
-                            >
-                                {{ studentDashboard.mentorship.latest.status }}
-                            </span>
-                        </span>
+                        </div>
                     </Link>
                 </article>
 

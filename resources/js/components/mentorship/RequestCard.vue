@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { CalendarDays, MessageCircle, UserRound } from 'lucide-vue-next';
+import { CalendarDays, MessageCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 
@@ -50,26 +50,6 @@ const initials = computed(() =>
         .toUpperCase(),
 );
 
-const statusClass = computed(() => {
-    if (props.item.status === 'accepted') {
-        return 'border-primary/30 bg-primary/10 text-primary';
-    }
-
-    if (props.item.status === 'rejected') {
-        return 'border-destructive/30 bg-destructive/10 text-destructive';
-    }
-
-    if (props.item.status === 'completion_pending') {
-        return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300';
-    }
-
-    if (props.item.status === 'completed') {
-        return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
-    }
-
-    return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
-});
-
 const formattedDate = computed(() => {
     if (!props.item.created_at) {
         return null;
@@ -87,8 +67,6 @@ const formattedDate = computed(() => {
         year: 'numeric',
     }).format(date);
 });
-
-const statusLabel = computed(() => props.item.status.replace('_', ' '));
 
 const updateStatus = (
     status: 'accepted' | 'rejected' | 'completion_pending' | 'completed',
@@ -125,12 +103,6 @@ const updateStatus = (
                     </h3>
                 </div>
             </div>
-            <span
-                class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium capitalize"
-                :class="statusClass"
-            >
-                {{ statusLabel }}
-            </span>
         </div>
 
         <div class="mt-4 space-y-2">
@@ -150,10 +122,6 @@ const updateStatus = (
             <span v-if="formattedDate" class="inline-flex items-center gap-1.5">
                 <CalendarDays class="size-3.5" />
                 {{ formattedDate }}
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-                <UserRound class="size-3.5" />
-                {{ role === 'alumni' ? 'Incoming request' : 'Your request' }}
             </span>
         </div>
 
