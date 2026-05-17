@@ -28,6 +28,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'company_name',
     'support_document_path',
     'company_logo_path',
+    'email_verification_otp',
+    'email_verification_otp_expires_at',
+    'email_verification_otp_sent_at',
+    'email_verification_otp_attempts',
 ])]
 #[Hidden([
     'password',
@@ -37,6 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'national_id',
     'passport_number',
     'support_document_path',
+    'email_verification_otp',
 ])]
 class User extends Authenticatable
 {
@@ -52,6 +57,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_verification_otp_expires_at' => 'datetime',
+            'email_verification_otp_sent_at' => 'datetime',
+            'email_verification_otp_attempts' => 'integer',
             'password' => 'hashed',
             'role' => UserRole::class,
             'status' => UserStatus::class,

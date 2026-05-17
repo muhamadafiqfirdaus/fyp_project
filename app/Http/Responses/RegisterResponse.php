@@ -2,8 +2,9 @@
 
 namespace App\Http\Responses;
 
+use App\Models\User;
+use App\Services\EmailOtpService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
 
 class RegisterResponse implements RegisterResponseContract
@@ -15,10 +16,14 @@ class RegisterResponse implements RegisterResponseContract
      */
     public function toResponse($request)
     {
-        Auth::guard(config('fortify.guard'))->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $user = $request->user();
 
-        return redirect()->route('login')->with('status', 'Thank you for registering. The admin will review your registration.');
+        if ($user instanceof User) {
+            app(EmailOtpService::class)->send($user, force: true);
+        }
+
+        return redirect()
+            ->route('verification.otp.show')
+            ->with('status', 'We sent a verification code to your email.');
     }
 }

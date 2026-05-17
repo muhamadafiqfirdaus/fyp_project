@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PostingApprovalController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Alumni\EngagementController as AlumniEngagementController;
 use App\Http\Controllers\AlumniDirectoryController;
+use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employer\PostingController;
 use App\Http\Controllers\EventController;
@@ -21,11 +22,17 @@ Route::middleware('guest')->group(function () {
     Route::inertia('register/employer', 'auth/RegisterEmployer')->name('register.employer');
 });
 
-Route::middleware(['auth', 'status:active'])->group(function () {
+Route::middleware('auth')->group(function () {
+    Route::get('verify-email-otp', [EmailOtpVerificationController::class, 'show'])->name('verification.otp.show');
+    Route::post('verify-email-otp', [EmailOtpVerificationController::class, 'store'])->middleware('throttle:6,1')->name('verification.otp.store');
+    Route::post('verify-email-otp/resend', [EmailOtpVerificationController::class, 'resend'])->middleware('throttle:3,1')->name('verification.otp.resend');
+});
+
+Route::middleware(['auth', 'email.verified', 'status:active'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
 
-Route::middleware(['auth', 'status:active', 'role:student,alumni'])->group(function () {
+Route::middleware(['auth', 'email.verified', 'status:active', 'role:student,alumni'])->group(function () {
     Route::get('postings', [PostingController::class, 'browse'])->name('postings.index');
     Route::get('postings/{posting}', [PostingController::class, 'showBrowse'])->name('postings.show');
     Route::get('alumni-directory', [AlumniDirectoryController::class, 'index'])->name('alumni-directory.index');
@@ -39,12 +46,12 @@ Route::middleware(['auth', 'status:active', 'role:student,alumni'])->group(funct
     Route::get('events/{event}', [EventController::class, 'show'])->name('events.show');
 });
 
-Route::middleware(['auth', 'status:active', 'role:alumni'])->group(function () {
+Route::middleware(['auth', 'email.verified', 'status:active', 'role:alumni'])->group(function () {
     Route::post('events/{event}/registrations', [EventController::class, 'register'])->name('events.registrations.store');
     Route::delete('events/{event}/registrations', [EventController::class, 'unregister'])->name('events.registrations.destroy');
 });
 
-Route::middleware(['auth', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'email.verified', 'status:active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('user-approvals', [UserApprovalController::class, 'index'])->name('user-approvals.index');
     Route::patch('user-approvals/{user}', [UserApprovalController::class, 'update'])->name('user-approvals.update');
@@ -57,7 +64,7 @@ Route::middleware(['auth', 'status:active', 'role:admin'])->prefix('admin')->nam
     Route::delete('events/{event}', [AdminEventController::class, 'destroy'])->name('events.destroy');
 });
 
-Route::middleware(['auth', 'status:active', 'role:employer'])->prefix('employer')->name('employer.')->group(function () {
+Route::middleware(['auth', 'email.verified', 'status:active', 'role:employer'])->prefix('employer')->name('employer.')->group(function () {
     Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
     Route::get('postings/create', [PostingController::class, 'create'])->name('postings.create');
     Route::post('postings', [PostingController::class, 'store'])->name('postings.store');
@@ -66,7 +73,7 @@ Route::middleware(['auth', 'status:active', 'role:employer'])->prefix('employer'
     Route::delete('postings/{posting}', [PostingController::class, 'destroy'])->name('postings.destroy');
 });
 
-Route::middleware(['auth', 'status:active', 'role:alumni'])->prefix('alumni')->name('alumni.')->group(function () {
+Route::middleware(['auth', 'email.verified', 'status:active', 'role:alumni'])->prefix('alumni')->name('alumni.')->group(function () {
     Route::get('engagement', AlumniEngagementController::class)->name('engagement');
     Route::get('postings', [PostingController::class, 'index'])->name('postings.index');
     Route::get('postings/create', [PostingController::class, 'create'])->name('postings.create');

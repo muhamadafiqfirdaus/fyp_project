@@ -88,6 +88,10 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
+            if ($user->email_verified_at === null) {
+                return $user;
+            }
+
             $userStatus = is_string($user->status) ? $user->status : $user->status->value;
 
             return $userStatus === UserStatus::Active->value ? $user : null;
