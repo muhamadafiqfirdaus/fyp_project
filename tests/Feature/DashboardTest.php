@@ -25,12 +25,12 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('unverified users can visit the dashboard because email verification is disabled', function () {
+test('unverified users are redirected to email otp verification from dashboard', function () {
     $user = User::factory()->unverified()->create();
 
     $response = $this->actingAs($user)->get(route('dashboard'));
 
-    $response->assertOk();
+    $response->assertRedirect(route('verification.otp.show'));
 });
 
 test('shared auth user does not expose sensitive verification fields', function () {

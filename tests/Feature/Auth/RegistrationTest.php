@@ -3,7 +3,9 @@
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Notifications\EmailVerificationOtp;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Features;
 
@@ -18,6 +20,8 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    Notification::fake();
+
     $response = $this->post(route('register.store'), [
         'first_name' => 'Test',
         'last_name' => 'User',
@@ -29,21 +33,25 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login', absolute: false));
-    $response->assertSessionHas('status', 'Thank you for registering. The admin will review your registration.');
+    $response->assertRedirect(route('verification.otp.show', absolute: false));
+    $response->assertSessionHas('status', 'We sent a verification code to your email.');
 
     $user = User::where('email', 'test@example.com')->first();
 
     expect($user)->not->toBeNull();
+    $this->assertAuthenticatedAs($user);
     expect($user?->role)->toBe(UserRole::Alumni);
     expect($user?->status)->toBe(UserStatus::Pending);
+    expect($user?->email_verified_at)->toBeNull();
+    expect($user?->email_verification_otp)->not->toBeNull();
     expect($user?->first_name)->toBe('Test');
     expect($user?->last_name)->toBe('User');
     expect($user?->graduation_year)->toBe(2024);
     expect($user?->national_id)->toBe('901231-10-1234');
     expect($user?->passport_number)->toBeNull();
     expect($user?->name)->toBe('Test User');
+
+    Notification::assertSentTo($user, EmailVerificationOtp::class);
 });
 
 test('alumni registration requires graduation year', function () {
@@ -106,6 +114,7 @@ test('student registration requires support document', function () {
 });
 
 test('student can register with support document', function () {
+    Notification::fake();
     Storage::fake('local');
 
     $response = $this->post(route('register.store'), [
@@ -118,15 +127,17 @@ test('student can register with support document', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login', absolute: false));
+    $response->assertRedirect(route('verification.otp.show', absolute: false));
 
     $user = User::where('email', '123456@student.mmu.edu.my')->first();
     expect($user)->not->toBeNull();
+    $this->assertAuthenticatedAs($user);
     expect($user?->role)->toBe(UserRole::Student);
     expect($user?->status)->toBe(UserStatus::Pending);
+    expect($user?->email_verified_at)->toBeNull();
     expect($user?->support_document_path)->not->toBeNull();
     Storage::disk('local')->assertExists($user?->support_document_path);
+    Notification::assertSentTo($user, EmailVerificationOtp::class);
 });
 
 test('employer registration page can be rendered', function () {
@@ -150,6 +161,7 @@ test('employer registration requires company information and support document', 
 });
 
 test('employers can register with a support document', function () {
+    Notification::fake();
     Storage::fake('local');
 
     $response = $this->post(route('register.store'), [
@@ -163,15 +175,17 @@ test('employers can register with a support document', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login', absolute: false));
-    $response->assertSessionHas('status', 'Thank you for registering. The admin will review your registration.');
+    $response->assertRedirect(route('verification.otp.show', absolute: false));
+    $response->assertSessionHas('status', 'We sent a verification code to your email.');
 
     $user = User::where('email', 'employer@example.com')->first();
 
     expect($user)->not->toBeNull();
+    $this->assertAuthenticatedAs($user);
     expect($user?->role)->toBe(UserRole::Employer);
     expect($user?->company_name)->toBe('Acme Sdn Bhd');
+    expect($user?->email_verified_at)->toBeNull();
     expect($user?->support_document_path)->not->toBeNull();
     Storage::disk('local')->assertExists($user?->support_document_path);
+    Notification::assertSentTo($user, EmailVerificationOtp::class);
 });

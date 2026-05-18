@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, BriefcaseBusiness, MapPin, Wallet } from 'lucide-vue-next';
+import {
+    ArrowLeft,
+    BriefcaseBusiness,
+    CalendarDays,
+    MapPin,
+    Wallet,
+} from 'lucide-vue-next';
 
 type Posting = {
     id: number;
@@ -59,12 +65,28 @@ const mapUrl = () => {
     return null;
 };
 
-const formatExpiresAt = (value: Posting['expires_at']) => {
+const formatPostedAt = (value: Posting['created_at']) => {
     if (!value) {
-        return 'Active listing';
+        return 'Recently posted';
     }
 
-    return `Expires on ${new Date(value).toLocaleDateString()}`;
+    const date = new Date(value);
+    const diffMs = Date.now() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays <= 0) {
+        return 'Posted today';
+    }
+
+    if (diffDays === 1) {
+        return 'Posted 1 day ago';
+    }
+
+    if (diffDays < 30) {
+        return `Posted ${diffDays} days ago`;
+    }
+
+    return `Posted on ${date.toLocaleDateString()}`;
 };
 
 defineOptions({
@@ -206,10 +228,13 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
-                                    Posting validity
+                                    <CalendarDays
+                                        class="size-3.5 text-primary"
+                                    />
+                                    Posted
                                 </p>
                                 <p class="font-medium text-foreground">
-                                    {{ formatExpiresAt(posting.expires_at) }}
+                                    {{ formatPostedAt(posting.created_at) }}
                                 </p>
                             </div>
                         </div>
