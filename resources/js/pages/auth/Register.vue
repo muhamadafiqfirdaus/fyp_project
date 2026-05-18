@@ -131,7 +131,7 @@ defineOptions({
                             <span
                                 class="mt-1 block text-xs text-muted-foreground"
                             >
-                                Register with student proof
+                                Register with student email
                             </span>
                         </span>
                     </button>
@@ -261,24 +261,6 @@ defineOptions({
             >
                 Alumni must provide either National ID or Passport number.
             </p>
-
-            <div v-if="selectedRole === 'student'" class="grid gap-2">
-                <Label for="support_document"
-                    >Student card / support document</Label
-                >
-                <Input
-                    id="support_document"
-                    type="file"
-                    :required="selectedRole === 'student'"
-                    name="support_document"
-                    accept=".pdf,.jpg,.jpeg,.png"
-                />
-                <p class="text-xs text-muted-foreground">
-                    Upload your student card or official student proof
-                    (PDF/JPG/PNG, max 5MB).
-                </p>
-                <InputError :message="errors.support_document" />
-            </div>
 
             <div class="grid gap-3 sm:grid-cols-2">
                 <div class="grid gap-2">

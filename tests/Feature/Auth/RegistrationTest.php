@@ -90,7 +90,6 @@ test('student registration requires MMU student email', function () {
         'last_name' => 'User',
         'email' => 'student@gmail.com',
         'role' => UserRole::Student->value,
-        'support_document' => UploadedFile::fake()->create('student-card.jpg', 300, 'image/jpeg'),
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
@@ -99,30 +98,14 @@ test('student registration requires MMU student email', function () {
     $response->assertSessionHasErrors('email');
 });
 
-test('student registration requires support document', function () {
-    $response = $this->from(route('register'))->post(route('register.store'), [
-        'first_name' => 'Student',
-        'last_name' => 'NoDocument',
-        'email' => '123456@student.mmu.edu.my',
-        'role' => UserRole::Student->value,
-        'password' => 'password',
-        'password_confirmation' => 'password',
-    ]);
-
-    $response->assertRedirect(route('register'));
-    $response->assertSessionHasErrors('support_document');
-});
-
-test('student can register with support document', function () {
+test('student can register without support document and admin approval', function () {
     Notification::fake();
-    Storage::fake('local');
 
     $response = $this->post(route('register.store'), [
         'first_name' => 'Student',
         'last_name' => 'Verified',
         'email' => '123456@student.mmu.edu.my',
         'role' => UserRole::Student->value,
-        'support_document' => UploadedFile::fake()->create('student-card.jpg', 300, 'image/jpeg'),
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
@@ -133,10 +116,9 @@ test('student can register with support document', function () {
     expect($user)->not->toBeNull();
     $this->assertAuthenticatedAs($user);
     expect($user?->role)->toBe(UserRole::Student);
-    expect($user?->status)->toBe(UserStatus::Pending);
+    expect($user?->status)->toBe(UserStatus::Active);
     expect($user?->email_verified_at)->toBeNull();
-    expect($user?->support_document_path)->not->toBeNull();
-    Storage::disk('local')->assertExists($user?->support_document_path);
+    expect($user?->support_document_path)->toBeNull();
     Notification::assertSentTo($user, EmailVerificationOtp::class);
 });
 

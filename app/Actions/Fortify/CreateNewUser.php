@@ -76,10 +76,7 @@ class CreateNewUser implements CreatesNewUsers
                 'file',
                 'mimes:pdf,jpg,jpeg,png',
                 'max:5120',
-                Rule::requiredIf(fn (): bool => in_array($input['role'] ?? null, [
-                    UserRole::Student->value,
-                    UserRole::Employer->value,
-                ], true)),
+                Rule::requiredIf(fn (): bool => ($input['role'] ?? null) === UserRole::Employer->value),
             ],
         ])->validate();
 
@@ -98,7 +95,9 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $validated['email'],
             'password' => $validated['password'],
             'role' => $validated['role'],
-            'status' => UserStatus::Pending->value,
+            'status' => $validated['role'] === UserRole::Student->value
+                ? UserStatus::Active->value
+                : UserStatus::Pending->value,
             'graduation_year' => $validated['graduation_year'] ?? null,
             'national_id' => $validated['national_id'] ?? null,
             'passport_number' => $validated['passport_number'] ?? null,
