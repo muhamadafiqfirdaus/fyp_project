@@ -117,6 +117,7 @@ class HandleInertiaRequests extends Middleware
             'current_company' => $profile->current_company,
             'job_title' => $profile->job_title,
             'industry' => $profile->industry,
+            'skills' => $this->profileSkills($profile->skills),
             'location' => $profile->location,
             'bio' => $profile->bio,
             'linkedin_url' => $profile->linkedin_url,
@@ -152,5 +153,20 @@ class HandleInertiaRequests extends Middleware
         return $profilePhotoPath
             ? Storage::disk('public')->url($profilePhotoPath)
             : null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function profileSkills(mixed $skills): array
+    {
+        if (! is_array($skills)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $skills,
+            fn (mixed $skill): bool => is_string($skill) && trim($skill) !== ''
+        ));
     }
 }

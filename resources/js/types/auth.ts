@@ -32,6 +32,7 @@ export type User = {
         current_company?: string | null;
         job_title?: string | null;
         industry?: string | null;
+        skills?: string[];
         location?: string | null;
         bio?: string | null;
         linkedin_url?: string | null;

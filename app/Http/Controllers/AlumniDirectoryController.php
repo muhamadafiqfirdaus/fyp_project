@@ -22,7 +22,6 @@ class AlumniDirectoryController extends Controller
             'search' => trim((string) $request->string('search')),
             'faculty' => trim((string) $request->string('faculty')),
             'year' => trim((string) $request->string('year')),
-            'mentorship' => trim((string) $request->string('mentorship')),
         ];
 
         $query = User::query()
@@ -31,20 +30,25 @@ class AlumniDirectoryController extends Controller
             ->with('alumniProfile');
 
         $hasMentorshipColumn = Schema::hasColumn('alumni_profiles', 'is_open_to_mentorship');
+        $hasSkillsColumn = Schema::hasColumn('alumni_profiles', 'skills');
 
         if ($filters['search'] !== '') {
             $search = $filters['search'];
 
-            $query->where(function ($builder) use ($search): void {
+            $query->where(function ($builder) use ($hasSkillsColumn, $search): void {
                 $builder
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('first_name', 'like', "%{$search}%")
                     ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhereHas('alumniProfile', function ($profileQuery) use ($search): void {
+                    ->orWhereHas('alumniProfile', function ($profileQuery) use ($hasSkillsColumn, $search): void {
                         $profileQuery
                             ->where('current_company', 'like', "%{$search}%")
                             ->orWhere('company', 'like', "%{$search}%")
                             ->orWhere('industry', 'like', "%{$search}%");
+
+                        if ($hasSkillsColumn) {
+                            $profileQuery->orWhere('skills', 'like', "%{$search}%");
+                        }
                     });
             });
         }
@@ -69,12 +73,6 @@ class AlumniDirectoryController extends Controller
             }
         }
 
-        if ($filters['mentorship'] === '1' && $hasMentorshipColumn) {
-            $query->whereHas('alumniProfile', function ($profileQuery): void {
-                $profileQuery->where('is_open_to_mentorship', true);
-            });
-        }
-
         $alumni = $query
             ->orderBy('name')
             ->paginate(9)
@@ -97,9 +95,12 @@ class AlumniDirectoryController extends Controller
                 'last_name' => $alumniUser->last_name,
                 'faculty' => $profile?->faculty,
                 'industry' => $profile?->industry,
+                'skills' => $this->profileSkills($profile?->skills),
+                'location' => $profile?->location,
                 'job_title' => $profile?->job_title,
                 'company' => $profile?->current_company ?? $profile?->company,
                 'graduation_year' => $graduationYear,
+                'bio' => $profile?->bio,
                 'is_open_to_mentorship' => $hasMentorshipColumn
                     ? (bool) ($profile?->is_open_to_mentorship ?? false)
                     : true,
@@ -162,6 +163,7 @@ class AlumniDirectoryController extends Controller
                 'graduation_year' => $graduationYear,
                 'faculty' => $profile?->faculty,
                 'industry' => $profile?->industry,
+                'skills' => $this->profileSkills($profile?->skills),
                 'location' => $profile?->location,
                 'job_title' => $profile?->job_title,
                 'company' => $profile?->current_company ?? $profile?->company,
@@ -178,5 +180,20 @@ class AlumniDirectoryController extends Controller
                     : null,
             ],
         ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function profileSkills(mixed $skills): array
+    {
+        if (! is_array($skills)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $skills,
+            fn (mixed $skill): bool => is_string($skill) && trim($skill) !== ''
+        ));
     }
 }

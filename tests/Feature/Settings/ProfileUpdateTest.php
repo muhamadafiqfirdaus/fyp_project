@@ -240,6 +240,7 @@ test('alumni profile update stores role-specific details', function () {
             'alumni_industry' => 'Technology',
             'alumni_location' => 'Cyberjaya',
             'alumni_linkedin_url' => 'linkedin.com/in/alumni-user',
+            'alumni_skills' => ['Laravel', 'Vue', 'Laravel', 'Data Analysis'],
             'alumni_open_to_mentorship' => '1',
             'profile_photo' => UploadedFile::fake()->image('alumni.png', 120, 120),
         ]);
@@ -259,6 +260,7 @@ test('alumni profile update stores role-specific details', function () {
     expect($profile?->industry)->toBe('Technology');
     expect($profile?->location)->toBe('Cyberjaya');
     expect($profile?->linkedin_url)->toBe('https://linkedin.com/in/alumni-user');
+    expect($profile?->skills)->toBe(['Laravel', 'Vue', 'Data Analysis']);
     expect((bool) $profile?->is_open_to_mentorship)->toBeTrue();
     expect($profile?->profile_photo_path)->not->toBeNull();
     Storage::disk('public')->assertExists($profile?->profile_photo_path);
@@ -290,6 +292,42 @@ test('alumni profile update stores role-specific details', function () {
             ->where('action', 'profile_completed')
             ->count()
     )->toBe(1);
+});
+
+test('alumni profile skills are limited to 10 items', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'first_name' => 'Skill',
+        'last_name' => 'Limit',
+        'graduation_year' => 2020,
+    ]);
+
+    $response = $this
+        ->actingAs($alumni)
+        ->from(route('profile.edit'))
+        ->patch(route('profile.update'), [
+            'first_name' => 'Skill',
+            'last_name' => 'Limit',
+            'email' => $alumni->email,
+            'graduation_year' => 2020,
+            'alumni_skills' => [
+                'Skill 1',
+                'Skill 2',
+                'Skill 3',
+                'Skill 4',
+                'Skill 5',
+                'Skill 6',
+                'Skill 7',
+                'Skill 8',
+                'Skill 9',
+                'Skill 10',
+                'Skill 11',
+            ],
+        ]);
+
+    $response
+        ->assertRedirect(route('profile.edit'))
+        ->assertSessionHasErrors('alumni_skills');
 });
 
 test('employer can upload verification document from profile settings', function () {

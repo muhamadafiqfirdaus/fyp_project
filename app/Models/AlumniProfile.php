@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'company',
     'job_title',
     'industry',
+    'skills',
     'location',
     'faculty',
     'grad_year',
@@ -27,6 +28,13 @@ class AlumniProfile extends Model
     protected $keyType = 'int';
 
     public $incrementing = true;
+
+    protected function casts(): array
+    {
+        return [
+            'skills' => 'array',
+        ];
+    }
 
     /**
      * Get the user who owns the profile.

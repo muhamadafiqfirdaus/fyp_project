@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
@@ -23,6 +24,12 @@ class ProfileUpdateRequest extends FormRequest
             'alumni_linkedin_url' => $this->normalizeHttpUrl($this->input('alumni_linkedin_url')),
             'employer_website' => $this->normalizeHttpUrl($this->input('employer_website')),
         ], fn (mixed $value): bool => $value !== null));
+
+        if (($this->user()?->role?->value ?? $this->user()?->role) === UserRole::Alumni->value) {
+            $this->merge([
+                'alumni_skills' => $this->normalizeSkills($this->input('alumni_skills', [])),
+            ]);
+        }
     }
 
     /**
@@ -68,6 +75,8 @@ class ProfileUpdateRequest extends FormRequest
             'alumni_bio' => ['nullable', 'string', 'max:2000'],
             'alumni_linkedin_url' => ['nullable', 'url', 'max:255'],
             'alumni_open_to_mentorship' => ['nullable', 'boolean'],
+            'alumni_skills' => ['nullable', 'array', 'max:10'],
+            'alumni_skills.*' => ['string', 'max:50'],
 
             'employer_website' => ['nullable', 'url', 'max:255'],
             'employer_industry' => ['nullable', 'string', 'max:255'],
@@ -124,5 +133,38 @@ class ProfileUpdateRequest extends FormRequest
         }
 
         return 'https://'.$trimmed;
+    }
+
+    /**
+     * Normalize alumni skills by trimming, dropping blanks, and de-duplicating.
+     *
+     * @return list<string>
+     */
+    private function normalizeSkills(mixed $value): array
+    {
+        $skills = is_array($value) ? $value : [$value];
+        $normalized = [];
+        $seen = [];
+
+        foreach ($skills as $skill) {
+            if (! is_string($skill)) {
+                continue;
+            }
+
+            $trimmed = trim($skill);
+            if ($trimmed === '') {
+                continue;
+            }
+
+            $key = Str::lower($trimmed);
+            if (isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $normalized[] = $trimmed;
+        }
+
+        return $normalized;
     }
 }
