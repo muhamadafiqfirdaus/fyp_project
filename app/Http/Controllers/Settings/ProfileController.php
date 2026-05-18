@@ -63,6 +63,7 @@ class ProfileController extends Controller
                 'alumni_bio' => $alumniProfile?->bio,
                 'alumni_linkedin_url' => $alumniProfile?->linkedin_url,
                 'alumni_open_to_mentorship' => (bool) ($alumniProfile?->is_open_to_mentorship ?? false),
+                'alumni_skills' => $this->profileSkills($alumniProfile?->skills),
 
                 'employer_website' => $employerProfile?->company_website,
                 'employer_industry' => $employerProfile?->industry,
@@ -148,6 +149,7 @@ class ProfileController extends Controller
                 'location' => $validated['alumni_location'] ?? null,
                 'bio' => $validated['alumni_bio'] ?? null,
                 'linkedin_url' => $validated['alumni_linkedin_url'] ?? null,
+                'skills' => $validated['alumni_skills'] ?? [],
             ]);
 
             if ($hasMentorshipColumn) {
@@ -254,5 +256,20 @@ class ProfileController extends Controller
         }
 
         return Storage::disk('public')->url($profilePhotoPath);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function profileSkills(mixed $skills): array
+    {
+        if (! is_array($skills)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $skills,
+            fn (mixed $skill): bool => is_string($skill) && trim($skill) !== ''
+        ));
     }
 }

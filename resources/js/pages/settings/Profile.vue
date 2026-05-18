@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, usePage } from '@inertiajs/vue3';
-import { Check, Circle } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { Check, Circle, Plus, X } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
@@ -27,6 +27,7 @@ type RoleProfile = {
     alumni_bio?: string | null;
     alumni_linkedin_url?: string | null;
     alumni_open_to_mentorship?: boolean;
+    alumni_skills?: string[];
     employer_website?: string | null;
     employer_industry?: string | null;
     employer_company_size?: string | null;
@@ -69,6 +70,37 @@ const user = computed(() => page.props.auth.user);
 const completionLabel = computed(() =>
     props.profileCompletion.complete ? 'Complete' : 'Incomplete',
 );
+const alumniSkills = ref<string[]>([
+    ...(props.roleProfile.alumni_skills ?? []),
+]);
+const alumniSkillInput = ref('');
+const canAddAlumniSkill = computed(() => alumniSkills.value.length < 10);
+
+const addAlumniSkill = () => {
+    if (!canAddAlumniSkill.value) {
+        return;
+    }
+
+    const skill = alumniSkillInput.value.trim();
+
+    if (skill === '') {
+        return;
+    }
+
+    const alreadyExists = alumniSkills.value.some(
+        (item) => item.toLowerCase() === skill.toLowerCase(),
+    );
+
+    if (!alreadyExists) {
+        alumniSkills.value.push(skill);
+    }
+
+    alumniSkillInput.value = '';
+};
+
+const removeAlumniSkill = (skill: string) => {
+    alumniSkills.value = alumniSkills.value.filter((item) => item !== skill);
+};
 </script>
 
 <template>
@@ -386,6 +418,78 @@ const completionLabel = computed(() =>
                             placeholder="Share your experience and interests"
                         />
                         <InputError class="mt-2" :message="errors.alumni_bio" />
+                    </div>
+
+                    <div class="grid gap-3">
+                        <div>
+                            <Label for="alumni_skill_input">Skills</Label>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                Add up to 10 short skills shown in the alumni
+                                directory.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 sm:flex-row">
+                            <Input
+                                id="alumni_skill_input"
+                                v-model="alumniSkillInput"
+                                maxlength="50"
+                                placeholder="e.g. Data Analysis"
+                                :disabled="!canAddAlumniSkill"
+                                @keydown.enter.prevent="addAlumniSkill"
+                            />
+                            <Button
+                                type="button"
+                                class="shrink-0 gap-2"
+                                :disabled="!canAddAlumniSkill"
+                                @click="addAlumniSkill"
+                            >
+                                <Plus class="size-4" />
+                                Add skill
+                            </Button>
+                        </div>
+
+                        <div
+                            v-if="alumniSkills.length"
+                            class="flex flex-wrap gap-2"
+                        >
+                            <span
+                                v-for="skill in alumniSkills"
+                                :key="skill"
+                                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-sm font-medium"
+                            >
+                                {{ skill }}
+                                <button
+                                    type="button"
+                                    class="text-muted-foreground hover:text-foreground"
+                                    :aria-label="`Remove ${skill}`"
+                                    @click="removeAlumniSkill(skill)"
+                                >
+                                    <X class="size-3.5" />
+                                </button>
+                                <input
+                                    type="hidden"
+                                    name="alumni_skills[]"
+                                    :value="skill"
+                                />
+                            </span>
+                        </div>
+                        <input
+                            v-else
+                            type="hidden"
+                            name="alumni_skills[]"
+                            value=""
+                        />
+                        <p class="text-xs text-muted-foreground">
+                            {{ alumniSkills.length }} of 10 skills added.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="
+                                errors.alumni_skills ||
+                                errors['alumni_skills.0']
+                            "
+                        />
                     </div>
                 </div>
 

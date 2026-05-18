@@ -55,7 +55,7 @@ const clearFilters = () => {
                     <Input
                         id="search"
                         v-model="form.search"
-                        placeholder="Name, company, industry"
+                        placeholder="Name, company, industry, or skill"
                     />
                 </div>
 

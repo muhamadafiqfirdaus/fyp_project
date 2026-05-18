@@ -17,6 +17,7 @@ defineProps<{
         graduation_year: number | null;
         faculty: string | null;
         industry: string | null;
+        skills: string[];
         location: string | null;
         job_title: string | null;
         company: string | null;
@@ -148,6 +149,19 @@ defineProps<{
             </div>
 
             <div class="pt-6">
+                <div v-if="alumni.skills.length" class="mb-6">
+                    <h2 class="text-base font-semibold">Skills</h2>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <span
+                            v-for="skill in alumni.skills"
+                            :key="skill"
+                            class="rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
+                        >
+                            {{ skill }}
+                        </span>
+                    </div>
+                </div>
+
                 <div>
                     <h2 class="text-base font-semibold">Bio</h2>
                     <p

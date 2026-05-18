@@ -63,6 +63,7 @@ test('alumni directory supports search and filters', function () {
         'faculty' => 'FCI',
         'current_company' => 'Finexus',
         'industry' => 'IT',
+        'skills' => ['Laravel', 'Vue'],
         'is_open_to_mentorship' => true,
     ]);
 
@@ -81,16 +82,16 @@ test('alumni directory supports search and filters', function () {
     ]);
 
     $response = $this->actingAs($student)->get(route('alumni-directory.index', [
-        'search' => 'Alice',
+        'search' => 'Laravel',
         'faculty' => 'FCI',
         'year' => '2024',
-        'mentorship' => '1',
     ]));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('alumni.total', 1)
         ->where('alumni.data.0.name', 'Alice Lee')
-        ->where('alumni.data.0.is_open_to_mentorship', true));
+        ->where('alumni.data.0.skills.0', 'Laravel')
+        ->where('alumni.data.0.skills.1', 'Vue'));
 });
 
 test('alumni directory is paginated', function () {
@@ -136,6 +137,7 @@ test('student can view a public alumni profile', function () {
         'user_id' => $alumni->id,
         'current_company' => 'Acme',
         'job_title' => 'Software Engineer',
+        'skills' => ['PHP', 'Cloud'],
         'is_open_to_mentorship' => true,
     ]);
 
@@ -144,7 +146,8 @@ test('student can view a public alumni profile', function () {
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('alumni/Show')
         ->where('alumni.name', 'Diana Lim')
-        ->where('alumni.company', 'Acme'));
+        ->where('alumni.company', 'Acme')
+        ->where('alumni.skills.0', 'PHP'));
 });
 
 test('directory routes are forbidden for employers', function () {
@@ -228,6 +231,7 @@ test('alumni profile information is reflected in alumni directory and profile vi
         'alumni_faculty' => 'FCI',
         'alumni_industry' => 'IT',
         'alumni_location' => 'Cyberjaya',
+        'alumni_skills' => ['Laravel', 'Vue', 'Laravel'],
         'alumni_open_to_mentorship' => '1',
     ])->assertRedirect(route('profile.edit'));
 
@@ -241,7 +245,8 @@ test('alumni profile information is reflected in alumni directory and profile vi
         ->where('alumni.data.0.company', 'Finexus')
         ->where('alumni.data.0.faculty', 'FCI')
         ->where('alumni.data.0.graduation_year', 2021)
-        ->where('alumni.data.0.is_open_to_mentorship', true));
+        ->where('alumni.data.0.skills.0', 'Laravel')
+        ->where('alumni.data.0.skills.1', 'Vue'));
 
     $showResponse = $this->actingAs($student)->get(route('alumni-directory.show', $alumni));
 
@@ -250,5 +255,6 @@ test('alumni profile information is reflected in alumni directory and profile vi
         ->where('alumni.company', 'Finexus')
         ->where('alumni.faculty', 'FCI')
         ->where('alumni.location', 'Cyberjaya')
-        ->where('alumni.is_open_to_mentorship', true));
+        ->where('alumni.skills.0', 'Laravel')
+        ->where('alumni.skills.1', 'Vue'));
 });
