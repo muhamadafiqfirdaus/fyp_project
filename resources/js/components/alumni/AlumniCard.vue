@@ -37,6 +37,8 @@ const initials = computed(() =>
         .map((part) => part.charAt(0).toUpperCase())
         .join(''),
 );
+
+const previewSkills = computed(() => props.alumni.skills.slice(0, 3));
 </script>
 
 <template>
@@ -132,6 +134,19 @@ const initials = computed(() =>
                             }}</span>
                         </span>
                     </p>
+                </div>
+            </div>
+
+            <div v-if="previewSkills.length" class="space-y-2 pb-4">
+                <p class="text-xs font-medium text-muted-foreground">Skills</p>
+                <div class="flex flex-wrap gap-2">
+                    <span
+                        v-for="skill in previewSkills"
+                        :key="skill"
+                        class="rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
+                    >
+                        {{ skill }}
+                    </span>
                 </div>
             </div>
         </button>
