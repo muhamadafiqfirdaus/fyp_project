@@ -76,6 +76,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Get direct conversation participant records for this user.
+     */
+    public function conversationParticipants(): HasMany
+    {
+        return $this->hasMany(ConversationParticipant::class);
+    }
+
+    /**
+     * Get direct messages sent by this user.
+     */
+    public function directMessages(): HasMany
+    {
+        return $this->hasMany(DirectMessage::class, 'sender_id');
+    }
+
+    /**
      * Get events created by this user.
      */
     public function createdEvents(): HasMany

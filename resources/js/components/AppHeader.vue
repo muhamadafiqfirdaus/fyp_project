@@ -5,6 +5,7 @@ import {
     CalendarDays,
     ChartNoAxesColumn,
     ChevronDown,
+    Inbox,
     LayoutGrid,
     Menu,
     MessageCircle,
@@ -91,6 +92,18 @@ const navItems = computed<NavItem[]>(() => {
                 icon: CalendarDays,
             },
         );
+    }
+
+    if (
+        user.value.role === 'student' ||
+        user.value.role === 'alumni' ||
+        user.value.role === 'employer'
+    ) {
+        items.push({
+            title: 'Messages',
+            href: '/messages',
+            icon: Inbox,
+        });
     }
 
     if (user.value.role === 'employer' || user.value.role === 'alumni') {

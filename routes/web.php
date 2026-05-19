@@ -8,6 +8,7 @@ use App\Http\Controllers\Alumni\EngagementController as AlumniEngagementControll
 use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DirectMessageController;
 use App\Http\Controllers\Employer\PostingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\MentorshipController;
@@ -30,6 +31,14 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'email.verified', 'status:active'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+});
+
+Route::middleware(['auth', 'email.verified', 'status:active', 'role:student,alumni,employer'])->group(function () {
+    Route::get('messages', [DirectMessageController::class, 'index'])->name('messages.index');
+    Route::post('messages/start', [DirectMessageController::class, 'start'])->name('messages.start');
+    Route::get('messages/{conversation}', [DirectMessageController::class, 'show'])->name('messages.show');
+    Route::post('messages/{conversation}', [DirectMessageController::class, 'store'])->name('messages.store');
+    Route::get('messages/{conversation}/attachments/{message}', [DirectMessageController::class, 'downloadAttachment'])->name('messages.attachments.show');
 });
 
 Route::middleware(['auth', 'email.verified', 'status:active', 'role:student,alumni'])->group(function () {
