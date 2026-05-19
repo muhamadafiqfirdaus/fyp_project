@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\PointsLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AlumniEngagementService
 {
@@ -77,6 +79,51 @@ class AlumniEngagementService
             'leaderboard' => $this->leaderboard(),
             'current_user_rank' => $this->rankFor($user),
         ];
+    }
+
+    /**
+     * Build the student-facing alumni engagement leaderboard.
+     *
+     * @return array<int,array{id:int|null,name:string,company:string|null,job_title:string|null,profile_photo_url:string|null,total_points:int,rank:int,show_url:string|null}>
+     */
+    public function studentLeaderboard(int $limit = 5): array
+    {
+        return $this->alumniPointsQuery()
+            ->whereHas('user', function (Builder $query): void {
+                $query->where('status', UserStatus::Active->value);
+            })
+            ->select('user_id')
+            ->selectRaw('SUM(points) as total_points')
+            ->with([
+                'user:id,name,role,status',
+                'user.alumniProfile:profile_id,user_id,current_company,company,job_title,profile_photo_path',
+            ])
+            ->groupBy('user_id')
+            ->orderByDesc(DB::raw('SUM(points)'))
+            ->limit($limit)
+            ->get()
+            ->values()
+            ->map(function (PointsLog $pointsLog, int $index): array {
+                $user = $pointsLog->user;
+                $profile = $user?->alumniProfile;
+                $profilePhotoPath = $profile?->profile_photo_path;
+
+                return [
+                    'id' => $user?->id,
+                    'name' => $user?->name ?? 'Deleted user',
+                    'company' => $profile?->current_company ?? $profile?->company,
+                    'job_title' => $profile?->job_title,
+                    'profile_photo_url' => $profilePhotoPath
+                        ? Storage::disk('public')->url($profilePhotoPath)
+                        : null,
+                    'total_points' => (int) $pointsLog->total_points,
+                    'rank' => $index + 1,
+                    'show_url' => $user === null
+                        ? null
+                        : route('alumni-directory.show', $user),
+                ];
+            })
+            ->all();
     }
 
     /**

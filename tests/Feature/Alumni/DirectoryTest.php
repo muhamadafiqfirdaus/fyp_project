@@ -94,6 +94,87 @@ test('alumni directory supports search and filters', function () {
         ->where('alumni.data.0.skills.1', 'Vue'));
 });
 
+test('student can view top engaged alumni in the directory', function () {
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $topAlumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'name' => 'Aina Rahman',
+    ]);
+    AlumniProfile::query()->create([
+        'user_id' => $topAlumni->id,
+        'current_company' => 'Data Lab',
+        'job_title' => 'Product Engineer',
+    ]);
+
+    $secondAlumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'name' => 'Afiq Zahid',
+    ]);
+    AlumniProfile::query()->create([
+        'user_id' => $secondAlumni->id,
+        'current_company' => 'Nexus Digital',
+        'job_title' => 'Software Engineer',
+    ]);
+
+    $inactiveAlumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Pending->value,
+        'name' => 'Hidden Alumni',
+    ]);
+
+    PointsLog::query()->create([
+        'user_id' => $topAlumni->id,
+        'points' => 75,
+        'action' => 'mentorship_completed',
+        'context_key' => 'mentorship-top',
+        'awarded_on' => now()->toDateString(),
+        'description' => 'Student confirmed completed mentorship',
+    ]);
+    PointsLog::query()->create([
+        'user_id' => $secondAlumni->id,
+        'points' => 40,
+        'action' => 'posting_approved',
+        'context_key' => 'posting-second',
+        'awarded_on' => now()->toDateString(),
+        'description' => 'Approved job posting',
+    ]);
+    PointsLog::query()->create([
+        'user_id' => $inactiveAlumni->id,
+        'points' => 500,
+        'action' => 'inactive_bonus',
+        'context_key' => 'inactive',
+        'awarded_on' => now()->toDateString(),
+        'description' => 'Inactive alumni should not appear.',
+    ]);
+    PointsLog::query()->create([
+        'user_id' => $student->id,
+        'points' => 600,
+        'action' => 'student_bonus',
+        'context_key' => 'student',
+        'awarded_on' => now()->toDateString(),
+        'description' => 'Student points should not count.',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('alumni-directory.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('topEngagedAlumni', 2)
+        ->where('topEngagedAlumni.0.name', 'Aina Rahman')
+        ->where('topEngagedAlumni.0.company', 'Data Lab')
+        ->where('topEngagedAlumni.0.job_title', 'Product Engineer')
+        ->where('topEngagedAlumni.0.total_points', 75)
+        ->where('topEngagedAlumni.0.rank', 1)
+        ->where('topEngagedAlumni.1.name', 'Afiq Zahid')
+        ->where('topEngagedAlumni.1.total_points', 40)
+        ->where('topEngagedAlumni.1.rank', 2));
+});
+
 test('alumni directory is paginated', function () {
     $alumniViewer = User::factory()->create([
         'role' => UserRole::Alumni->value,

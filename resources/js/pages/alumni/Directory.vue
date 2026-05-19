@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Building2, Factory, GraduationCap, MapPin } from 'lucide-vue-next';
+import {
+    Building2,
+    Factory,
+    GraduationCap,
+    MapPin,
+    Trophy,
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import AlumniCard from '@/components/alumni/AlumniCard.vue';
 import SearchFilters from '@/components/alumni/SearchFilters.vue';
@@ -29,6 +35,17 @@ type AlumniItem = {
     show_url: string;
 };
 
+type TopEngagedAlumni = {
+    id: number | null;
+    name: string;
+    company: string | null;
+    job_title: string | null;
+    profile_photo_url: string | null;
+    total_points: number;
+    rank: number;
+    show_url: string | null;
+};
+
 defineProps<{
     alumni: {
         data: AlumniItem[];
@@ -44,6 +61,7 @@ defineProps<{
         faculty: string;
         year: string;
     };
+    topEngagedAlumni: TopEngagedAlumni[];
 }>();
 
 const selectedAlumni = ref<AlumniItem | null>(null);
@@ -56,6 +74,13 @@ const selectedInitials = computed(() =>
         .map((part) => part.charAt(0).toUpperCase())
         .join(''),
 );
+
+const initialsFor = (name: string) =>
+    name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
 
 const openPreview = (alumni: AlumniItem) => {
     selectedAlumni.value = alumni;
@@ -119,6 +144,85 @@ defineOptions({
                 {{ alumni.total }} alumni found
             </p>
         </div>
+
+        <section
+            v-if="topEngagedAlumni.length"
+            class="rounded-lg border border-border bg-card p-4 shadow-sm"
+        >
+            <div
+                class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
+            >
+                <div>
+                    <div class="flex items-center gap-2">
+                        <Trophy class="size-5 text-primary" />
+                        <h2 class="text-base font-semibold">
+                            Most engaged alumni
+                        </h2>
+                    </div>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        Alumni who actively mentor, share opportunities, and
+                        contribute to the platform.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 grid gap-3 lg:grid-cols-5">
+                <article
+                    v-for="item in topEngagedAlumni"
+                    :key="item.id ?? item.name"
+                    class="flex min-w-0 flex-col gap-3 rounded-lg border border-border/80 p-3"
+                >
+                    <div class="flex items-start gap-3">
+                        <div
+                            class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+                        >
+                            #{{ item.rank }}
+                        </div>
+                        <div
+                            class="h-12 w-12 shrink-0 overflow-hidden rounded-md border bg-secondary"
+                        >
+                            <img
+                                v-if="item.profile_photo_url"
+                                :src="item.profile_photo_url"
+                                alt="Alumni profile photo"
+                                class="h-full w-full object-cover"
+                            />
+                            <div
+                                v-else
+                                class="flex h-full w-full items-center justify-center text-sm font-semibold text-secondary-foreground"
+                            >
+                                {{ initialsFor(item.name) || 'A' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold">
+                            {{ item.name }}
+                        </p>
+                        <p class="mt-1 truncate text-xs text-muted-foreground">
+                            {{ item.job_title || 'Job title not set' }}
+                        </p>
+                        <p class="mt-1 truncate text-xs text-muted-foreground">
+                            {{ item.company || 'Company not set' }}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm font-semibold text-primary">
+                            {{ item.total_points }} pts
+                        </p>
+                        <Link
+                            v-if="item.show_url"
+                            :href="item.show_url"
+                            class="inline-flex h-8 items-center justify-center rounded-md border border-border px-2.5 text-xs font-medium"
+                        >
+                            View
+                        </Link>
+                    </div>
+                </article>
+            </div>
+        </section>
 
         <SearchFilters :initial-filters="filters" @apply="applyFilters" />
 
