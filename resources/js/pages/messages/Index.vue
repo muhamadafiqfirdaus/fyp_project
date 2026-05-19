@@ -564,7 +564,7 @@ defineOptions({
                     </div>
 
                     <form
-                        class="shrink-0 border-t bg-card p-4"
+                        class="shrink-0 border-t bg-card p-2.5"
                         @submit.prevent="submit"
                     >
                         <div
@@ -596,8 +596,8 @@ defineOptions({
                         <div class="flex items-end gap-2">
                             <textarea
                                 v-model="form.body"
-                                rows="3"
-                                class="min-h-20 w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/50"
+                                rows="2"
+                                class="min-h-12 w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/50"
                                 placeholder="Write a message..."
                             />
                             <input

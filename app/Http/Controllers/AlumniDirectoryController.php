@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Services\AlumniEngagementService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ class AlumniDirectoryController extends Controller
     /**
      * Display alumni directory with search and filters.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, AlumniEngagementService $engagementService): Response
     {
         $filters = [
             'search' => trim((string) $request->string('search')),
@@ -120,6 +121,7 @@ class AlumniDirectoryController extends Controller
                 'next_page_url' => $alumni->nextPageUrl(),
             ],
             'filters' => $filters,
+            'topEngagedAlumni' => $engagementService->studentLeaderboard(),
         ]);
     }
 
