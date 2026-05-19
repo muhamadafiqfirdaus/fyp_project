@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 type RequestUser = {
     id: number | null;
     name: string | null;
+    avatar: string | null;
 };
 
 type MentorshipRequest = {
@@ -39,6 +40,12 @@ const displayName = computed(() =>
 
 const displayLabel = computed(() =>
     props.role === 'student' ? 'Mentor' : 'Student',
+);
+
+const displayAvatar = computed(() =>
+    props.role === 'student'
+        ? props.item.alumni.avatar
+        : props.item.student.avatar,
 );
 
 const initials = computed(() =>
@@ -90,9 +97,15 @@ const updateStatus = (
         <div class="flex items-start justify-between gap-3">
             <div class="flex min-w-0 items-start gap-3">
                 <div
-                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                    class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-sm font-semibold text-primary"
                 >
-                    {{ initials }}
+                    <img
+                        v-if="displayAvatar"
+                        :src="displayAvatar"
+                        :alt="`${displayName} profile picture`"
+                        class="size-full object-cover"
+                    />
+                    <span v-else>{{ initials }}</span>
                 </div>
                 <div class="min-w-0 space-y-1">
                     <p class="text-xs font-medium text-muted-foreground">

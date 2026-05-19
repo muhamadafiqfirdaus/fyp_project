@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ArrowUpRight,
@@ -8,9 +8,10 @@ import {
     GraduationCap,
     Linkedin,
     MapPin,
+    MessageCircle,
 } from 'lucide-vue-next';
 
-defineProps<{
+const props = defineProps<{
     alumni: {
         id: number;
         name: string;
@@ -28,6 +29,13 @@ defineProps<{
         mentorship_url: string | null;
     };
 }>();
+
+const startMessage = () => {
+    router.post('/messages/start', {
+        context_type: 'alumni',
+        alumni_id: props.alumni.id,
+    });
+};
 </script>
 
 <template>
@@ -82,6 +90,14 @@ defineProps<{
                 </div>
 
                 <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+                        @click="startMessage"
+                    >
+                        <MessageCircle class="size-4" />
+                        Message
+                    </button>
                     <a
                         v-if="alumni.linkedin_url"
                         :href="alumni.linkedin_url"

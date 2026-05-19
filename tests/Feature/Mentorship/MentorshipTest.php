@@ -7,6 +7,8 @@ use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
 use App\Models\PointsLog;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('student and alumni can open mentorship dashboard', function () {
@@ -253,4 +255,118 @@ test('participants can only message active mentorship requests', function () {
         ->assertForbidden();
 
     expect(MentorshipMessage::query()->count())->toBe(2);
+});
+
+test('participants can attach files to mentorship messages', function () {
+    Storage::fake('local');
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $request = MentorshipRequest::query()->create([
+        'student_id' => $student->id,
+        'alumni_id' => $alumni->id,
+        'title' => 'Portfolio review',
+        'request_message' => 'Please review my portfolio.',
+        'status' => 'accepted',
+    ]);
+
+    $this->actingAs($student)
+        ->post(route('mentorship.messages.store', $request), [
+            'message' => 'Here is my resume.',
+            'attachment' => UploadedFile::fake()->create('resume.pdf', 128, 'application/pdf'),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $message = MentorshipMessage::query()->firstOrFail();
+
+    expect($message->attachment_original_name)->toBe('resume.pdf');
+    Storage::disk('local')->assertExists($message->attachment_path);
+
+    $this->actingAs($alumni)
+        ->get(route('mentorship.messages.attachments.show', [$request, $message]))
+        ->assertOk();
+});
+
+test('mentorship images are serialized for inline preview', function () {
+    Storage::fake('local');
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $request = MentorshipRequest::query()->create([
+        'student_id' => $student->id,
+        'alumni_id' => $alumni->id,
+        'title' => 'Diagram review',
+        'request_message' => 'Please review this diagram.',
+        'status' => 'accepted',
+    ]);
+
+    $this->actingAs($student)
+        ->post(route('mentorship.messages.store', $request), [
+            'attachment' => UploadedFile::fake()->create('diagram.png', 64, 'image/png'),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($student)
+        ->get(route('mentorship.messages.show', $request))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('mentorship/Messages')
+            ->where('messages.0.message', '')
+            ->where('messages.0.attachment.name', 'diagram.png')
+            ->where('messages.0.attachment.is_image', true));
+});
+
+test('non participants cannot open mentorship message attachments', function () {
+    Storage::fake('local');
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $outsider = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $request = MentorshipRequest::query()->create([
+        'student_id' => $student->id,
+        'alumni_id' => $alumni->id,
+        'title' => 'Private review',
+        'request_message' => 'Please review this private file.',
+        'status' => 'accepted',
+    ]);
+
+    $this->actingAs($student)
+        ->post(route('mentorship.messages.store', $request), [
+            'attachment' => UploadedFile::fake()->create('notes.txt', 8, 'text/plain'),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $message = MentorshipMessage::query()->firstOrFail();
+
+    $this->actingAs($outsider)
+        ->get(route('mentorship.messages.attachments.show', [$request, $message]))
+        ->assertForbidden();
 });

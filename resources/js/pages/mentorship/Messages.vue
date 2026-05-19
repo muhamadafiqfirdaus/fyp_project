@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, UserRound, UsersRound } from 'lucide-vue-next';
+import { ArrowLeft } from 'lucide-vue-next';
 import MessageThread from '@/components/mentorship/MessageThread.vue';
-import { Badge } from '@/components/ui/badge';
 
 type UserRef = {
     id: number | null;
     name: string | null;
+    avatar: string | null;
 };
 
 type MentorshipRequest = {
@@ -24,11 +24,19 @@ type MentorshipRequest = {
 type MentorshipMessage = {
     id: number;
     message: string;
+    attachment: {
+        name: string;
+        mime_type: string | null;
+        size: number | null;
+        is_image: boolean;
+        is_pdf: boolean;
+        download_url: string;
+    } | null;
     created_at: string | null;
     sender: UserRef;
 };
 
-const props = defineProps<{
+defineProps<{
     request: MentorshipRequest;
     messages: MentorshipMessage[];
     current_user_id: number;
@@ -37,17 +45,13 @@ const props = defineProps<{
 
 const participantName = (name: string | null) => name || '-';
 
-const currentUserRole = () => {
-    if (props.request.student.id === props.current_user_id) {
-        return 'Student';
-    }
-
-    if (props.request.alumni.id === props.current_user_id) {
-        return 'Alumni mentor';
-    }
-
-    return 'Participant';
-};
+const participantInitials = (name: string | null) =>
+    (name ?? '?')
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
 
 defineOptions({
     layout: {
@@ -68,41 +72,19 @@ defineOptions({
 <template>
     <Head title="Mentorship messages" />
 
-    <div class="space-y-6 px-4 py-6 md:px-6">
+    <div
+        class="flex h-[calc(100dvh-4rem)] flex-col gap-5 overflow-hidden px-4 py-6 md:px-6"
+    >
         <Link
             href="/mentorship"
-            class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
+            class="inline-flex w-fit shrink-0 items-center gap-2 text-sm font-medium text-muted-foreground"
         >
             <ArrowLeft class="size-4" />
             Back to mentorship
         </Link>
 
-        <section class="rounded-lg border bg-card p-5">
-            <div
-                class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
-            >
-                <div class="space-y-2">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Mentorship conversation
-                    </p>
-                    <h1 class="text-2xl font-semibold tracking-tight">
-                        {{ participantName(request.student.name) }} and
-                        {{ participantName(request.alumni.name) }}
-                    </h1>
-                    <p class="text-sm text-muted-foreground">
-                        You are viewing this conversation as
-                        {{ currentUserRole() }}.
-                    </p>
-                </div>
-
-                <Badge class="w-fit capitalize">
-                    {{ request.status }}
-                </Badge>
-            </div>
-        </section>
-
         <section
-            class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"
+            class="grid min-h-0 flex-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"
         >
             <MessageThread
                 :items="messages"
@@ -114,7 +96,9 @@ defineOptions({
                 "
             />
 
-            <aside class="space-y-4 rounded-lg border bg-card p-5">
+            <aside
+                class="min-h-0 space-y-4 overflow-y-auto rounded-lg border bg-card p-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
                 <div>
                     <h2 class="text-base font-semibold">Mentorship info</h2>
                     <p class="mt-1 text-sm text-muted-foreground">
@@ -124,7 +108,19 @@ defineOptions({
 
                 <div class="space-y-4 text-sm">
                     <div class="flex items-start gap-3">
-                        <UserRound class="mt-0.5 size-4 text-primary" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                        >
+                            <img
+                                v-if="request.student.avatar"
+                                :src="request.student.avatar"
+                                :alt="request.student.name || 'Student profile'"
+                                class="size-full object-cover"
+                            />
+                            <span v-else>
+                                {{ participantInitials(request.student.name) }}
+                            </span>
+                        </div>
                         <div>
                             <p class="font-medium">Student</p>
                             <p class="text-muted-foreground">
@@ -133,7 +129,22 @@ defineOptions({
                         </div>
                     </div>
                     <div class="flex items-start gap-3">
-                        <UsersRound class="mt-0.5 size-4 text-primary" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                        >
+                            <img
+                                v-if="request.alumni.avatar"
+                                :src="request.alumni.avatar"
+                                :alt="
+                                    request.alumni.name ||
+                                    'Alumni mentor profile'
+                                "
+                                class="size-full object-cover"
+                            />
+                            <span v-else>
+                                {{ participantInitials(request.alumni.name) }}
+                            </span>
+                        </div>
                         <div>
                             <p class="font-medium">Alumni mentor</p>
                             <p class="text-muted-foreground">

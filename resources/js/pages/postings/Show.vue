@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BriefcaseBusiness,
     CalendarDays,
     MapPin,
+    MessageCircle,
     Wallet,
 } from 'lucide-vue-next';
 
@@ -28,6 +29,13 @@ type Posting = {
 const props = defineProps<{
     posting: Posting;
 }>();
+
+const startMessage = () => {
+    router.post('/messages/start', {
+        context_type: 'posting',
+        posting_id: props.posting.id,
+    });
+};
 
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
@@ -241,11 +249,17 @@ defineOptions({
                     </div>
                 </div>
 
-                <div
-                    v-if="posting.application_url"
-                    class="flex shrink-0 items-center gap-3"
-                >
+                <div class="flex shrink-0 flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-background px-5 text-sm font-medium text-foreground"
+                        @click="startMessage"
+                    >
+                        <MessageCircle class="size-4" />
+                        Message employer
+                    </button>
                     <a
+                        v-if="posting.application_url"
                         :href="posting.application_url"
                         target="_blank"
                         rel="noopener noreferrer"

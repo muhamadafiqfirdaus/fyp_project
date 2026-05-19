@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MentorshipController extends Controller
 {
@@ -36,7 +37,12 @@ class MentorshipController extends Controller
         if ($role === UserRole::Student->value) {
             $outgoing = MentorshipRequest::query()
                 ->where('student_id', $user->id)
-                ->with(['student:id,name', 'alumni:id,name'])
+                ->with([
+                    'student:id,name',
+                    'student.studentProfile:profile_id,user_id,profile_photo_path',
+                    'alumni:id,name',
+                    'alumni.alumniProfile:profile_id,user_id,profile_photo_path',
+                ])
                 ->latest($this->requestOrderColumn())
                 ->get()
                 ->map(fn (MentorshipRequest $item): array => $this->serializeRequest($item, $role))
@@ -77,7 +83,12 @@ class MentorshipController extends Controller
         if ($role === UserRole::Alumni->value) {
             $incoming = MentorshipRequest::query()
                 ->where('alumni_id', $user->id)
-                ->with(['student:id,name', 'alumni:id,name'])
+                ->with([
+                    'student:id,name',
+                    'student.studentProfile:profile_id,user_id,profile_photo_path',
+                    'alumni:id,name',
+                    'alumni.alumniProfile:profile_id,user_id,profile_photo_path',
+                ])
                 ->latest($this->requestOrderColumn())
                 ->get()
                 ->map(fn (MentorshipRequest $item): array => $this->serializeRequest($item, $role))
@@ -254,19 +265,32 @@ class MentorshipController extends Controller
             403
         );
 
-        $mentorshipRequest->loadMissing(['student:id,name', 'alumni:id,name']);
+        $mentorshipRequest->loadMissing([
+            'student:id,name',
+            'student.studentProfile:profile_id,user_id,profile_photo_path',
+            'alumni:id,name',
+            'alumni.alumniProfile:profile_id,user_id,profile_photo_path',
+        ]);
 
         $messages = $mentorshipRequest->messages()
-            ->with('sender:id,name')
+            ->with([
+                'sender:id,name',
+                'sender.studentProfile:profile_id,user_id,profile_photo_path',
+                'sender.alumniProfile:profile_id,user_id,profile_photo_path',
+            ])
             ->oldest($this->messageOrderColumn())
             ->get()
             ->map(fn (MentorshipMessage $message): array => [
                 'id' => (int) $message->getKey(),
                 'message' => $message->message,
+                'attachment' => $this->serializeMessageAttachment($message),
                 'created_at' => $message->created_at?->toDateTimeString() ?? $message->getAttribute('sent_at'),
                 'sender' => [
                     'id' => $message->sender?->id,
                     'name' => $message->sender?->name,
+                    'avatar' => $message->sender !== null
+                        ? $this->avatarUrl($message->sender)
+                        : null,
                 ],
             ])
             ->all();
@@ -278,10 +302,16 @@ class MentorshipController extends Controller
                 'student' => [
                     'id' => $mentorshipRequest->student?->id,
                     'name' => $mentorshipRequest->student?->name,
+                    'avatar' => $mentorshipRequest->student !== null
+                        ? $this->avatarUrl($mentorshipRequest->student)
+                        : null,
                 ],
                 'alumni' => [
                     'id' => $mentorshipRequest->alumni?->id,
                     'name' => $mentorshipRequest->alumni?->name,
+                    'avatar' => $mentorshipRequest->alumni !== null
+                        ? $this->avatarUrl($mentorshipRequest->alumni)
+                        : null,
                 ],
             ],
             'messages' => $messages,
@@ -300,12 +330,34 @@ class MentorshipController extends Controller
         abort_unless(in_array($mentorshipRequest->status, ['accepted', 'completion_pending'], true), 403);
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'max:4000'],
+            'message' => ['nullable', 'required_without:attachment', 'string', 'max:4000'],
+            'attachment' => [
+                'nullable',
+                'file',
+                'max:10240',
+                'mimes:jpg,jpeg,png,webp,pdf,doc,docx,txt',
+            ],
         ]);
+
+        $attachment = $request->file('attachment');
+        $attachmentPayload = [];
+
+        if ($attachment !== null) {
+            $attachmentPayload = [
+                'attachment_path' => $attachment->store(
+                    'mentorship-message-attachments/'.$mentorshipRequest->getKey(),
+                    'local'
+                ),
+                'attachment_original_name' => $attachment->getClientOriginalName(),
+                'attachment_mime_type' => $attachment->getClientMimeType(),
+                'attachment_size' => $attachment->getSize(),
+            ];
+        }
 
         $payload = [
             'sender_id' => $user->id,
-            'message' => $validated['message'],
+            'message' => trim((string) ($validated['message'] ?? '')),
+            ...$attachmentPayload,
         ];
 
         if (Schema::hasColumn('mentorship_messages', 'mentorship_request_id')) {
@@ -326,6 +378,28 @@ class MentorshipController extends Controller
     }
 
     /**
+     * Download a mentorship message attachment after participant authorization.
+     */
+    public function downloadMessageAttachment(
+        Request $request,
+        MentorshipRequest $mentorshipRequest,
+        MentorshipMessage $message
+    ): StreamedResponse {
+        $user = $request->user();
+        $requestForeignKey = $this->mentorshipMessageRequestForeignKey();
+
+        abort_unless((int) $message->getAttribute($requestForeignKey) === (int) $mentorshipRequest->getKey(), 404);
+        abort_unless($this->isParticipant($mentorshipRequest, $user->id), 403);
+        abort_unless($message->attachment_path !== null, 404);
+        abort_unless(Storage::disk('local')->exists($message->attachment_path), 404);
+
+        return Storage::disk('local')->response(
+            $message->attachment_path,
+            $message->attachment_original_name ?? 'attachment'
+        );
+    }
+
+    /**
      * Normalize request payload shape for frontend.
      *
      * @return array<string, mixed>
@@ -341,13 +415,58 @@ class MentorshipController extends Controller
             'student' => [
                 'id' => $request->student?->id,
                 'name' => $request->student?->name,
+                'avatar' => $request->student !== null
+                    ? $this->avatarUrl($request->student)
+                    : null,
             ],
             'alumni' => [
                 'id' => $request->alumni?->id,
                 'name' => $request->alumni?->name,
+                'avatar' => $request->alumni !== null
+                    ? $this->avatarUrl($request->alumni)
+                    : null,
             ],
             'update_url' => $this->updateUrlFor($request, $viewerRole),
             'messages_url' => route('mentorship.messages.show', $request),
+        ];
+    }
+
+    /**
+     * Resolve the best available public avatar URL for a mentorship participant.
+     */
+    private function avatarUrl(User $user): ?string
+    {
+        $profilePhotoPath = $user->studentProfile?->profile_photo_path
+            ?? $user->alumniProfile?->profile_photo_path;
+
+        return $profilePhotoPath !== null
+            ? Storage::disk('public')->url($profilePhotoPath)
+            : null;
+    }
+
+    /**
+     * Serialize a mentorship attachment for the frontend.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function serializeMessageAttachment(MentorshipMessage $message): ?array
+    {
+        if ($message->attachment_path === null) {
+            return null;
+        }
+
+        $mimeType = $message->attachment_mime_type;
+
+        return [
+            'name' => $message->attachment_original_name ?? 'Attachment',
+            'mime_type' => $mimeType,
+            'size' => $message->attachment_size,
+            'is_image' => is_string($mimeType) && str_starts_with($mimeType, 'image/'),
+            'is_pdf' => $mimeType === 'application/pdf',
+            'download_url' => route('mentorship.messages.attachments.show', [
+                $message->getAttribute($this->mentorshipMessageRequestForeignKey()),
+                $message,
+            ]),
         ];
     }
 
@@ -411,5 +530,15 @@ class MentorshipController extends Controller
         }
 
         return Schema::hasColumn('mentorship_messages', 'id') ? 'id' : 'message_id';
+    }
+
+    /**
+     * Resolve mentorship message request foreign key for modern and legacy schemas.
+     */
+    private function mentorshipMessageRequestForeignKey(): string
+    {
+        return Schema::hasColumn('mentorship_messages', 'mentorship_request_id')
+            ? 'mentorship_request_id'
+            : 'request_id';
     }
 }

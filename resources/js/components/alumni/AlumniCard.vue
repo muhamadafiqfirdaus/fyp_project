@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import {
     Building2,
     Factory,
@@ -39,6 +40,13 @@ const initials = computed(() =>
 );
 
 const previewSkills = computed(() => props.alumni.skills.slice(0, 3));
+
+const startMessage = () => {
+    router.post('/messages/start', {
+        context_type: 'alumni',
+        alumni_id: props.alumni.id,
+    });
+};
 </script>
 
 <template>
@@ -163,8 +171,7 @@ const previewSkills = computed(() => props.alumni.skills.slice(0, 3));
                 type="button"
                 variant="secondary"
                 class="h-10 flex-1 gap-2"
-                disabled
-                title="Direct messaging will be available later."
+                @click="startMessage"
             >
                 <MessageCircle class="size-4" />
                 Message

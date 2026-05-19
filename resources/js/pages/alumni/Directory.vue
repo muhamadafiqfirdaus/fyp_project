@@ -62,6 +62,13 @@ const openPreview = (alumni: AlumniItem) => {
     previewOpen.value = true;
 };
 
+const startMessage = (alumni: AlumniItem) => {
+    router.post('/messages/start', {
+        context_type: 'alumni',
+        alumni_id: alumni.id,
+    });
+};
+
 const applyFilters = (query: {
     search?: string;
     faculty?: string;
@@ -287,8 +294,7 @@ defineOptions({
                             type="button"
                             variant="secondary"
                             class="h-10 flex-1"
-                            disabled
-                            title="Direct messaging will be available later."
+                            @click="startMessage(selectedAlumni)"
                         >
                             Message
                         </Button>
