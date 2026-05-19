@@ -48,26 +48,6 @@ const formatDateTime = (value: string | null) => {
     }).format(new Date(value));
 };
 
-const formatDateBadge = (value: string | null) => {
-    if (!value) {
-        return {
-            month: 'TBA',
-            day: '--',
-        };
-    }
-
-    const date = new Date(value);
-
-    return {
-        month: new Intl.DateTimeFormat(undefined, { month: 'short' }).format(
-            date,
-        ),
-        day: new Intl.DateTimeFormat(undefined, { day: '2-digit' }).format(
-            date,
-        ),
-    };
-};
-
 const eventVenue = (event: EventItem) =>
     event.mode === 'offline'
         ? event.location || 'Location to be announced'
@@ -97,7 +77,7 @@ const seatsLabel = (event: EventItem) => {
                 :key="event.id"
                 class="overflow-hidden rounded-lg border bg-card"
             >
-                <div class="relative h-36 bg-muted">
+                <div class="h-36 bg-muted">
                     <img
                         v-if="event.poster_url"
                         :src="event.poster_url"
@@ -110,21 +90,10 @@ const seatsLabel = (event: EventItem) => {
                     >
                         Event poster
                     </div>
+                </div>
 
-                    <div
-                        class="absolute top-4 left-4 min-w-16 rounded-md bg-background/95 px-3 py-2 text-center shadow-sm"
-                    >
-                        <p
-                            class="text-xs font-semibold text-muted-foreground uppercase"
-                        >
-                            {{ formatDateBadge(event.starts_at).month }}
-                        </p>
-                        <p class="text-xl font-semibold">
-                            {{ formatDateBadge(event.starts_at).day }}
-                        </p>
-                    </div>
-
-                    <div class="absolute top-4 right-4 flex flex-wrap gap-2">
+                <div class="space-y-4 p-4">
+                    <div class="flex flex-wrap gap-2">
                         <Badge variant="secondary" class="capitalize">
                             {{ event.mode }}
                         </Badge>
@@ -133,9 +102,7 @@ const seatsLabel = (event: EventItem) => {
                             Full
                         </Badge>
                     </div>
-                </div>
 
-                <div class="space-y-4 p-4">
                     <div class="space-y-2">
                         <h2 class="line-clamp-2 text-lg font-semibold">
                             {{ event.title }}

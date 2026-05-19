@@ -16,6 +16,7 @@ import {
 type UserRef = {
     id: number | null;
     name: string | null;
+    avatar: string | null;
 };
 
 type MentorshipRequest = {

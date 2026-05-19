@@ -50,6 +50,7 @@ Route::middleware(['auth', 'email.verified', 'status:active', 'role:student,alum
     Route::post('mentorship/requests', [MentorshipController::class, 'store'])->name('mentorship.requests.store');
     Route::patch('mentorship/requests/{mentorshipRequest}', [MentorshipController::class, 'update'])->name('mentorship.requests.update');
     Route::get('mentorship/requests/{mentorshipRequest}/messages', [MentorshipController::class, 'messages'])->name('mentorship.messages.show');
+    Route::get('mentorship/requests/{mentorshipRequest}/messages/attachments/{message}', [MentorshipController::class, 'downloadMessageAttachment'])->name('mentorship.messages.attachments.show');
     Route::post('mentorship/requests/{mentorshipRequest}/messages', [MentorshipController::class, 'storeMessage'])->name('mentorship.messages.store');
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::get('events/{event}', [EventController::class, 'show'])->name('events.show');

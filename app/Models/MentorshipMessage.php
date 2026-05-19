@@ -12,10 +12,26 @@ use Illuminate\Support\Facades\Schema;
     'request_id',
     'sender_id',
     'message',
+    'attachment_path',
+    'attachment_original_name',
+    'attachment_mime_type',
+    'attachment_size',
     'sent_at',
 ])]
 class MentorshipMessage extends Model
 {
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'attachment_size' => 'integer',
+        ];
+    }
+
     /**
      * Resolve model key for modern and legacy schemas.
      */
