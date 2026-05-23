@@ -9,6 +9,7 @@ import {
     Menu,
     MessageCircle,
     Trophy,
+    UserRound,
     UserCheck,
     Users,
 } from 'lucide-vue-next';
@@ -30,7 +31,6 @@ import {
 } from '@/components/ui/sheet';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import { getInitials } from '@/composables/useInitials';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem, NavItem } from '@/types';
 import type { User } from '@/types/auth';
@@ -132,6 +132,11 @@ const navItems = computed<NavItem[]>(() => {
                 icon: BriefcaseBusiness,
             },
             {
+                title: 'Mentorship',
+                href: '/admin/mentorship',
+                icon: MessageCircle,
+            },
+            {
                 title: 'Events',
                 href: '/admin/events',
                 icon: CalendarDays,
@@ -228,9 +233,9 @@ const navItems = computed<NavItem[]>(() => {
                                 :alt="auth.user.name"
                             />
                             <AvatarFallback
-                                class="rounded-lg bg-white/12 font-semibold text-white"
+                                class="rounded-full bg-white/12 text-white"
                             >
-                                {{ getInitials(auth.user?.name) }}
+                                <UserRound class="size-4" />
                             </AvatarFallback>
                         </Avatar>
                         <span

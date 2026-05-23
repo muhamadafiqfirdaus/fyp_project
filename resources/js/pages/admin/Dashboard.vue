@@ -143,7 +143,7 @@ const actionCards = [
     {
         label: 'Open mentorship',
         value: props.summary.open_mentorship_requests,
-        href: '/mentorship',
+        href: '/admin/mentorship',
         icon: MessageCircle,
     },
 ];

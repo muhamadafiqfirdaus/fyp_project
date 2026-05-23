@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\MentorshipController as AdminMentorshipController;
 use App\Http\Controllers\Admin\PostingApprovalController;
 use App\Http\Controllers\Admin\UserApprovalController;
 use App\Http\Controllers\Alumni\EngagementController as AlumniEngagementController;
@@ -68,6 +69,7 @@ Route::middleware(['auth', 'email.verified', 'status:active', 'role:admin'])->pr
     Route::get('user-approvals/{user}/support-document', [UserApprovalController::class, 'document'])->name('user-approvals.document');
     Route::get('posting-approvals', [PostingApprovalController::class, 'index'])->name('posting-approvals.index');
     Route::patch('posting-approvals/{posting}', [PostingApprovalController::class, 'update'])->name('posting-approvals.update');
+    Route::get('mentorship', AdminMentorshipController::class)->name('mentorship.index');
     Route::get('events', [AdminEventController::class, 'index'])->name('events.index');
     Route::post('events', [AdminEventController::class, 'store'])->name('events.store');
     Route::patch('events/{event}', [AdminEventController::class, 'update'])->name('events.update');
