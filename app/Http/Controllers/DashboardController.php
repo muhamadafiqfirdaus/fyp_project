@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Services\AlumniDashboardService;
 use App\Services\AlumniEngagementService;
 use App\Services\StudentDashboardService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,10 +21,15 @@ class DashboardController extends Controller
         AlumniEngagementService $engagementService,
         AlumniDashboardService $alumniDashboardService,
         StudentDashboardService $studentDashboardService
-    ): Response {
+    ): Response|RedirectResponse {
         $user = $request->user();
+        $isAdmin = $user->roleValue() === UserRole::Admin->value;
         $isAlumni = $user->roleValue() === UserRole::Alumni->value;
         $isStudent = $user->roleValue() === UserRole::Student->value;
+
+        if ($isAdmin) {
+            return redirect()->route('admin.dashboard');
+        }
 
         return Inertia::render('Dashboard', [
             'engagement' => $isAlumni

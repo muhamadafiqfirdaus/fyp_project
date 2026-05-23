@@ -115,6 +115,9 @@ class DashboardController extends Controller
                     ->sum('points'),
                 'top_contributors' => $this->topContributors(),
             ],
+            'charts' => [
+                'user_registrations' => $this->userRegistrationTrend(),
+            ],
             'recent' => [
                 'users' => User::query()
                     ->latest()
@@ -156,6 +159,55 @@ class DashboardController extends Controller
                     ]),
             ],
         ]);
+    }
+
+    /**
+     * @return array<int, array{label:string,total:int,student:int,alumni:int,employer:int,admin:int}>
+     */
+    private function userRegistrationTrend(int $months = 6): array
+    {
+        $start = now()
+            ->startOfMonth()
+            ->subMonths(max($months - 1, 0));
+
+        $series = collect(range(0, $months - 1))
+            ->mapWithKeys(function (int $offset) use ($start): array {
+                $month = $start->copy()->addMonths($offset);
+
+                return [
+                    $month->format('Y-m') => [
+                        'label' => $month->format('M Y'),
+                        'total' => 0,
+                        UserRole::Student->value => 0,
+                        UserRole::Alumni->value => 0,
+                        UserRole::Employer->value => 0,
+                        UserRole::Admin->value => 0,
+                    ],
+                ];
+            });
+
+        User::query()
+            ->where('created_at', '>=', $start)
+            ->get(['role', 'created_at'])
+            ->each(function (User $user) use (&$series): void {
+                $key = $user->created_at?->format('Y-m');
+                $role = $this->enumValue($user->role);
+
+                if ($key === null || $role === null || ! $series->has($key)) {
+                    return;
+                }
+
+                $month = $series->get($key);
+                $month['total']++;
+
+                if (array_key_exists($role, $month)) {
+                    $month[$role]++;
+                }
+
+                $series->put($key, $month);
+            });
+
+        return $series->values()->all();
     }
 
     /**
