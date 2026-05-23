@@ -3,7 +3,6 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BriefcaseBusiness,
     CalendarDays,
-    ChartNoAxesColumn,
     ChevronDown,
     Inbox,
     LayoutGrid,
@@ -51,12 +50,15 @@ const { isCurrentUrl } = useCurrentUrl();
 const roleLabel = computed(
     () => user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1),
 );
+const dashboardHref = computed(() =>
+    user.value.role === 'admin' ? '/admin/dashboard' : dashboard(),
+);
 
 const navItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
         {
             title: 'Dashboard',
-            href: dashboard(),
+            href: dashboardHref.value,
             icon: LayoutGrid,
         },
     ];
@@ -120,11 +122,6 @@ const navItems = computed<NavItem[]>(() => {
     if (user.value.role === 'admin') {
         items.push(
             {
-                title: 'Admin analytics',
-                href: '/admin/dashboard',
-                icon: ChartNoAxesColumn,
-            },
-            {
                 title: 'User approvals',
                 href: '/admin/user-approvals',
                 icon: UserCheck,
@@ -168,7 +165,7 @@ const navItems = computed<NavItem[]>(() => {
                         <SheetTitle class="sr-only">Navigation menu</SheetTitle>
                         <SheetHeader class="flex justify-start text-left">
                             <Link
-                                :href="dashboard()"
+                                :href="dashboardHref"
                                 class="inline-flex items-center gap-3"
                             >
                                 <span class="text-sm font-semibold">
@@ -197,7 +194,7 @@ const navItems = computed<NavItem[]>(() => {
                 </Sheet>
             </div>
 
-            <Link :href="dashboard()" class="flex items-center gap-2">
+            <Link :href="dashboardHref" class="flex items-center gap-2">
                 <AppLogo inverse />
             </Link>
 

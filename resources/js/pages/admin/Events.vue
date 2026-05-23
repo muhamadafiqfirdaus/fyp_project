@@ -487,7 +487,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                         </ul>
                         <div
                             id="create-location-map"
-                            class="h-72 rounded-md border"
+                            class="admin-event-map relative z-0 h-72 overflow-hidden rounded-md border"
                         ></div>
                         <p
                             v-if="createLatitude && createLongitude"

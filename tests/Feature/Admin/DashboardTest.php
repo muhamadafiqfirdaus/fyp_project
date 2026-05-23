@@ -134,6 +134,12 @@ test('admin can view analytics dashboard metrics', function () {
         ->where('engagement.points_today', 20)
         ->has('engagement.top_contributors', 1)
         ->where('engagement.top_contributors.0.name', $alumni->name)
+        ->has('charts.user_registrations', 6)
+        ->where('charts.user_registrations.5.total', 4)
+        ->where('charts.user_registrations.5.student', 1)
+        ->where('charts.user_registrations.5.alumni', 1)
+        ->where('charts.user_registrations.5.employer', 1)
+        ->where('charts.user_registrations.5.admin', 1)
         ->has('recent.users')
         ->has('recent.postings')
         ->has('recent.mentorship_requests'));

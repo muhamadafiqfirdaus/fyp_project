@@ -28,11 +28,14 @@ import type { User } from '@/types/auth';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user as User);
+const dashboardHref = computed(() =>
+    user.value.role === 'admin' ? '/admin/dashboard' : dashboard(),
+);
 
 const coreNavItems = computed<NavItem[]>(() => [
     {
         title: 'Dashboard',
-        href: dashboard(),
+        href: dashboardHref.value,
         icon: LayoutGrid,
     },
 ]);
@@ -130,7 +133,7 @@ const adminNavItems = computed<NavItem[]>(() => {
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                        <Link :href="dashboardHref">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>

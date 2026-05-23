@@ -25,6 +25,17 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
+test('admin users are redirected to the admin analytics dashboard', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $response = $this->actingAs($admin)->get(route('dashboard'));
+
+    $response->assertRedirect(route('admin.dashboard'));
+});
+
 test('unverified users are redirected to email otp verification from dashboard', function () {
     $user = User::factory()->unverified()->create();
 
