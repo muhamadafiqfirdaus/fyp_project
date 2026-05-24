@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
+    ArrowRight,
     BriefcaseBusiness,
+    Building2,
     CalendarDays,
     MessageCircle,
+    ShieldCheck,
+    UserRound,
     Users,
 } from 'lucide-vue-next';
 import { dashboard, login, register } from '@/routes';
@@ -17,98 +21,229 @@ withDefaults(
     },
 );
 
-const highlights = [
+const roles = [
     {
-        title: 'Mentorship matching',
+        title: 'Students',
+        description: 'Find alumni, request mentorship, join events, and apply.',
+        icon: UserRound,
+    },
+    {
+        title: 'Alumni',
+        description: 'Mentor students, post opportunities, and grow networks.',
+        icon: Users,
+    },
+    {
+        title: 'Employers',
+        description: 'Publish internships and jobs for MMU talent.',
+        icon: Building2,
+    },
+    {
+        title: 'Admins',
         description:
-            'Connect students with alumni mentors by domain and career goals.',
+            'Review approvals, events, postings, and platform activity.',
+        icon: ShieldCheck,
+    },
+];
+
+const modules = [
+    {
+        title: 'Mentorship',
+        description: 'Structured student and alumni mentor conversations.',
         icon: MessageCircle,
     },
     {
-        title: 'Opportunity board',
+        title: 'Jobs & internships',
         description:
-            'Publish and browse internships or full-time roles in one workflow.',
+            'Approved career opportunities with posting expiry control.',
         icon: BriefcaseBusiness,
     },
     {
-        title: 'Event coordination',
-        description:
-            'Promote alumni sessions and track registrations for each event.',
-        icon: CalendarDays,
+        title: 'Alumni directory',
+        description: 'Searchable alumni profiles by company, field, and year.',
+        icon: Users,
     },
     {
-        title: 'Community directory',
+        title: 'Events',
         description:
-            'Find alumni profiles, industries, and networking pathways quickly.',
-        icon: Users,
+            'Online and offline events with registrations and posters.',
+        icon: CalendarDays,
     },
 ];
 </script>
 
 <template>
-    <Head title="Home" />
+    <Head title="MMU Connect" />
 
-    <div class="min-h-screen bg-background text-foreground">
-        <main
-            class="mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-16"
-        >
-            <section class="surface-card w-full overflow-hidden p-8 md:p-12">
-                <p class="text-xs tracking-[0.2em] text-primary uppercase">
-                    MMU Connect
-                </p>
-                <h1
-                    class="mt-3 text-3xl font-semibold tracking-tight md:text-5xl"
+    <div class="min-h-screen bg-slate-50 text-slate-950">
+        <header class="border-b-2 border-slate-300 bg-white">
+            <div
+                class="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5"
+            >
+                <Link
+                    href="/"
+                    class="text-lg font-bold text-blue-700"
+                    aria-label="MMU Connect home"
                 >
-                    Digital alumni engagement and career collaboration platform
-                </h1>
-                <p class="mt-4 max-w-3xl text-muted-foreground">
-                    A unified space for students, alumni, employers, and admins
-                    to manage mentorship, opportunities, and events.
-                </p>
+                    MMU Connect
+                </Link>
+            </div>
+        </header>
 
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <template v-if="$page.props.auth.user">
-                        <Link
-                            :href="dashboard()"
-                            class="rounded-md border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-95"
+        <main>
+            <section class="border-b border-slate-200 bg-white">
+                <div class="mx-auto w-full max-w-6xl px-6 py-14 lg:py-20">
+                    <div class="max-w-3xl">
+                        <p class="text-sm font-semibold text-red-600 uppercase">
+                            Alumni engagement platform
+                        </p>
+                        <h1
+                            class="mt-4 text-4xl leading-tight font-semibold md:text-6xl"
                         >
-                            Open dashboard
-                        </Link>
-                    </template>
-                    <template v-else>
-                        <Link
-                            :href="login()"
-                            class="rounded-md border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-95"
+                            MMU Connect
+                        </h1>
+                        <p
+                            class="mt-5 max-w-2xl text-lg leading-8 text-slate-600"
                         >
-                            Log in
-                        </Link>
-                        <Link
-                            v-if="canRegister"
-                            :href="register()"
-                            class="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium transition hover:bg-secondary/60"
-                        >
-                            Register
-                        </Link>
-                    </template>
+                            Connect students, alumni, and employers through
+                            mentorship, events, jobs, and direct networking.
+                        </p>
+
+                        <div class="mt-8 flex flex-wrap gap-3">
+                            <template v-if="$page.props.auth.user">
+                                <Link
+                                    :href="dashboard()"
+                                    class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                >
+                                    Open dashboard
+                                    <ArrowRight class="size-4" />
+                                </Link>
+                            </template>
+                            <template v-else>
+                                <Link
+                                    :href="login()"
+                                    class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                >
+                                    Log in
+                                    <ArrowRight class="size-4" />
+                                </Link>
+                                <Link
+                                    v-if="canRegister"
+                                    :href="register()"
+                                    class="rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-blue-300 hover:text-blue-700"
+                                >
+                                    Create account
+                                </Link>
+                            </template>
+                        </div>
+                    </div>
                 </div>
+            </section>
 
-                <div class="mt-10 grid gap-4 md:grid-cols-2">
+            <section class="mx-auto w-full max-w-6xl px-6 py-12">
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                     <article
-                        v-for="item in highlights"
-                        :key="item.title"
-                        class="rounded-xl border border-border/80 bg-card/70 p-5"
+                        v-for="role in roles"
+                        :key="role.title"
+                        class="rounded-lg border border-slate-200 bg-white p-5"
                     >
                         <component
-                            :is="item.icon"
-                            class="size-5 text-primary"
+                            :is="role.icon"
+                            class="size-5 text-blue-600"
                         />
-                        <h2 class="mt-3 text-base font-semibold">
-                            {{ item.title }}
-                        </h2>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            {{ item.description }}
+                        <h2 class="mt-4 font-semibold">{{ role.title }}</h2>
+                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                            {{ role.description }}
                         </p>
                     </article>
+                </div>
+            </section>
+
+            <section class="border-y border-slate-200 bg-white">
+                <div class="mx-auto w-full max-w-6xl px-6 py-12">
+                    <div
+                        class="flex flex-col justify-between gap-4 md:flex-row md:items-end"
+                    >
+                        <div>
+                            <p class="text-sm font-semibold text-red-600">
+                                Core modules
+                            </p>
+                            <h2 class="mt-2 text-2xl font-semibold">
+                                Built around the actual campus workflow
+                            </h2>
+                        </div>
+                      
+                    </div>
+
+                    <div class="mt-8 grid gap-4 md:grid-cols-2">
+                        <article
+                            v-for="module in modules"
+                            :key="module.title"
+                            class="rounded-lg border border-slate-200 p-5"
+                        >
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="rounded-md bg-blue-50 p-3 text-blue-700"
+                                >
+                                    <component
+                                        :is="module.icon"
+                                        class="size-5"
+                                    />
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold">
+                                        {{ module.title }}
+                                    </h3>
+                                    <p
+                                        class="mt-1 text-sm leading-6 text-slate-600"
+                                    >
+                                        {{ module.description }}
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mx-auto w-full max-w-6xl px-6 py-12">
+                <div
+                    class="rounded-lg border border-slate-200 bg-white p-6 md:flex md:items-center md:justify-between"
+                >
+                    <div>
+                        <h2 class="text-xl font-semibold">
+                            Continue to your MMU Connect workspace
+                        </h2>
+                        <p class="mt-2 text-sm text-slate-600">
+                            Use one account to access the modules available to
+                            your role.
+                        </p>
+                    </div>
+
+                    <div class="mt-5 flex gap-3 md:mt-0">
+                        <template v-if="$page.props.auth.user">
+                            <Link
+                                :href="dashboard()"
+                                class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                            >
+                                Open dashboard
+                            </Link>
+                        </template>
+                        <template v-else>
+                            <Link
+                                :href="login()"
+                                class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                            >
+                                Log in
+                            </Link>
+                            <Link
+                                v-if="canRegister"
+                                href="/register/employer"
+                                class="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-blue-300 hover:text-blue-700"
+                            >
+                                Employer registration
+                            </Link>
+                        </template>
+                    </div>
                 </div>
             </section>
         </main>

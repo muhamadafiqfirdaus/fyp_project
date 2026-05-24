@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import AppLogo from '@/components/AppLogo.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -23,7 +24,7 @@ defineProps<{
                         :href="home()"
                         class="inline-flex items-center gap-3 font-medium"
                     >
-                        <span class="text-lg">MMU Connect</span>
+                        <AppLogo inverse />
                     </Link>
 
                     <div class="mt-12 max-w-sm space-y-3">
@@ -47,7 +48,7 @@ defineProps<{
                         :href="home()"
                         class="inline-flex items-center gap-3 font-medium lg:hidden"
                     >
-                        <span>MMU Connect</span>
+                        <AppLogo />
                     </Link>
                     <div class="space-y-2">
                         <h1 class="text-2xl font-semibold tracking-tight">

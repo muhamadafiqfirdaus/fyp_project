@@ -173,9 +173,7 @@ const navItems = computed<NavItem[]>(() => {
                                 :href="dashboardHref"
                                 class="inline-flex items-center gap-3"
                             >
-                                <span class="text-sm font-semibold">
-                                    MMU Connect
-                                </span>
+                                <AppLogo />
                             </Link>
                         </SheetHeader>
 
