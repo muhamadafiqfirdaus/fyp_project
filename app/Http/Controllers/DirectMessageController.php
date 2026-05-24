@@ -10,6 +10,8 @@ use App\Models\ConversationParticipant;
 use App\Models\DirectMessage;
 use App\Models\Posting;
 use App\Models\User;
+use App\Notifications\DirectMessageReceived;
+use App\Services\NotificationReadService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +42,7 @@ class DirectMessageController extends Controller
         abort_unless($this->isParticipant($conversation, $user->id), 403);
 
         $this->markAsRead($conversation, $user->id);
+        app(NotificationReadService::class)->markDirectMessagesRead($user, $conversation->id);
 
         return $this->renderInbox($user, $conversation);
     }
@@ -103,7 +106,7 @@ class DirectMessageController extends Controller
             ];
         }
 
-        DirectMessage::query()->create([
+        $message = DirectMessage::query()->create([
             'conversation_id' => $conversation->id,
             'sender_id' => $user->id,
             'body' => trim((string) ($validated['body'] ?? '')),
@@ -112,6 +115,19 @@ class DirectMessageController extends Controller
 
         $conversation->touch();
         $this->markAsRead($conversation, $user->id);
+
+        $recipientIds = $conversation->participants()
+            ->where('user_id', '!=', $user->id)
+            ->pluck('user_id');
+
+        if ($recipientIds->isNotEmpty()) {
+            User::query()
+                ->whereIn('id', $recipientIds)
+                ->get()
+                ->each(fn (User $recipient) => $recipient->notify(
+                    new DirectMessageReceived($conversation, $message, $user)
+                ));
+        }
 
         return redirect()->route('messages.show', $conversation);
     }

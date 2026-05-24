@@ -7,6 +7,7 @@ use App\Models\EmployerProfile;
 use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 
@@ -52,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user instanceof User ? $this->sharedUser($user) : null,
             ],
+            'notifications' => $user instanceof User ? $this->sharedNotifications($user) : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -168,5 +170,32 @@ class HandleInertiaRequests extends Middleware
             $skills,
             fn (mixed $skill): bool => is_string($skill) && trim($skill) !== ''
         ));
+    }
+
+    /**
+     * Build the notifications payload shared on every Inertia request.
+     *
+     * @return array{unread_count:int, recent:list<array<string, mixed>>}
+     */
+    private function sharedNotifications(User $user): array
+    {
+        $recent = $user->notifications()
+            ->latest()
+            ->limit(10)
+            ->get()
+            ->map(fn (DatabaseNotification $notification): array => [
+                'id' => $notification->id,
+                'type' => $notification->type,
+                'data' => $notification->data,
+                'read_at' => $notification->read_at?->toIso8601String(),
+                'created_at' => $notification->created_at?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'unread_count' => $user->unreadNotifications()->count(),
+            'recent' => $recent,
+        ];
     }
 }

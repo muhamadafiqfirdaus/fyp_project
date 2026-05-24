@@ -1,4 +1,4 @@
-import type { Auth } from '@/types/auth';
+import type { Auth, NotificationsPayload } from '@/types/auth';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -18,6 +18,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            notifications: NotificationsPayload | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };
