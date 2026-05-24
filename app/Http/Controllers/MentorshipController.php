@@ -7,9 +7,17 @@ use App\Enums\UserStatus;
 use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
 use App\Models\User;
+use App\Notifications\MentorshipCompleted;
+use App\Notifications\MentorshipCompletionRequested;
+use App\Notifications\MentorshipMessageReceived;
+use App\Notifications\MentorshipRequestAccepted;
+use App\Notifications\MentorshipRequestReceived;
+use App\Notifications\MentorshipRequestRejected;
+use App\Services\NotificationReadService;
 use App\Services\PointsLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +36,20 @@ class MentorshipController extends Controller
         $role = $user->roleValue();
 
         abort_unless(in_array($role, [UserRole::Student->value, UserRole::Alumni->value], true), 403);
+
+        // Clear all state-change notifications when the viewer opens the dashboard.
+        DatabaseNotification::query()
+            ->where('notifiable_type', $user->getMorphClass())
+            ->where('notifiable_id', $user->getKey())
+            ->whereNull('read_at')
+            ->whereIn('type', [
+                MentorshipRequestReceived::class,
+                MentorshipRequestAccepted::class,
+                MentorshipRequestRejected::class,
+                MentorshipCompletionRequested::class,
+                MentorshipCompleted::class,
+            ])
+            ->update(['read_at' => now()]);
 
         $incoming = [];
         $outgoing = [];
@@ -173,7 +195,9 @@ class MentorshipController extends Controller
             $payload['requested_at'] = now();
         }
 
-        MentorshipRequest::query()->create($payload);
+        $created = MentorshipRequest::query()->create($payload);
+
+        $alumni->notify(new MentorshipRequestReceived($created));
 
         return back()->with('status', 'Mentorship request sent.');
     }
@@ -234,6 +258,28 @@ class MentorshipController extends Controller
                 contextKey: 'mentorship-'.$mentorshipRequest->getKey(),
                 description: 'Accepted mentorship request'
             );
+
+            $mentorshipRequest->loadMissing('student');
+
+            if ($mentorshipRequest->student !== null) {
+                $mentorshipRequest->student->notify(new MentorshipRequestAccepted($mentorshipRequest));
+            }
+        }
+
+        if ($targetStatus === 'rejected') {
+            $mentorshipRequest->loadMissing('student');
+
+            if ($mentorshipRequest->student !== null) {
+                $mentorshipRequest->student->notify(new MentorshipRequestRejected($mentorshipRequest));
+            }
+        }
+
+        if ($targetStatus === 'completion_pending') {
+            $mentorshipRequest->loadMissing('student');
+
+            if ($mentorshipRequest->student !== null) {
+                $mentorshipRequest->student->notify(new MentorshipCompletionRequested($mentorshipRequest));
+            }
         }
 
         if ($targetStatus === 'completed') {
@@ -248,6 +294,8 @@ class MentorshipController extends Controller
                 contextKey: 'mentorship-'.$mentorshipRequest->getKey(),
                 description: 'Student confirmed completed mentorship'
             );
+
+            $mentorshipRequest->alumni->notify(new MentorshipCompleted($mentorshipRequest));
         }
 
         return back()->with('status', 'Mentorship request updated.');
@@ -264,6 +312,8 @@ class MentorshipController extends Controller
             in_array($mentorshipRequest->status, ['accepted', 'completion_pending', 'completed'], true),
             403
         );
+
+        app(NotificationReadService::class)->markMentorshipMessagesRead($user, (int) $mentorshipRequest->getKey());
 
         $mentorshipRequest->loadMissing([
             'student:id,name',
@@ -372,7 +422,17 @@ class MentorshipController extends Controller
             $payload['sent_at'] = now();
         }
 
-        MentorshipMessage::query()->create($payload);
+        $created = MentorshipMessage::query()->create($payload);
+
+        $recipientId = $mentorshipRequest->student_id === $user->id
+            ? $mentorshipRequest->alumni_id
+            : $mentorshipRequest->student_id;
+
+        $recipient = User::query()->find($recipientId);
+
+        if ($recipient !== null) {
+            $recipient->notify(new MentorshipMessageReceived($mentorshipRequest, $created, $user));
+        }
 
         return back();
     }

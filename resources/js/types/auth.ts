@@ -56,6 +56,27 @@ export type Auth = {
     user: User;
 };
 
+export type AppNotificationData = {
+    type?: string;
+    title?: string;
+    message?: string;
+    url?: string;
+    [key: string]: unknown;
+};
+
+export type AppNotification = {
+    id: string;
+    type: string;
+    data: AppNotificationData;
+    read_at: string | null;
+    created_at: string | null;
+};
+
+export type NotificationsPayload = {
+    unread_count: number;
+    recent: AppNotification[];
+};
+
 export type TwoFactorConfigContent = {
     title: string;
     description: string;

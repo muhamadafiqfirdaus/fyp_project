@@ -13,6 +13,7 @@ use App\Http\Controllers\DirectMessageController;
 use App\Http\Controllers\Employer\PostingController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\MentorshipController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -32,6 +33,10 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'email.verified', 'status:active'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::patch('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 });
 
 Route::middleware(['auth', 'email.verified', 'status:active', 'role:student,alumni,employer'])->group(function () {
