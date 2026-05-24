@@ -115,6 +115,11 @@ const adminNavItems = computed<NavItem[]>(() => {
             icon: BriefcaseBusiness,
         },
         {
+            title: 'Mentorship',
+            href: '/admin/mentorship',
+            icon: MessageCircle,
+        },
+        {
             title: 'Events',
             href: '/admin/events',
             icon: CalendarDays,

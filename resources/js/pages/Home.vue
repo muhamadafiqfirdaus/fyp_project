@@ -171,7 +171,6 @@ const modules = [
                                 Built around the actual campus workflow
                             </h2>
                         </div>
-                      
                     </div>
 
                     <div class="mt-8 grid gap-4 md:grid-cols-2">
