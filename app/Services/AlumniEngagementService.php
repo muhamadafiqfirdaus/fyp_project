@@ -156,28 +156,62 @@ class AlumniEngagementService
     }
 
     /**
-     * @return array<int,array{name:string,min_points:int}>
+     * @return array<int,array{key:string,name:string,min_points:int}>
      */
     public function levels(): array
     {
         return [
             [
+                'key' => 'bronze_contributor',
                 'name' => 'Bronze Contributor',
                 'min_points' => 0,
             ],
             [
+                'key' => 'silver_contributor',
                 'name' => 'Silver Contributor',
                 'min_points' => 50,
             ],
             [
+                'key' => 'gold_contributor',
                 'name' => 'Gold Contributor',
                 'min_points' => 150,
             ],
             [
+                'key' => 'platinum_mentor',
                 'name' => 'Platinum Mentor',
                 'min_points' => 300,
             ],
         ];
+    }
+
+    /**
+     * Find a level entry by stable key.
+     *
+     * @return array{key:string,name:string,min_points:int}|null
+     */
+    public function findLevel(string $key): ?array
+    {
+        foreach ($this->levels() as $level) {
+            if ($level['key'] === $key) {
+                return $level;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve the alumni's current level entry from their cumulative points.
+     *
+     * @return array{key:string,name:string,min_points:int}
+     */
+    public function currentLevelFor(User $user): array
+    {
+        $totalPoints = (int) PointsLog::query()
+            ->where('user_id', $user->id)
+            ->sum('points');
+
+        return $this->levelFor($totalPoints)['current'];
     }
 
     /**

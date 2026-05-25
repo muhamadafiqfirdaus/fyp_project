@@ -5,6 +5,7 @@ use App\Enums\UserStatus;
 use App\Models\AlumniProfile;
 use App\Models\PointsLog;
 use App\Models\User;
+use App\Services\AlumniEngagementService;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('alumni can view their engagement page with level and leaderboard', function () {
@@ -110,3 +111,56 @@ test('engagement page is alumni only', function (UserRole $role) {
     'employer' => UserRole::Employer,
     'admin' => UserRole::Admin,
 ]);
+
+test('levels expose a stable key per tier', function () {
+    $service = app(AlumniEngagementService::class);
+
+    $levels = $service->levels();
+
+    expect($levels)->toHaveCount(4);
+    expect($levels[0])->toMatchArray([
+        'key' => 'bronze_contributor',
+        'name' => 'Bronze Contributor',
+        'min_points' => 0,
+    ]);
+    expect($levels[1]['key'])->toBe('silver_contributor');
+    expect($levels[1]['min_points'])->toBe(50);
+    expect($levels[2]['key'])->toBe('gold_contributor');
+    expect($levels[2]['min_points'])->toBe(150);
+    expect($levels[3]['key'])->toBe('platinum_mentor');
+    expect($levels[3]['min_points'])->toBe(300);
+});
+
+test('findLevel returns the matching level by key or null', function () {
+    $service = app(AlumniEngagementService::class);
+
+    expect($service->findLevel('silver_contributor'))->toMatchArray([
+        'key' => 'silver_contributor',
+        'min_points' => 50,
+    ]);
+    expect($service->findLevel('does_not_exist'))->toBeNull();
+});
+
+test('currentLevelFor returns the alumni level entry derived from points', function () {
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    PointsLog::query()->create([
+        'user_id' => $alumni->id,
+        'points' => 60,
+        'action' => 'mentorship_completed',
+        'context_key' => 'manual',
+        'awarded_on' => now()->toDateString(),
+        'description' => 'seed',
+    ]);
+
+    $service = app(AlumniEngagementService::class);
+
+    expect($service->currentLevelFor($alumni))->toMatchArray([
+        'key' => 'silver_contributor',
+        'name' => 'Silver Contributor',
+        'min_points' => 50,
+    ]);
+});

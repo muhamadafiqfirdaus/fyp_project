@@ -1,14 +1,15 @@
 <?php
 
-require __DIR__.'/../vendor/autoload.php';
-$app = require __DIR__.'/../bootstrap/app.php';
-$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-
 use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\StudentProfile;
 use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 DB::statement('SET FOREIGN_KEY_CHECKS=0');
 foreach (['alumni_profiles', 'student_profiles', 'employer_profiles', 'users'] as $t) {
@@ -23,7 +24,7 @@ $alumni = [
     ['Brian Lee',   'brian.lee@alumni.test',   'Globex',        'Product Manager',    'FOM', 2020],
     ['Carol Wong',  'carol.wong@alumni.test',  'Initech',       'Data Scientist',     'FCI', 2022],
     ['David Chen',  'david.chen@alumni.test',  'Hooli',         'DevOps Lead',        'FOE', 2019],
-    ['Emma Lim',    'emma.lim@alumni.test',    'Stark Industries','UX Designer',      'FCM', 2023],
+    ['Emma Lim',    'emma.lim@alumni.test',    'Stark Industries', 'UX Designer',      'FCM', 2023],
 ];
 
 foreach ($alumni as [$name, $email, $company, $title, $faculty, $year]) {
@@ -82,7 +83,7 @@ foreach ($students as [$name, $email, $sid, $faculty, $program]) {
 
 $employers = [
     ['Karl Schmidt', 'karl@nimbus.test', 'Nimbus Labs',  'https://nimbus.test',  'Technology', '11-50'],
-    ['Linda Oh',     'linda@boost.test', 'Boost Capital','https://boost.test',   'Finance',    '51-200'],
+    ['Linda Oh',     'linda@boost.test', 'Boost Capital', 'https://boost.test',   'Finance',    '51-200'],
 ];
 
 foreach ($employers as [$name, $email, $company, $website, $industry, $size]) {
@@ -119,7 +120,7 @@ $admin = User::create([
 $admin->forceFill(['email_verified_at' => now()])->save();
 
 echo 'Seeded users: '.User::count().PHP_EOL;
-foreach (User::orderBy('id')->get(['id','name','email','role','status']) as $u) {
+foreach (User::orderBy('id')->get(['id', 'name', 'email', 'role', 'status']) as $u) {
     echo $u->id.' | '.$u->email.' | '.$u->role->value.' | '.$u->status->value.PHP_EOL;
 }
 echo 'All passwords: password'.PHP_EOL;

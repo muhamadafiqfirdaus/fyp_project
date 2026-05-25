@@ -5,10 +5,15 @@ namespace App\Services;
 use App\Enums\UserRole;
 use App\Models\PointsLog;
 use App\Models\User;
+use App\Notifications\EngagementLevelUp;
 use Carbon\CarbonImmutable;
 
 class PointsLogService
 {
+    public function __construct(
+        private readonly AlumniEngagementService $engagementService = new AlumniEngagementService
+    ) {}
+
     /**
      * Award points once for a user/action/context combination.
      */
@@ -23,7 +28,7 @@ class PointsLogService
             return;
         }
 
-        PointsLog::query()->firstOrCreate(
+        $log = PointsLog::query()->firstOrCreate(
             [
                 'user_id' => $user->id,
                 'action' => $action,
@@ -35,6 +40,10 @@ class PointsLogService
                 'description' => $description,
             ]
         );
+
+        if ($log->wasRecentlyCreated) {
+            $this->detectLevelUp($user);
+        }
     }
 
     /**
@@ -53,7 +62,7 @@ class PointsLogService
 
         $today = CarbonImmutable::now()->toDateString();
 
-        PointsLog::query()->firstOrCreate(
+        $log = PointsLog::query()->firstOrCreate(
             [
                 'user_id' => $user->id,
                 'action' => $action,
@@ -65,6 +74,43 @@ class PointsLogService
                 'description' => $description,
             ]
         );
+
+        if ($log->wasRecentlyCreated) {
+            $this->detectLevelUp($user);
+        }
+    }
+
+    /**
+     * After a points row was inserted, persist the alumni's highest reached
+     * level and dispatch a notification when they cross into a new level.
+     */
+    private function detectLevelUp(User $user): void
+    {
+        $user->loadMissing('alumniProfile');
+        $profile = $user->alumniProfile;
+
+        if ($profile === null) {
+            return;
+        }
+
+        $newLevel = $this->engagementService->currentLevelFor($user);
+
+        $storedKey = $profile->highest_level_key;
+        $storedLevel = $storedKey !== null
+            ? $this->engagementService->findLevel($storedKey)
+            : null;
+
+        // Bootstrap: never recorded before. Set silently, do not notify.
+        if ($storedLevel === null) {
+            $profile->forceFill(['highest_level_key' => $newLevel['key']])->save();
+
+            return;
+        }
+
+        if ($newLevel['min_points'] > $storedLevel['min_points']) {
+            $profile->forceFill(['highest_level_key' => $newLevel['key']])->save();
+            $user->notify(new EngagementLevelUp($newLevel));
+        }
     }
 
     /**
