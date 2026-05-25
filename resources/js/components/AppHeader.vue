@@ -48,9 +48,6 @@ const page = usePage();
 const auth = computed(() => page.props.auth);
 const user = computed(() => page.props.auth.user as User);
 const { isCurrentUrl } = useCurrentUrl();
-const roleLabel = computed(
-    () => user.value.role.charAt(0).toUpperCase() + user.value.role.slice(1),
-);
 const dashboardHref = computed(() =>
     user.value.role === 'admin' ? '/admin/dashboard' : dashboard(),
 );
