@@ -17,7 +17,8 @@ type MentorshipRequest = {
         | 'accepted'
         | 'rejected'
         | 'completion_pending'
-        | 'completed';
+        | 'completed'
+        | 'cancelled';
     title: string | null;
     request_message: string | null;
     created_at: string | null;
@@ -25,12 +26,26 @@ type MentorshipRequest = {
     alumni: RequestUser;
     update_url?: string | null;
     messages_url: string;
+    cancelled_by_name?: string | null;
+    cancelled_at?: string | null;
+    cancellation_reason?: string | null;
 };
 
 const props = defineProps<{
     item: MentorshipRequest;
     role: 'student' | 'alumni';
 }>();
+
+const emit = defineEmits<{
+    (event: 'cancel', request: MentorshipRequest): void;
+}>();
+
+const canCancel = computed(
+    () =>
+        Boolean(props.item.update_url) &&
+        (props.item.status === 'accepted' ||
+            props.item.status === 'completion_pending'),
+);
 
 const displayName = computed(() =>
     props.role === 'student'
@@ -187,6 +202,15 @@ const updateStatus = (
                 <MessageCircle class="size-4" />
                 Open messages
             </Link>
+
+            <button
+                v-if="canCancel"
+                type="button"
+                class="inline-flex items-center gap-2 rounded-md border border-destructive/40 bg-transparent px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/10"
+                @click="emit('cancel', item)"
+            >
+                End mentorship
+            </button>
         </div>
     </article>
 </template>

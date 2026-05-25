@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
 use App\Models\User;
+use App\Notifications\MentorshipCancelled;
 use App\Notifications\MentorshipCompleted;
 use App\Notifications\MentorshipCompletionRequested;
 use App\Notifications\MentorshipMessageReceived;
@@ -64,6 +65,7 @@ class MentorshipController extends Controller
                     'student.studentProfile:profile_id,user_id,profile_photo_path',
                     'alumni:id,name',
                     'alumni.alumniProfile:profile_id,user_id,profile_photo_path',
+                    'cancelledBy:id,name',
                 ])
                 ->latest($this->requestOrderColumn())
                 ->get()
@@ -110,6 +112,7 @@ class MentorshipController extends Controller
                     'student.studentProfile:profile_id,user_id,profile_photo_path',
                     'alumni:id,name',
                     'alumni.alumniProfile:profile_id,user_id,profile_photo_path',
+                    'cancelledBy:id,name',
                 ])
                 ->latest($this->requestOrderColumn())
                 ->get()
@@ -214,7 +217,8 @@ class MentorshipController extends Controller
         $role = $user->roleValue();
 
         $validated = $request->validate([
-            'status' => ['required', 'in:accepted,rejected,completion_pending,completed'],
+            'status' => ['required', 'in:accepted,rejected,completion_pending,completed,cancelled'],
+            'cancellation_reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         $targetStatus = $validated['status'];
@@ -225,7 +229,8 @@ class MentorshipController extends Controller
 
             $validTransition = match ($mentorshipRequest->status) {
                 'pending' => in_array($targetStatus, ['accepted', 'rejected'], true),
-                'accepted' => $targetStatus === 'completion_pending',
+                'accepted' => in_array($targetStatus, ['completion_pending', 'cancelled'], true),
+                'completion_pending' => $targetStatus === 'cancelled',
                 default => false,
             };
         }
@@ -233,8 +238,11 @@ class MentorshipController extends Controller
         if ($role === UserRole::Student->value) {
             abort_unless($mentorshipRequest->student_id === $user->id, 403);
 
-            $validTransition = $mentorshipRequest->status === 'completion_pending'
-                && $targetStatus === 'completed';
+            $validTransition = match ($mentorshipRequest->status) {
+                'completion_pending' => in_array($targetStatus, ['completed', 'cancelled'], true),
+                'accepted' => $targetStatus === 'cancelled',
+                default => false,
+            };
         }
 
         abort_unless($validTransition, 422);
@@ -246,6 +254,12 @@ class MentorshipController extends Controller
             && Schema::hasColumn('mentorship_requests', 'responded_at')
         ) {
             $updates['responded_at'] = now();
+        }
+
+        if ($targetStatus === 'cancelled') {
+            $updates['cancelled_by'] = $user->id;
+            $updates['cancelled_at'] = now();
+            $updates['cancellation_reason'] = $validated['cancellation_reason'] ?? null;
         }
 
         $mentorshipRequest->update($updates);
@@ -298,6 +312,18 @@ class MentorshipController extends Controller
             $mentorshipRequest->alumni->notify(new MentorshipCompleted($mentorshipRequest));
         }
 
+        if ($targetStatus === 'cancelled') {
+            $mentorshipRequest->loadMissing(['student', 'alumni']);
+
+            $counterpart = $mentorshipRequest->student_id === $user->id
+                ? $mentorshipRequest->alumni
+                : $mentorshipRequest->student;
+
+            if ($counterpart !== null) {
+                $counterpart->notify(new MentorshipCancelled($mentorshipRequest, $user));
+            }
+        }
+
         return back()->with('status', 'Mentorship request updated.');
     }
 
@@ -309,7 +335,7 @@ class MentorshipController extends Controller
         $user = $request->user();
         abort_unless($this->isParticipant($mentorshipRequest, $user->id), 403);
         abort_unless(
-            in_array($mentorshipRequest->status, ['accepted', 'completion_pending', 'completed'], true),
+            in_array($mentorshipRequest->status, ['accepted', 'completion_pending', 'completed', 'cancelled'], true),
             403
         );
 
@@ -486,6 +512,11 @@ class MentorshipController extends Controller
                     ? $this->avatarUrl($request->alumni)
                     : null,
             ],
+            'cancelled_by_name' => $request->status === 'cancelled'
+                ? ($request->cancelledBy?->name ?? 'Deleted user')
+                : null,
+            'cancelled_at' => $request->cancelled_at?->toDateTimeString(),
+            'cancellation_reason' => $request->cancellation_reason,
             'update_url' => $this->updateUrlFor($request, $viewerRole),
             'messages_url' => route('mentorship.messages.show', $request),
         ];

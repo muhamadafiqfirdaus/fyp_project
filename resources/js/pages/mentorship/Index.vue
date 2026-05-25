@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import AvailableMentorCard from '@/components/mentorship/AvailableMentorCard.vue';
@@ -26,7 +26,8 @@ type MentorshipRequest = {
         | 'accepted'
         | 'rejected'
         | 'completion_pending'
-        | 'completed';
+        | 'completed'
+        | 'cancelled';
     title: string | null;
     request_message: string | null;
     created_at: string | null;
@@ -34,6 +35,9 @@ type MentorshipRequest = {
     alumni: UserRef;
     update_url?: string | null;
     messages_url: string;
+    cancelled_by_name?: string | null;
+    cancelled_at?: string | null;
+    cancellation_reason?: string | null;
 };
 
 type AlumniOption = {
@@ -75,9 +79,12 @@ const selectedAlumni = computed(
 const requestedItems = computed(() =>
     props.requests.outgoing.filter(
         (item) =>
-            !['accepted', 'completion_pending', 'completed'].includes(
-                item.status,
-            ),
+            ![
+                'accepted',
+                'completion_pending',
+                'completed',
+                'cancelled',
+            ].includes(item.status),
     ),
 );
 const acceptedItems = computed(() =>
@@ -99,6 +106,50 @@ const acceptedIncomingItems = computed(() =>
 const completedIncomingItems = computed(() =>
     props.requests.incoming.filter((item) => item.status === 'completed'),
 );
+const cancelledItems = computed(() => {
+    const source =
+        props.role === 'alumni'
+            ? props.requests.incoming
+            : props.requests.outgoing;
+
+    return source.filter((item) => item.status === 'cancelled');
+});
+
+const cancelDialogOpen = ref(false);
+const cancelTarget = ref<MentorshipRequest | null>(null);
+const cancelReason = ref('');
+const cancelSubmitting = ref(false);
+
+function openCancelDialog(request: MentorshipRequest): void {
+    cancelTarget.value = request;
+    cancelReason.value = '';
+    cancelDialogOpen.value = true;
+}
+
+function submitCancel(): void {
+    const target = cancelTarget.value;
+
+    if (!target?.update_url) {
+        return;
+    }
+
+    cancelSubmitting.value = true;
+    router.patch(
+        target.update_url,
+        {
+            status: 'cancelled',
+            cancellation_reason: cancelReason.value.trim() || null,
+        },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                cancelSubmitting.value = false;
+                cancelDialogOpen.value = false;
+                cancelTarget.value = null;
+            },
+        },
+    );
+}
 
 const openRequestDialog = (id: number) => {
     selectedAlumniId.value = id;
@@ -300,6 +351,7 @@ defineOptions({
                 :key="item.id"
                 :item="item"
                 :role="role"
+                @cancel="openCancelDialog"
             />
             <p
                 v-if="acceptedItems.length === 0"
@@ -326,6 +378,43 @@ defineOptions({
             >
                 You do not have completed mentorships yet.
             </p>
+        </section>
+
+        <section
+            v-if="role === 'student' && cancelledItems.length > 0"
+            class="space-y-3"
+        >
+            <h2 class="text-base font-medium">Cancelled mentorships</h2>
+            <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <article
+                    v-for="item in cancelledItems"
+                    :key="item.id"
+                    class="rounded-lg border border-border bg-card p-4 text-sm"
+                >
+                    <p class="font-medium">{{ item.title ?? 'Mentorship' }}</p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Cancelled by {{ item.cancelled_by_name ?? 'Unknown' }}
+                        <span v-if="item.cancelled_at">
+                            on
+                            {{
+                                new Date(item.cancelled_at).toLocaleDateString()
+                            }}
+                        </span>
+                    </p>
+                    <p
+                        v-if="item.cancellation_reason"
+                        class="mt-2 text-xs text-foreground"
+                    >
+                        {{ item.cancellation_reason }}
+                    </p>
+                    <Link
+                        :href="item.messages_url"
+                        class="mt-3 inline-block text-xs font-medium text-primary hover:underline"
+                    >
+                        View messages
+                    </Link>
+                </article>
+            </div>
         </section>
 
         <section
@@ -365,6 +454,7 @@ defineOptions({
                     :key="item.id"
                     :item="item"
                     :role="role"
+                    @cancel="openCancelDialog"
                 />
                 <p
                     v-if="acceptedIncomingItems.length === 0"
@@ -395,5 +485,94 @@ defineOptions({
                 </p>
             </aside>
         </section>
+
+        <section
+            v-if="role === 'alumni' && cancelledItems.length > 0"
+            class="space-y-3"
+        >
+            <h2 class="text-base font-medium">Cancelled mentorships</h2>
+            <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <article
+                    v-for="item in cancelledItems"
+                    :key="item.id"
+                    class="rounded-lg border border-border bg-card p-4 text-sm"
+                >
+                    <p class="font-medium">{{ item.title ?? 'Mentorship' }}</p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Cancelled by {{ item.cancelled_by_name ?? 'Unknown' }}
+                        <span v-if="item.cancelled_at">
+                            on
+                            {{
+                                new Date(item.cancelled_at).toLocaleDateString()
+                            }}
+                        </span>
+                    </p>
+                    <p
+                        v-if="item.cancellation_reason"
+                        class="mt-2 text-xs text-foreground"
+                    >
+                        {{ item.cancellation_reason }}
+                    </p>
+                    <Link
+                        :href="item.messages_url"
+                        class="mt-3 inline-block text-xs font-medium text-primary hover:underline"
+                    >
+                        View messages
+                    </Link>
+                </article>
+            </div>
+        </section>
+
+        <Dialog v-model:open="cancelDialogOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>End mentorship</DialogTitle>
+                    <DialogDescription>
+                        This will close the mentorship for both sides. You can
+                        both still read past messages.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form class="space-y-4" @submit.prevent="submitCancel">
+                    <div>
+                        <label
+                            for="cancel-reason"
+                            class="text-sm font-medium text-foreground"
+                        >
+                            Reason (optional)
+                        </label>
+                        <textarea
+                            id="cancel-reason"
+                            v-model="cancelReason"
+                            maxlength="500"
+                            rows="4"
+                            class="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            placeholder="Schedule changed, goals achieved, etc."
+                        />
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            class="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            @click="cancelDialogOpen = false"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="cancelSubmitting"
+                            class="rounded-md bg-[#dc2626] px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+                        >
+                            {{
+                                cancelSubmitting
+                                    ? 'Ending...'
+                                    : 'End mentorship'
+                            }}
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>
