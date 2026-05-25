@@ -151,10 +151,10 @@ const navItems = computed<NavItem[]>(() => {
 
 <template>
     <header
-        class="sticky top-0 z-30 border-b border-[#174ea6] bg-[#1d4ed8] text-white"
+        class="sticky top-0 z-30 border-b border-white/10 bg-[#1d4ed8] text-white"
     >
         <div
-            class="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-4 px-4 md:px-6"
+            class="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-6 px-4 md:px-6"
         >
             <div class="lg:hidden">
                 <Sheet>
@@ -162,7 +162,7 @@ const navItems = computed<NavItem[]>(() => {
                         <Button
                             variant="ghost"
                             size="icon"
-                            class="h-9 w-9 text-white hover:bg-white/8 hover:text-white"
+                            class="h-9 w-9 text-white/75 hover:bg-white/10 hover:text-white"
                         >
                             <Menu class="size-5" />
                         </Button>
@@ -198,7 +198,10 @@ const navItems = computed<NavItem[]>(() => {
                 </Sheet>
             </div>
 
-            <Link :href="dashboardHref" class="flex items-center gap-2">
+            <Link
+                :href="dashboardHref"
+                class="flex shrink-0 items-center gap-2"
+            >
                 <AppLogo inverse />
             </Link>
 
@@ -207,61 +210,49 @@ const navItems = computed<NavItem[]>(() => {
                     v-for="item in navItems"
                     :key="item.title"
                     :href="item.href"
-                    class="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium"
+                    class="relative inline-flex h-14 items-center px-3 text-[13px] tracking-[0.01em] transition-colors"
                     :class="
                         isCurrentUrl(item.href)
-                            ? 'bg-[#dc2626] text-white'
-                            : 'text-white/75 hover:bg-white/8 hover:text-white'
+                            ? 'font-medium text-white after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:bg-white'
+                            : 'font-normal text-white/65 hover:text-white'
                     "
                 >
-                    <component :is="item.icon" class="size-4" />
-                    <span>{{ item.title }}</span>
+                    {{ item.title }}
                 </Link>
             </nav>
 
-            <NotificationBell variant="header" />
+            <div class="ml-auto flex items-center gap-1">
+                <NotificationBell variant="header" />
 
-            <DropdownMenu>
-                <DropdownMenuTrigger :as-child="true">
-                    <Button
-                        variant="ghost"
-                        class="h-11 min-w-0 gap-2 rounded-md px-2 text-white focus-within:ring-2 focus-within:ring-white/60 hover:bg-white/8 hover:text-white"
-                    >
-                        <Avatar class="size-8 overflow-hidden rounded-full">
-                            <AvatarImage
-                                v-if="auth.user.avatar"
-                                :src="auth.user.avatar"
-                                :alt="auth.user.name"
-                            />
-                            <AvatarFallback
-                                class="rounded-full bg-white/12 text-white"
-                            >
-                                <UserRound class="size-4" />
-                            </AvatarFallback>
-                        </Avatar>
-                        <span
-                            class="hidden max-w-36 min-w-0 text-left leading-tight md:block"
+                <DropdownMenu>
+                    <DropdownMenuTrigger :as-child="true">
+                        <Button
+                            variant="ghost"
+                            class="h-9 gap-1.5 rounded-full px-1.5 text-white hover:bg-white/10 hover:text-white"
                         >
-                            <span
-                                class="block truncate text-sm font-medium text-white"
-                            >
-                                {{ auth.user.name }}
-                            </span>
-                            <span
-                                class="block truncate text-xs font-normal text-white/65"
-                            >
-                                {{ roleLabel }}
-                            </span>
-                        </span>
-                        <ChevronDown
-                            class="hidden size-4 shrink-0 text-white/65 md:block"
-                        />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" class="w-56">
-                    <UserMenuContent :user="auth.user" />
-                </DropdownMenuContent>
-            </DropdownMenu>
+                            <Avatar class="size-7 overflow-hidden rounded-full">
+                                <AvatarImage
+                                    v-if="auth.user.avatar"
+                                    :src="auth.user.avatar"
+                                    :alt="auth.user.name"
+                                />
+                                <AvatarFallback
+                                    class="rounded-full bg-white/15 text-white"
+                                >
+                                    <UserRound class="size-4" />
+                                </AvatarFallback>
+                            </Avatar>
+                            <ChevronDown
+                                class="size-3.5 shrink-0 text-white/65"
+                            />
+                            <span class="sr-only">{{ auth.user.name }}</span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="w-56">
+                        <UserMenuContent :user="auth.user" />
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
         </div>
     </header>
 </template>
