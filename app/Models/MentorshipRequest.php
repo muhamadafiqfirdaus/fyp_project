@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Schema;
     'status',
     'requested_at',
     'responded_at',
+    'cancelled_by',
+    'cancelled_at',
+    'cancellation_reason',
 ])]
 class MentorshipRequest extends Model
 {
@@ -43,6 +46,7 @@ class MentorshipRequest extends Model
         return [
             'requested_at' => 'datetime',
             'responded_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -60,6 +64,14 @@ class MentorshipRequest extends Model
     public function alumni(): BelongsTo
     {
         return $this->belongsTo(User::class, 'alumni_id');
+    }
+
+    /**
+     * Get the user who cancelled the request, if any.
+     */
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     /**

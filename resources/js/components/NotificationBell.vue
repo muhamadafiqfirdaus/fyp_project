@@ -38,7 +38,7 @@ const recent = computed<AppNotification[]>(
 
 const triggerClasses = computed(() => {
     if (props.variant === 'header') {
-        return 'relative h-9 w-9 text-white hover:bg-white/8 hover:text-white';
+        return 'relative h-9 w-9 text-white/75 hover:bg-white/10 hover:text-white';
     }
 
     return 'relative h-9 w-9';

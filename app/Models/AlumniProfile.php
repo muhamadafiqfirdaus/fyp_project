@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'bio',
     'linkedin_url',
     'profile_photo_path',
+    'highest_level_key',
 ])]
 class AlumniProfile extends Model
 {
