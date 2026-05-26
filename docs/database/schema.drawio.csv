@@ -1,0 +1,57 @@
+# Database schema as draw.io CSV
+#
+# Import: in draw.io, choose Extras → Edit Diagram, then File → Import From → CSV
+# (or File → New → choose blank → Extras → Edit Diagram → "From CSV").
+# Paste this entire file (the # lines are configuration, the rows below are data).
+#
+# Each row is a table. The "fields" column is rendered as a list inside the
+# entity box. Relationships are drawn from the "refs" column where each entry
+# is a tab-prefixed "<other_table>:<their_field>" pointing at the referenced
+# table's primary key.
+
+# label: %name%<br><i style="font-size:11px;color:#666">%description%</i><hr style="size:1"/>%fields%
+# style: shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontSize=14;fillColor=#ffffff;strokeColor=#1d4ed8;
+# stylename: shape
+# styles: {\
+#   "user":   {"fillColor":"#dbeafe","strokeColor":"#1d4ed8"},\
+#   "auth":   {"fillColor":"#fef3c7","strokeColor":"#b45309"},\
+#   "post":   {"fillColor":"#dcfce7","strokeColor":"#15803d"},\
+#   "event":  {"fillColor":"#fce7f3","strokeColor":"#be185d"},\
+#   "ment":   {"fillColor":"#ede9fe","strokeColor":"#6d28d9"},\
+#   "msg":    {"fillColor":"#cffafe","strokeColor":"#0e7490"},\
+#   "engage": {"fillColor":"#ffedd5","strokeColor":"#c2410c"},\
+#   "infra":  {"fillColor":"#f3f4f6","strokeColor":"#6b7280"}\
+# }
+# namespace: csvimport-
+# connect: {"from":"refs", "to":"name", "invert":true, "style":"curved=1;endArrow=ERmany;startArrow=ERone;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;"}
+# width: 260
+# height: auto
+# padding: 10
+# ignore: refs,fillColor,strokeColor
+# nodespacing: 60
+# levelspacing: 80
+# edgespacing: 40
+# layout: horizontalflow
+## --- entity rows below ---
+name,description,fields,refs,fillColor,strokeColor
+users,"Identity hub for all roles (student / alumni / employer / admin)","id PK<br>name<br>first_name<br>last_name<br>email UQ<br>email_verified_at<br>role enum<br>status enum<br>graduation_year<br>national_id<br>passport_number<br>company_name<br>support_document_path<br>company_logo_path<br>two_factor_secret<br>two_factor_recovery_codes<br>created_at<br>updated_at",,#dbeafe,#1d4ed8
+alumni_profiles,"1-1 with users; alumni-only profile fields","profile_id PK<br>user_id FK UQ<br>faculty<br>grad_year<br>current_company<br>job_title<br>industry<br>skills JSON<br>location<br>is_open_to_mentorship<br>highest_level_key<br>bio<br>linkedin_url<br>profile_photo_path",users:id,#dbeafe,#1d4ed8
+student_profiles,"1-1 with users; current MMU student","profile_id PK<br>user_id FK UQ<br>student_id<br>faculty<br>program<br>bio<br>linkedin_url<br>profile_photo_path",users:id,#dbeafe,#1d4ed8
+employer_profiles,"1-1 with users; external employer","profile_id PK<br>user_id FK UQ<br>company_website<br>industry<br>company_size<br>company_description<br>verification_document_path<br>profile_photo_path",users:id,#dbeafe,#1d4ed8
+postings,"Jobs and internships posted by alumni or employers","id PK<br>user_id FK<br>type enum (job/internship)<br>title<br>description<br>location<br>latitude<br>longitude<br>salary_min<br>salary_max<br>application_url<br>status<br>rejection_reason<br>expires_at<br>renewed_at",users:id,#dcfce7,#15803d
+events,"Networking events created by alumni or admins","event_id PK<br>created_by FK<br>title<br>description<br>mode enum (online/offline)<br>starts_at<br>ends_at<br>capacity<br>location<br>latitude<br>longitude<br>meeting_url<br>poster_path<br>status enum",users:id,#fce7f3,#be185d
+event_registrations,"Per-attendee registration","id PK<br>event_id FK<br>user_id FK<br>reminder_sent_at",events:event_id|users:id,#fce7f3,#be185d
+mentorship_requests,"Mentorship request lifecycle (pending / accepted / completion_pending / completed / rejected / cancelled)","id PK<br>student_id FK<br>alumni_id FK<br>title<br>request_message<br>status<br>responded_at<br>cancelled_by FK<br>cancelled_at<br>cancellation_reason",users:id|users:id|users:id,#ede9fe,#6d28d9
+mentorship_messages,"Threaded messages within a mentorship","id PK<br>mentorship_request_id FK<br>sender_id FK<br>message<br>attachment_path<br>attachment_original_name<br>attachment_mime_type<br>attachment_size",mentorship_requests:id|users:id,#ede9fe,#6d28d9
+conversations,"Direct-message thread (polymorphic subject)","id PK<br>type<br>subject_type<br>subject_id",,#cffafe,#0e7490
+conversation_participants,"Users participating in a DM conversation","id PK<br>conversation_id FK<br>user_id<br>last_read_at",conversations:id,#cffafe,#0e7490
+direct_messages,"Body of a DM conversation","id PK<br>conversation_id FK<br>sender_id<br>body<br>attachment_path<br>attachment_original_name<br>attachment_mime_type<br>attachment_size",conversations:id,#cffafe,#0e7490
+points_logs,"Engagement points awarded to alumni","id PK<br>user_id FK<br>points<br>action<br>context_key<br>awarded_on<br>description",users:id,#ffedd5,#c2410c
+notifications,"Laravel polymorphic notifications (bell payloads)","id (UUID) PK<br>type<br>notifiable_type<br>notifiable_id<br>data JSON<br>read_at",,#ffedd5,#c2410c
+sessions,"Database-backed session storage","id PK<br>user_id<br>ip_address<br>user_agent<br>payload<br>last_activity",,#f3f4f6,#6b7280
+password_reset_tokens,"Password reset tokens","email PK<br>token<br>created_at",,#f3f4f6,#6b7280
+cache,"Cache key/value","key PK<br>value<br>expiration",,#f3f4f6,#6b7280
+cache_locks,"Cache locks","key PK<br>owner<br>expiration",,#f3f4f6,#6b7280
+jobs,"Queued jobs","id PK<br>queue<br>payload<br>attempts<br>reserved_at<br>available_at<br>created_at",,#f3f4f6,#6b7280
+job_batches,"Job batches","id PK<br>name<br>total_jobs<br>pending_jobs<br>failed_jobs<br>options<br>cancelled_at<br>created_at<br>finished_at",,#f3f4f6,#6b7280
+failed_jobs,"Failed queued jobs","id PK<br>uuid UQ<br>connection<br>queue<br>payload<br>exception<br>failed_at",,#f3f4f6,#6b7280
