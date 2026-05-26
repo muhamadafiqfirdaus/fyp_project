@@ -3,6 +3,7 @@
 use App\Enums\PostingStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\EmployerProfile;
 use App\Models\PointsLog;
 use App\Models\Posting;
 use App\Models\User;
@@ -31,6 +32,11 @@ test('admin can view posting approvals page', function () {
         'company_name' => 'Acme Co',
     ]);
 
+    EmployerProfile::query()->create([
+        'user_id' => $employer->id,
+        'company_description' => 'Acme Co hires graduates into product teams.',
+    ]);
+
     $posting = Posting::query()->create([
         'user_id' => $employer->id,
         'type' => 'job',
@@ -45,7 +51,8 @@ test('admin can view posting approvals page', function () {
         ->component('admin/PostingApprovals')
         ->where('postings.0.id', $posting->id)
         ->where('postings.0.status', PostingStatus::Pending->value)
-        ->where('postings.0.company_name', 'Acme Co'));
+        ->where('postings.0.company_name', 'Acme Co')
+        ->where('postings.0.company_description', 'Acme Co hires graduates into product teams.'));
 });
 
 test('admin can approve pending posting', function () {

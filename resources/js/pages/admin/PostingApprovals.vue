@@ -31,6 +31,7 @@ type PostingApproval = {
     renewed_at: string | null;
     employer_name: string | null;
     company_name: string | null;
+    company_description: string | null;
     employer_email: string | null;
     update_url: string;
 };
@@ -257,6 +258,12 @@ const statusLabel = (status: PostingApproval['status']) =>
                                     >
                                         <Mail class="size-3" />
                                         {{ posting.employer_email || '-' }}
+                                    </p>
+                                    <p
+                                        v-if="posting.company_description"
+                                        class="mt-3 line-clamp-4 text-xs leading-5 text-muted-foreground"
+                                    >
+                                        {{ posting.company_description }}
                                     </p>
                                 </div>
                             </div>

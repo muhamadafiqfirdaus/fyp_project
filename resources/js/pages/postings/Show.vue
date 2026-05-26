@@ -21,6 +21,7 @@ type Posting = {
     salary_max: number | null;
     application_url: string | null;
     company_name: string | null;
+    company_description: string | null;
     company_logo_url: string | null;
     created_at: string | null;
     expires_at: string | null;
@@ -284,6 +285,26 @@ defineOptions({
                     class="text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
                 >
                     {{ posting.description }}
+                </p>
+            </div>
+        </section>
+
+        <section
+            v-if="posting.company_description"
+            class="rounded-lg border border-border bg-card p-6 shadow-sm"
+        >
+            <div class="space-y-4">
+                <div class="space-y-1">
+                    <p class="text-sm font-semibold text-muted-foreground">
+                        Company
+                    </p>
+                    <h2 class="text-lg font-semibold">About the company</h2>
+                </div>
+
+                <p
+                    class="text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
+                >
+                    {{ posting.company_description }}
                 </p>
             </div>
         </section>

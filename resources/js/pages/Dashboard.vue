@@ -207,6 +207,7 @@ type EmployerDashboard = {
         company_name: string | null;
         industry: string | null;
         company_website: string | null;
+        company_description: string | null;
         company_logo_path: string | null;
     };
     action_items: ActionItem[];
@@ -1180,6 +1181,17 @@ defineOptions({
                                 {{ item.label }}
                             </span>
                         </div>
+                    </div>
+                    <div class="mt-5 border-t border-border/70 pt-4">
+                        <p class="text-sm font-medium">Company description</p>
+                        <p
+                            class="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground"
+                        >
+                            {{
+                                employerDashboard.profile.company_description ||
+                                'Add a company description so students understand your organization.'
+                            }}
+                        </p>
                     </div>
                     <Link
                         :href="editProfile()"

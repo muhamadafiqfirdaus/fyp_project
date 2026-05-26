@@ -123,6 +123,7 @@ class PostingController extends Controller
         $posting->loadMissing([
             'user:id,name,company_name,company_logo_path',
             'user.alumniProfile:profile_id,user_id,current_company,company',
+            'user.employerProfile:profile_id,user_id,company_description',
         ]);
 
         return Inertia::render('postings/Show', [
@@ -138,6 +139,7 @@ class PostingController extends Controller
                 'salary_max' => $posting->salary_max,
                 'application_url' => $posting->application_url,
                 'company_name' => $this->postingOrganization($posting),
+                'company_description' => $posting->user?->employerProfile?->company_description,
                 'company_logo_url' => $posting->user?->company_logo_path
                     ? Storage::disk('public')->url($posting->user->company_logo_path)
                     : null,

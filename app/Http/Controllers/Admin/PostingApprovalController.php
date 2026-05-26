@@ -33,7 +33,10 @@ class PostingApprovalController extends Controller
                     ->where('status', '!=', PostingStatus::Expired->value)
                     ->orWhereNotNull('renewed_at');
             })
-            ->with('user:id,name,company_name,email')
+            ->with([
+                'user:id,name,company_name,email',
+                'user.employerProfile:profile_id,user_id,company_description',
+            ])
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [PostingStatus::Pending->value])
             ->latest('created_at')
             ->get()
@@ -55,6 +58,7 @@ class PostingApprovalController extends Controller
                 'renewed_at' => $posting->renewed_at?->toDateTimeString(),
                 'employer_name' => $posting->user?->name,
                 'company_name' => $posting->user?->company_name,
+                'company_description' => $posting->user?->employerProfile?->company_description,
                 'employer_email' => $posting->user?->email,
                 'update_url' => route('admin.posting-approvals.update', $posting),
             ]);

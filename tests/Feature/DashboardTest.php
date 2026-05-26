@@ -273,6 +273,7 @@ test('employer dashboard shows posting actions and company profile summary', fun
         'user_id' => $employer->id,
         'company_website' => 'https://talentworks.example',
         'industry' => 'Technology',
+        'company_description' => 'TalentWorks builds hiring tools for graduates.',
         'verification_document_path' => 'verification/talentworks.pdf',
     ]);
 
@@ -330,6 +331,7 @@ test('employer dashboard shows posting actions and company profile summary', fun
         ->component('Dashboard')
         ->where('employerDashboard.profile.company_name', 'TalentWorks')
         ->where('employerDashboard.profile.industry', 'Technology')
+        ->where('employerDashboard.profile.company_description', 'TalentWorks builds hiring tools for graduates.')
         ->where('employerDashboard.profile.completion.complete', true)
         ->where('employerDashboard.postings.active', 1)
         ->where('employerDashboard.postings.pending', 1)

@@ -561,6 +561,30 @@ const removeAlumniSkill = (skill: string) => {
                         />
                     </div>
 
+                    <div class="grid gap-2">
+                        <Label for="employer_company_description"
+                            >Company description</Label
+                        >
+                        <textarea
+                            id="employer_company_description"
+                            name="employer_company_description"
+                            :default-value="
+                                roleProfile.employer_company_description ?? ''
+                            "
+                            rows="5"
+                            class="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            placeholder="Briefly describe your company, culture, products, or hiring focus."
+                        />
+                        <p class="text-xs text-muted-foreground">
+                            This appears on job details so candidates understand
+                            your organization.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="errors.employer_company_description"
+                        />
+                    </div>
+
                     <div class="grid gap-3">
                         <Label for="company_logo">Company logo</Label>
                         <div

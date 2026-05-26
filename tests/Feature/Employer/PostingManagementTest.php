@@ -4,6 +4,7 @@ use App\Enums\PostingStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Middleware\CheckUserStatus;
+use App\Models\EmployerProfile;
 use App\Models\Posting;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
@@ -73,6 +74,11 @@ test('student can view jobs and internship postings', function () {
         'role' => UserRole::Employer->value,
         'status' => UserStatus::Active->value,
         'company_name' => 'Acme Corp',
+    ]);
+
+    EmployerProfile::query()->create([
+        'user_id' => $employer->id,
+        'company_description' => 'Acme Corp builds internal developer platforms.',
     ]);
 
     $student = User::factory()->create([
@@ -254,6 +260,11 @@ test('student can open posting details page', function () {
         'status' => UserStatus::Active->value,
     ]);
 
+    EmployerProfile::query()->create([
+        'user_id' => $employer->id,
+        'company_description' => 'Acme Corp builds internal developer platforms.',
+    ]);
+
     $posting = Posting::query()->create([
         'user_id' => $employer->id,
         'type' => 'job',
@@ -276,7 +287,8 @@ test('student can open posting details page', function () {
         ->where('posting.longitude', 101.6869)
         ->where('posting.salary_min', null)
         ->where('posting.salary_max', null)
-        ->where('posting.company_name', 'Acme Corp'));
+        ->where('posting.company_name', 'Acme Corp')
+        ->where('posting.company_description', 'Acme Corp builds internal developer platforms.'));
 });
 
 test('student sees company logo on jobs and internship postings', function () {

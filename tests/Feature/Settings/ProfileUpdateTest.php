@@ -349,6 +349,7 @@ test('employer can upload verification document from profile settings', function
             'company_name' => $employer->company_name,
             'employer_website' => 'https://acme.test',
             'employer_industry' => 'Technology',
+            'employer_company_description' => 'Acme builds tools for students and graduates.',
             'employer_verification_document' => UploadedFile::fake()->create('company-proof.pdf', 200, 'application/pdf'),
         ]);
 
@@ -361,6 +362,7 @@ test('employer can upload verification document from profile settings', function
     expect($profile)->not->toBeNull();
     expect($profile?->company_website)->toBe('https://acme.test');
     expect($profile?->industry)->toBe('Technology');
+    expect($profile?->company_description)->toBe('Acme builds tools for students and graduates.');
     expect($profile?->verification_document_path)->not->toBeNull();
     Storage::disk('local')->assertExists($profile?->verification_document_path);
 });

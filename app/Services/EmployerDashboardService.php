@@ -29,6 +29,7 @@ class EmployerDashboardService
                 'company_name' => $user->company_name,
                 'industry' => $user->employerProfile?->industry,
                 'company_website' => $user->employerProfile?->company_website,
+                'company_description' => $user->employerProfile?->company_description,
                 'company_logo_path' => $user->company_logo_path,
             ],
             'action_items' => $this->actionItems($user, $postings, $messages),
