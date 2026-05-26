@@ -3,6 +3,9 @@
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\AlumniProfile;
+use App\Models\Conversation;
+use App\Models\DirectMessage;
+use App\Models\EmployerProfile;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\MentorshipRequest;
@@ -253,6 +256,90 @@ test('student dashboard shows mentorship opportunities and next steps', function
         ->has('studentDashboard.mentors.featured', 1)
         ->has('studentDashboard.postings.latest', 1)
         ->has('studentDashboard.events.next', 1)
+    );
+});
+
+test('employer dashboard shows posting actions and company profile summary', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+        'first_name' => 'Yuno',
+        'last_name' => 'Sengoku',
+        'company_name' => 'TalentWorks',
+        'company_logo_path' => 'company-logos/talentworks.png',
+    ]);
+
+    EmployerProfile::query()->create([
+        'user_id' => $employer->id,
+        'company_website' => 'https://talentworks.example',
+        'industry' => 'Technology',
+        'verification_document_path' => 'verification/talentworks.pdf',
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $approvedPosting = Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Backend Engineer',
+        'description' => 'Build internal services.',
+        'status' => 'approved',
+        'expires_at' => now()->addDays(7),
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'internship',
+        'title' => 'Product Intern',
+        'description' => 'Assist the product team.',
+        'status' => 'pending',
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Expired Role',
+        'description' => 'Renew this role.',
+        'status' => 'expired',
+        'expires_at' => now()->subDay(),
+    ]);
+
+    $conversation = Conversation::query()->create([
+        'type' => 'posting',
+        'subject_type' => $approvedPosting->getMorphClass(),
+        'subject_id' => $approvedPosting->id,
+    ]);
+
+    $conversation->participants()->createMany([
+        ['user_id' => $student->id],
+        ['user_id' => $employer->id],
+    ]);
+
+    DirectMessage::query()->create([
+        'conversation_id' => $conversation->id,
+        'sender_id' => $student->id,
+        'body' => 'I am interested in this role.',
+    ]);
+
+    $response = $this->actingAs($employer)->get(route('dashboard'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Dashboard')
+        ->where('employerDashboard.profile.company_name', 'TalentWorks')
+        ->where('employerDashboard.profile.industry', 'Technology')
+        ->where('employerDashboard.profile.completion.complete', true)
+        ->where('employerDashboard.postings.active', 1)
+        ->where('employerDashboard.postings.pending', 1)
+        ->where('employerDashboard.postings.expired', 1)
+        ->where('employerDashboard.postings.expiring_soon', 1)
+        ->has('employerDashboard.postings.latest', 3)
+        ->where('employerDashboard.messages.conversations', 1)
+        ->where('employerDashboard.messages.posting_conversations', 1)
+        ->where('employerDashboard.messages.latest_count', 1)
+        ->has('employerDashboard.action_items')
     );
 });
 

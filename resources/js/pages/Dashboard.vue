@@ -195,10 +195,44 @@ type StudentDashboard = {
     };
 };
 
+type EmployerDashboard = {
+    profile: {
+        completion: {
+            required: number;
+            filled: number;
+            percentage: number;
+            complete: boolean;
+            items: ProfileCompletionItem[];
+        };
+        company_name: string | null;
+        industry: string | null;
+        company_website: string | null;
+        company_logo_path: string | null;
+    };
+    action_items: ActionItem[];
+    postings: {
+        active: number;
+        pending: number;
+        expired: number;
+        rejected: number;
+        expiring_soon: number;
+        latest: DashboardPosting[];
+        href: string;
+        create_href: string;
+    };
+    messages: {
+        conversations: number;
+        posting_conversations: number;
+        latest_count: number;
+        href: string;
+    };
+};
+
 const props = defineProps<{
     engagement?: AlumniEngagement | null;
     alumniDashboard?: AlumniDashboard | null;
     studentDashboard?: StudentDashboard | null;
+    employerDashboard?: EmployerDashboard | null;
 }>();
 
 const page = usePage();
@@ -210,6 +244,7 @@ const completion = computed(
     () =>
         props.alumniDashboard?.profile.completion.percentage ??
         props.studentDashboard?.profile.completion.percentage ??
+        props.employerDashboard?.profile.completion.percentage ??
         user.value.profile_completion?.percentage ??
         0,
 );
@@ -218,6 +253,9 @@ const isAlumniDashboard = computed(
 );
 const isStudentDashboard = computed(
     () => user.value.role === 'student' && props.studentDashboard !== null,
+);
+const isEmployerDashboard = computed(
+    () => user.value.role === 'employer' && props.employerDashboard !== null,
 );
 
 const alumniHeadline = computed(() => {
@@ -231,7 +269,10 @@ const alumniHeadline = computed(() => {
 });
 
 const profileCompletionMessage = computed(() => {
-    const profile = props.alumniDashboard?.profile.completion;
+    const profile =
+        props.alumniDashboard?.profile.completion ??
+        props.studentDashboard?.profile.completion ??
+        props.employerDashboard?.profile.completion;
 
     if (!profile) {
         return 'Complete your profile to improve visibility.';
@@ -1001,6 +1042,281 @@ defineOptions({
                             </p>
                         </div>
                     </div>
+                </article>
+            </section>
+        </template>
+
+        <template v-else-if="isEmployerDashboard && employerDashboard">
+            <section
+                class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
+            >
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-muted-foreground">
+                        Employer dashboard
+                    </p>
+                    <h1
+                        class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
+                    >
+                        Welcome back, {{ user.name }}
+                    </h1>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                        {{
+                            employerDashboard.profile.company_name ||
+                            'Company profile'
+                        }}
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <Link
+                        :href="employerDashboard.postings.create_href"
+                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                    >
+                        <Plus class="size-4" />
+                        Post opportunity
+                    </Link>
+                    <Link
+                        :href="employerDashboard.messages.href"
+                        class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium"
+                    >
+                        <MessageCircle class="size-4" />
+                        Messages
+                    </Link>
+                </div>
+            </section>
+
+            <section class="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Next actions
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                Items that need employer attention.
+                            </p>
+                        </div>
+                        <Link
+                            :href="employerDashboard.postings.create_href"
+                            class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                        >
+                            <Plus class="size-4" />
+                            Post
+                        </Link>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 md:grid-cols-2">
+                        <Link
+                            v-for="item in employerDashboard.action_items"
+                            :key="item.label"
+                            :href="item.href"
+                            class="rounded-md border p-4 transition-colors hover:border-primary/50"
+                            :class="priorityClass(item.priority)"
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="font-medium">
+                                        {{ item.label }}
+                                    </p>
+                                    <p class="mt-1 text-sm opacity-80">
+                                        {{ item.description }}
+                                    </p>
+                                </div>
+                                <ExternalLink class="mt-0.5 size-4 shrink-0" />
+                            </div>
+                        </Link>
+
+                        <div
+                            v-if="employerDashboard.action_items.length === 0"
+                            class="rounded-md border border-dashed p-4 text-sm text-muted-foreground md:col-span-2"
+                        >
+                            No urgent employer actions.
+                        </div>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">Company profile</h2>
+                        <span class="text-2xl font-semibold">
+                            {{ completion }}%
+                        </span>
+                    </div>
+                    <div class="mt-4">
+                        <div
+                            class="h-2 overflow-hidden rounded-full bg-secondary"
+                            aria-hidden="true"
+                        >
+                            <div
+                                class="h-full rounded-full bg-primary"
+                                :style="{ width: `${completion}%` }"
+                            ></div>
+                        </div>
+                        <p class="mt-3 text-sm text-muted-foreground">
+                            {{ profileCompletionMessage }}
+                        </p>
+                    </div>
+                    <div class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+                        <div
+                            v-for="item in employerDashboard.profile.completion
+                                .items"
+                            :key="item.key"
+                            class="flex items-center gap-2"
+                        >
+                            <CheckCircle2
+                                v-if="item.complete"
+                                class="size-4 shrink-0 text-primary"
+                            />
+                            <Clock3
+                                v-else
+                                class="size-4 shrink-0 text-muted-foreground"
+                            />
+                            <span
+                                :class="
+                                    item.complete
+                                        ? 'text-foreground'
+                                        : 'text-muted-foreground'
+                                "
+                            >
+                                {{ item.label }}
+                            </span>
+                        </div>
+                    </div>
+                    <Link
+                        :href="editProfile()"
+                        class="mt-5 inline-flex h-10 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                    >
+                        Edit profile
+                    </Link>
+                </article>
+            </section>
+
+            <section class="grid gap-4 xl:grid-cols-3">
+                <article class="surface-card p-5 xl:col-span-2">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Posting overview
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                Track approval, expiry, and renewal status.
+                            </p>
+                        </div>
+                        <Link
+                            :href="employerDashboard.postings.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Manage
+                        </Link>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 md:grid-cols-4">
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Active</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ employerDashboard.postings.active }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Pending</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ employerDashboard.postings.pending }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                Expiring soon
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ employerDashboard.postings.expiring_soon }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">Expired</p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ employerDashboard.postings.expired }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 space-y-3">
+                        <Link
+                            v-for="posting in employerDashboard.postings.latest"
+                            :key="posting.id"
+                            :href="posting.href"
+                            class="block border-t border-border/70 pt-3"
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="line-clamp-1 text-sm font-medium">
+                                        {{ posting.title }}
+                                    </p>
+                                    <p
+                                        class="mt-1 text-xs text-muted-foreground"
+                                    >
+                                        {{ formatPostingType(posting.type) }}
+                                        <span v-if="posting.expires_at">
+                                            · expires {{ posting.expires_at }}
+                                        </span>
+                                    </p>
+                                </div>
+                                <span
+                                    class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium capitalize"
+                                >
+                                    {{ posting.status }}
+                                </span>
+                            </div>
+                        </Link>
+                        <p
+                            v-if="
+                                employerDashboard.postings.latest.length === 0
+                            "
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No postings yet.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="surface-card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-base font-semibold">Messages</h2>
+                        <Link
+                            :href="employerDashboard.messages.href"
+                            class="text-sm font-medium text-primary"
+                        >
+                            Open
+                        </Link>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                Conversations
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{ employerDashboard.messages.conversations }}
+                            </p>
+                        </div>
+                        <div class="rounded-md border border-border p-3">
+                            <p class="text-xs text-muted-foreground">
+                                From postings
+                            </p>
+                            <p class="mt-1 text-2xl font-semibold">
+                                {{
+                                    employerDashboard.messages
+                                        .posting_conversations
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                    <p
+                        class="mt-4 border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                    >
+                        {{
+                            employerDashboard.messages.latest_count > 0
+                                ? `${employerDashboard.messages.latest_count} candidate messages received.`
+                                : 'No candidate messages yet.'
+                        }}
+                    </p>
                 </article>
             </section>
         </template>
