@@ -14,7 +14,7 @@ class PostingExpiryService
     {
         return Posting::query()
             ->where('status', PostingStatus::Approved->value)
-            ->whereNotNull('expires_at')
+            ->whereNotNull('expires_at', 'and')
             ->where('expires_at', '<=', now())
             ->update([
                 'status' => PostingStatus::Expired->value,
