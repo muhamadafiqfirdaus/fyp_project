@@ -105,15 +105,11 @@ defineOptions({
             <div class="mt-3 grid grid-cols-2 gap-2">
                 <div
                     class="h-2 rounded-full transition"
-                    :class="
-                        currentStep >= 1 ? 'bg-[#00236f]' : 'bg-[#e3e1e9]'
-                    "
+                    :class="currentStep >= 1 ? 'bg-[#00236f]' : 'bg-[#e3e1e9]'"
                 />
                 <div
                     class="h-2 rounded-full transition"
-                    :class="
-                        currentStep >= 2 ? 'bg-[#00236f]' : 'bg-[#e3e1e9]'
-                    "
+                    :class="currentStep >= 2 ? 'bg-[#00236f]' : 'bg-[#e3e1e9]'"
                 />
             </div>
         </div>
@@ -211,10 +207,7 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label
-                    for="email"
-                    class="text-sm font-semibold text-[#1a1b21]"
-                >
+                <Label for="email" class="text-sm font-semibold text-[#1a1b21]">
                     Email address
                 </Label>
                 <Input

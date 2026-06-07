@@ -11,8 +11,7 @@ import { email } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Forgot password',
-        description:
-            'Enter your email and we will send a password reset link.',
+        description: 'Enter your email and we will send a password reset link.',
         variant: 'split-image',
     },
 });
@@ -39,10 +38,7 @@ defineProps<{
             class="space-y-6"
         >
             <div class="grid gap-2">
-                <Label
-                    for="email"
-                    class="text-sm font-semibold text-[#1a1b21]"
-                >
+                <Label for="email" class="text-sm font-semibold text-[#1a1b21]">
                     Email address
                 </Label>
                 <Input

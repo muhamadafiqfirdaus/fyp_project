@@ -15,7 +15,6 @@ withDefaults(
         contentWidth: 'md',
     },
 );
-
 </script>
 
 <template>
@@ -53,9 +52,7 @@ withDefaults(
             >
                 <div
                     class="w-full space-y-8"
-                    :class="
-                        contentWidth === 'lg' ? 'max-w-2xl' : 'max-w-md'
-                    "
+                    :class="contentWidth === 'lg' ? 'max-w-2xl' : 'max-w-md'"
                 >
                     <div class="space-y-2 text-center sm:text-left">
                         <h1
