@@ -116,7 +116,7 @@ const attendeeInitials = (name: string | null) =>
     <div class="space-y-6 p-4">
         <Link
             href="/events"
-            class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
+            class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
             <ArrowLeft class="size-4" />
             Back to events
@@ -125,10 +125,8 @@ const attendeeInitials = (name: string | null) =>
         <section
             class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_420px]"
         >
-            <article
-                class="overflow-hidden rounded-lg border bg-card shadow-sm"
-            >
-                <div class="relative h-96 bg-muted lg:h-112">
+            <article class="overflow-hidden rounded-lg border bg-card">
+                <div class="h-96 bg-muted lg:h-112">
                     <img
                         v-if="event.poster_url"
                         :src="event.poster_url"
@@ -141,7 +139,23 @@ const attendeeInitials = (name: string | null) =>
                     >
                         Event poster
                     </div>
-                    <div class="absolute top-5 left-5 flex flex-wrap gap-2">
+                </div>
+            </article>
+
+            <aside class="h-fit rounded-lg border bg-card p-5">
+                <div class="space-y-2">
+                    <p class="text-sm font-medium text-muted-foreground">
+                        Event information
+                    </p>
+                    <h1 class="text-3xl font-semibold tracking-tight">
+                        {{ event.title }}
+                    </h1>
+                    <p
+                        class="line-clamp-3 text-sm leading-6 text-muted-foreground"
+                    >
+                        {{ event.description }}
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-2">
                         <Badge variant="secondary" class="capitalize">
                             {{ event.mode }}
                         </Badge>
@@ -151,31 +165,20 @@ const attendeeInitials = (name: string | null) =>
                         </Badge>
                     </div>
                 </div>
-            </article>
 
-            <aside
-                class="h-fit space-y-6 rounded-lg border bg-card p-5 shadow-sm"
-            >
-                <div class="space-y-2">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Event information
-                    </p>
-                    <h1 class="text-3xl font-semibold tracking-tight">
-                        {{ event.title }}
-                    </h1>
-                </div>
-
-                <div class="grid gap-4 text-sm">
-                    <div class="flex items-start gap-3">
+                <div
+                    class="mt-5 grid gap-4 border-y border-border py-5 text-sm"
+                >
+                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
                         <CalendarDays class="mt-0.5 size-4 text-primary" />
                         <div>
-                            <p class="font-medium">Starts</p>
+                            <p class="font-medium">Date & time</p>
                             <p class="text-muted-foreground">
                                 {{ formatDateTime(event.starts_at) }}
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3">
+                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
                         <component
                             :is="event.mode === 'offline' ? MapPin : Monitor"
                             class="mt-0.5 size-4 text-primary"
@@ -192,12 +195,22 @@ const attendeeInitials = (name: string | null) =>
                                 {{
                                     event.mode === 'offline'
                                         ? event.location || '-'
-                                        : event.meeting_url || '-'
+                                        : event.meeting_url ||
+                                          'Register to access the online link.'
                                 }}
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3">
+                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
+                        <Monitor class="mt-0.5 size-4 text-primary" />
+                        <div>
+                            <p class="font-medium">Event type</p>
+                            <p class="text-muted-foreground capitalize">
+                                {{ event.mode }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
                         <Ticket class="mt-0.5 size-4 text-primary" />
                         <div>
                             <p class="font-medium">Availability</p>
@@ -206,7 +219,7 @@ const attendeeInitials = (name: string | null) =>
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3">
+                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
                         <Users class="mt-0.5 size-4 text-primary" />
                         <div>
                             <p class="font-medium">Attendees</p>
@@ -217,45 +230,47 @@ const attendeeInitials = (name: string | null) =>
                     </div>
                 </div>
 
-                <Form
-                    v-if="canCurrentUserRegister() && !event.is_registered"
-                    :action="event.register_url"
-                    method="post"
-                    v-slot="{ processing, errors }"
-                    class="space-y-2"
-                >
-                    <Button
-                        type="submit"
-                        class="w-full"
-                        :disabled="processing || event.is_full"
+                <div class="mt-5">
+                    <Form
+                        v-if="canCurrentUserRegister() && !event.is_registered"
+                        :action="event.register_url"
+                        method="post"
+                        v-slot="{ processing, errors }"
+                        class="space-y-2"
                     >
-                        Join event
-                    </Button>
-                    <InputError :message="errors.event" />
-                </Form>
+                        <Button
+                            type="submit"
+                            class="w-full"
+                            :disabled="processing || event.is_full"
+                        >
+                            Join event
+                        </Button>
+                        <InputError :message="errors.event" />
+                    </Form>
 
-                <Form
-                    v-else-if="canCurrentUserRegister()"
-                    :action="event.unregister_url"
-                    method="post"
-                    v-slot="{ processing }"
-                >
-                    <input type="hidden" name="_method" value="DELETE" />
-                    <Button
-                        type="submit"
-                        variant="secondary"
-                        class="w-full"
-                        :disabled="processing"
+                    <Form
+                        v-else-if="canCurrentUserRegister()"
+                        :action="event.unregister_url"
+                        method="post"
+                        v-slot="{ processing }"
                     >
-                        Leave event
-                    </Button>
-                </Form>
-                <p
-                    v-else
-                    class="rounded-md border bg-muted/30 px-4 py-3 text-sm text-muted-foreground"
-                >
-                    Only alumni can attend this event.
-                </p>
+                        <input type="hidden" name="_method" value="DELETE" />
+                        <Button
+                            type="submit"
+                            variant="secondary"
+                            class="w-full"
+                            :disabled="processing"
+                        >
+                            Leave event
+                        </Button>
+                    </Form>
+                    <p
+                        v-else
+                        class="rounded-md border bg-muted/30 px-4 py-3 text-sm text-muted-foreground"
+                    >
+                        Only alumni can attend this event.
+                    </p>
+                </div>
             </aside>
         </section>
 
@@ -306,7 +321,8 @@ const attendeeInitials = (name: string | null) =>
                             {{
                                 event.mode === 'offline'
                                     ? event.location || '-'
-                                    : event.meeting_url || '-'
+                                    : event.meeting_url ||
+                                      'Register to access the online link.'
                             }}
                         </p>
                     </div>

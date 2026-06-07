@@ -44,7 +44,10 @@ class EventController extends Controller
                     'location' => $event->location,
                     'latitude' => $event->latitude,
                     'longitude' => $event->longitude,
-                    'meeting_url' => $event->meeting_url,
+                    'meeting_url' => $this->visibleMeetingUrl(
+                        $event,
+                        (bool) $event->getAttribute('is_registered')
+                    ),
                     'poster_url' => $event->poster_path ? Storage::disk('public')->url($event->poster_path) : null,
                     'attendees_count' => $event->registrations_count,
                     'slots_left' => $event->capacity === null ? null : max($event->capacity - $event->registrations_count, 0),
@@ -94,7 +97,7 @@ class EventController extends Controller
                 'location' => $event->location,
                 'latitude' => $event->latitude,
                 'longitude' => $event->longitude,
-                'meeting_url' => $event->meeting_url,
+                'meeting_url' => $this->visibleMeetingUrl($event, $isRegistered),
                 'poster_url' => $event->poster_path ? Storage::disk('public')->url($event->poster_path) : null,
                 'attendees_count' => $event->registrations_count,
                 'slots_left' => $event->capacity === null ? null : max($event->capacity - $event->registrations_count, 0),
@@ -192,5 +195,16 @@ class EventController extends Controller
     private function isAlumni(object $user): bool
     {
         return ($user->role instanceof UserRole ? $user->role->value : $user->role) === UserRole::Alumni->value;
+    }
+
+    private function visibleMeetingUrl(Event $event, bool $isRegistered): ?string
+    {
+        $mode = is_string($event->mode) ? $event->mode : $event->mode?->value;
+
+        if ($mode !== 'online') {
+            return null;
+        }
+
+        return $isRegistered ? $event->meeting_url : null;
     }
 }

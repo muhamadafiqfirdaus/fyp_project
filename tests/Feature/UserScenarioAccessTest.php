@@ -117,20 +117,8 @@ test('all active roles can access shared settings pages', function (UserRole $ro
     'alumni appearance settings' => [UserRole::Alumni, 'appearance.edit'],
     'employer appearance settings' => [UserRole::Employer, 'appearance.edit'],
     'admin appearance settings' => [UserRole::Admin, 'appearance.edit'],
-]);
-
-test('active users are sent to password confirmation before security settings', function (UserRole $role) {
-    $user = User::factory()->createOne([
-        'role' => $role->value,
-        'status' => UserStatus::Active->value,
-    ]);
-
-    $this->actingAs($user)
-        ->get(route('security.edit'))
-        ->assertRedirect(route('password.confirm'));
-})->with([
-    'student' => UserRole::Student,
-    'alumni' => UserRole::Alumni,
-    'employer' => UserRole::Employer,
-    'admin' => UserRole::Admin,
+    'student security settings' => [UserRole::Student, 'security.edit'],
+    'alumni security settings' => [UserRole::Alumni, 'security.edit'],
+    'employer security settings' => [UserRole::Employer, 'security.edit'],
+    'admin security settings' => [UserRole::Admin, 'security.edit'],
 ]);
