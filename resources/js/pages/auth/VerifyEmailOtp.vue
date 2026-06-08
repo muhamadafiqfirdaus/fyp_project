@@ -37,6 +37,7 @@ defineOptions({
     layout: {
         title: 'Verify your email',
         description: 'Enter the verification code sent to your inbox.',
+        variant: 'split-image',
     },
 });
 </script>
@@ -47,19 +48,19 @@ defineOptions({
     <div class="space-y-6">
         <div
             v-if="status"
-            class="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-700"
+            class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700"
         >
             {{ status }}
         </div>
 
-        <div class="rounded-md border border-border bg-muted/40 p-4">
+        <div class="rounded-lg border border-[#c5c5d3] bg-white p-4">
             <div class="flex items-start gap-3 text-sm">
-                <MailCheck class="mt-0.5 size-4 text-primary" />
+                <MailCheck class="mt-0.5 size-5 text-[#00236f]" />
                 <div>
-                    <p class="font-medium">Check your email</p>
-                    <p class="mt-1 text-muted-foreground">
+                    <p class="font-semibold text-[#1a1b21]">Check your email</p>
+                    <p class="mt-1 leading-6 text-[#444651]">
                         We sent a 6-digit verification code to
-                        <span class="font-medium text-foreground">{{
+                        <span class="font-semibold text-[#1a1b21]">{{
                             email
                         }}</span
                         >.
@@ -68,9 +69,11 @@ defineOptions({
             </div>
         </div>
 
-        <form class="grid gap-4" @submit.prevent="submit">
+        <form class="grid gap-5" @submit.prevent="submit">
             <div class="grid gap-2">
-                <Label for="otp">Verification code</Label>
+                <Label for="otp" class="text-sm font-semibold text-[#1a1b21]">
+                    Verification code
+                </Label>
                 <Input
                     id="otp"
                     v-model="form.otp"
@@ -79,12 +82,17 @@ defineOptions({
                     maxlength="6"
                     pattern="[0-9]{6}"
                     placeholder="Enter 6-digit code"
+                    class="h-14 rounded-lg border-[#757682] bg-white text-center text-xl font-semibold tracking-[0.35em] text-[#1a1b21] placeholder:text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
                     required
                 />
                 <InputError :message="form.errors.otp" />
             </div>
 
-            <Button type="submit" class="w-full" :disabled="form.processing">
+            <Button
+                type="submit"
+                class="h-14 w-full rounded-lg bg-[#00236f] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e3a8a]"
+                :disabled="form.processing"
+            >
                 <Spinner v-if="form.processing" />
                 Verify email
                 <ArrowRight v-if="!form.processing" class="size-4" />
@@ -95,7 +103,7 @@ defineOptions({
             <Button
                 type="button"
                 variant="secondary"
-                class="w-full"
+                class="h-12 w-full rounded-lg border border-[#c5c5d3] bg-white text-sm font-semibold text-[#00236f] transition hover:border-[#00236f] hover:bg-[#eef4ff]"
                 :disabled="resendCooldownSeconds > 0"
                 @click="resend"
             >
@@ -106,7 +114,7 @@ defineOptions({
                         : 'Resend code'
                 }}
             </Button>
-            <p class="text-center text-xs text-muted-foreground">
+            <p class="text-center text-xs text-[#444651]">
                 The code expires after 10 minutes.
             </p>
         </div>
