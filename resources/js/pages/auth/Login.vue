@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import { ArrowRight, Building2, GraduationCap, Mail } from 'lucide-vue-next';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-vue-next';
+import { ref } from 'vue';
+
 import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -15,8 +14,9 @@ import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Welcome back',
-        description: 'Continue to your MMU Connect workspace.',
+        title: 'Welcome Back',
+        description: 'Login to your MMU Connect account',
+        variant: 'split-image',
     },
 });
 
@@ -25,6 +25,8 @@ defineProps<{
     canResetPassword: boolean;
     canRegister: boolean;
 }>();
+
+const showPassword = ref(false);
 </script>
 
 <template>
@@ -33,7 +35,7 @@ defineProps<{
     <div class="space-y-6">
         <div
             v-if="status"
-            class="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-700"
+            class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700"
         >
             {{ status }}
         </div>
@@ -42,14 +44,19 @@ defineProps<{
             v-bind="store.form()"
             :reset-on-success="['password']"
             v-slot="{ errors, processing }"
-            class="flex flex-col gap-6"
+            class="mt-8 space-y-6"
         >
-            <div class="grid gap-5">
-                <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
+            <div class="space-y-6">
+                <div class="space-y-1">
+                    <Label
+                        for="email"
+                        class="block text-sm font-medium text-[#1a1b21]"
+                    >
+                        Email address
+                    </Label>
                     <div class="relative">
                         <Mail
-                            class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#444651]"
                         />
                         <Input
                             id="email"
@@ -59,98 +66,100 @@ defineProps<{
                             autofocus
                             :tabindex="1"
                             autocomplete="email"
-                            placeholder="email@example.com"
-                            class="pl-9"
+                            placeholder="name@university.edu"
+                            class="h-14 rounded-lg border-[#757682] bg-white pr-3 pl-10 text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
                         />
                     </div>
                     <InputError :message="errors.email" />
                 </div>
 
-                <div class="grid gap-2">
-                    <div class="flex items-center justify-between">
-                        <Label for="password">Password</Label>
-                        <TextLink
-                            v-if="canResetPassword"
-                            :href="request()"
-                            class="text-sm"
-                            :tabindex="5"
+                <div class="space-y-1">
+                    <Label
+                        for="password"
+                        class="block text-sm font-medium text-[#1a1b21]"
+                    >
+                        Password
+                    </Label>
+                    <div class="relative">
+                        <LockKeyhole
+                            class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#444651]"
+                        />
+                        <Input
+                            id="password"
+                            :type="showPassword ? 'text' : 'password'"
+                            name="password"
+                            required
+                            :tabindex="2"
+                            autocomplete="current-password"
+                            placeholder="Password"
+                            class="h-14 rounded-lg border-[#757682] bg-white pr-10 pl-10 text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        />
+                        <button
+                            type="button"
+                            class="absolute inset-y-0 right-0 flex items-center pr-4 text-[#444651] transition hover:text-[#00236f]"
+                            :aria-label="
+                                showPassword ? 'Hide password' : 'Show password'
+                            "
+                            @click="showPassword = !showPassword"
                         >
-                            Forgot password?
-                        </TextLink>
+                            <EyeOff v-if="!showPassword" class="size-5" />
+                            <Eye v-else class="size-5" />
+                        </button>
                     </div>
-                    <PasswordInput
-                        id="password"
-                        name="password"
-                        required
-                        :tabindex="2"
-                        autocomplete="current-password"
-                        placeholder="Password"
-                    />
                     <InputError :message="errors.password" />
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <Label for="remember" class="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" :tabindex="3" />
+                <div class="flex items-center justify-between pt-2">
+                    <Label
+                        for="remember"
+                        class="flex cursor-pointer items-center gap-2 text-sm text-[#444651]"
+                    >
+                        <input
+                            id="remember"
+                            name="remember"
+                            type="checkbox"
+                            :tabindex="3"
+                            class="size-4 cursor-pointer rounded border-[#757682] bg-white text-[#00236f] focus:ring-[#00236f]"
+                        />
                         <span>Remember me</span>
                     </Label>
-                </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :tabindex="4"
-                    :disabled="processing"
-                    data-test="login-button"
-                >
-                    <Spinner v-if="processing" />
-                    Log in
-                    <ArrowRight v-if="!processing" class="size-4" />
-                </Button>
+                    <Link
+                        v-if="canResetPassword"
+                        :href="request()"
+                        class="text-sm font-bold text-[#00236f] underline underline-offset-4 transition hover:text-[#00164e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00236f]"
+                        :tabindex="5"
+                    >
+                        Forgot password?
+                    </Link>
+                </div>
             </div>
 
-            <div v-if="canRegister" class="grid gap-3">
-                <p class="text-sm font-medium">Create a new account</p>
-                <div class="grid gap-2 sm:grid-cols-2">
-                    <TextLink
+            <Button
+                type="submit"
+                class="h-14 w-full rounded-lg bg-[#00236f] text-sm font-medium text-white shadow-sm transition hover:bg-[#1e3a8a]"
+                :tabindex="4"
+                :disabled="processing"
+                data-test="login-button"
+            >
+                <Spinner v-if="processing" />
+                Login
+            </Button>
+
+            <div
+                v-if="canRegister"
+                class="border-t border-[#c5c5d3] pt-4 text-center"
+            >
+                <p class="text-base text-[#444651]">
+                    Don't have an account?
+                    <Link
                         :href="register()"
-                        :tabindex="5"
-                        class="rounded-md border border-border p-3 text-sm no-underline transition hover:border-primary hover:bg-primary/5"
-                    >
-                        <span class="flex items-start gap-3">
-                            <GraduationCap class="mt-0.5 size-4" />
-                            <span>
-                                <span class="block font-medium">
-                                    Student or alumni
-                                </span>
-                                <span
-                                    class="mt-1 block text-xs text-muted-foreground"
-                                >
-                                    Join with academic details
-                                </span>
-                            </span>
-                        </span>
-                    </TextLink>
-                    <TextLink
-                        href="/register/employer"
                         :tabindex="6"
-                        class="rounded-md border border-border p-3 text-sm no-underline transition hover:border-primary hover:bg-primary/5"
+                        class="font-bold text-[#00236f] underline underline-offset-4 transition hover:text-[#00164e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00236f]"
                     >
-                        <span class="flex items-start gap-3">
-                            <Building2 class="mt-0.5 size-4" />
-                            <span>
-                                <span class="block font-medium">
-                                    Employer
-                                </span>
-                                <span
-                                    class="mt-1 block text-xs text-muted-foreground"
-                                >
-                                    Verify your company
-                                </span>
-                            </span>
-                        </span>
-                    </TextLink>
-                </div>
+                        Register
+                    </Link>
+                </p>
             </div>
         </Form>
     </div>

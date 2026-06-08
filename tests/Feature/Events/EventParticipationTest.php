@@ -201,3 +201,65 @@ test('event details includes attendee list', function () {
         ->where('event.id', $event->getKey())
         ->where('event.attendees.0.id', $alumni->id));
 });
+
+test('online event meeting link is hidden until alumni registers', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $event = Event::query()->create([
+        'created_by' => $admin->id,
+        'title' => 'Private Webinar',
+        'description' => 'Online link should be private.',
+        'mode' => 'online',
+        'starts_at' => now()->addDays(3),
+        'meeting_url' => 'https://example.com/private-webinar',
+        'status' => EventStatus::Published->value,
+    ]);
+
+    $this->actingAs($alumni)
+        ->get(route('events.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('events/Index')
+            ->where('events.0.meeting_url', null)
+            ->where('events.0.is_registered', false)
+        );
+
+    $this->actingAs($alumni)
+        ->get(route('events.show', $event))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('events/Show')
+            ->where('event.meeting_url', null)
+            ->where('event.is_registered', false)
+        );
+
+    EventRegistration::query()->create([
+        'event_id' => $event->getKey(),
+        'user_id' => $alumni->id,
+    ]);
+
+    $this->actingAs($alumni)
+        ->get(route('events.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('events/Index')
+            ->where('events.0.meeting_url', 'https://example.com/private-webinar')
+            ->where('events.0.is_registered', true)
+        );
+
+    $this->actingAs($alumni)
+        ->get(route('events.show', $event))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('events/Show')
+            ->where('event.meeting_url', 'https://example.com/private-webinar')
+            ->where('event.is_registered', true)
+        );
+});

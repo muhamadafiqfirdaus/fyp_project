@@ -3,13 +3,16 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ArrowUpRight,
-    Building2,
+    BookOpen,
+    BriefcaseBusiness,
     Factory,
     GraduationCap,
     Linkedin,
     MapPin,
     MessageCircle,
+    UserRound,
 } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 const props = defineProps<{
     alumni: {
@@ -36,29 +39,43 @@ const startMessage = () => {
         alumni_id: props.alumni.id,
     });
 };
+
+const roleSummary = computed(() =>
+    [props.alumni.job_title, props.alumni.company].filter(Boolean).join(' at '),
+);
+
+const canRequestMentorship = computed(
+    () => props.alumni.is_open_to_mentorship && props.alumni.mentorship_url,
+);
 </script>
 
 <template>
     <Head :title="alumni.name" />
 
-    <div class="space-y-5 p-4 md:p-6">
+    <div class="space-y-5">
         <Link
             href="/alumni-directory"
-            class="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+            class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
         >
             <ArrowLeft class="size-4" />
             Back to directory
         </Link>
 
-        <section class="rounded-lg border border-border/80 bg-card p-5 md:p-6">
-            <div
-                class="flex flex-col gap-5 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between"
-            >
-                <div
-                    class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end"
+        <section class="surface-card overflow-hidden">
+            <div class="border-b border-border bg-muted/60 px-5 py-4 md:px-6">
+                <p
+                    class="text-xs font-semibold tracking-[0.16em] text-primary uppercase"
                 >
+                    Alumni profile
+                </p>
+            </div>
+
+            <div
+                class="flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between md:p-6"
+            >
+                <div class="flex min-w-0 flex-col gap-4 sm:flex-row">
                     <div
-                        class="h-28 w-28 shrink-0 overflow-hidden rounded-md border bg-background"
+                        class="h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-border bg-background"
                     >
                         <img
                             v-if="alumni.profile_photo_url"
@@ -68,23 +85,28 @@ const startMessage = () => {
                         />
                         <div
                             v-else
-                            class="flex h-full w-full items-center justify-center text-xs font-medium text-muted-foreground"
+                            class="flex h-full w-full items-center justify-center bg-secondary text-secondary-foreground"
                         >
-                            N/A
+                            <UserRound class="size-8" />
                         </div>
                     </div>
 
-                    <div class="min-w-0">
+                    <div class="min-w-0 self-center">
                         <h1
-                            class="text-2xl leading-tight font-semibold md:text-3xl"
+                            class="text-2xl leading-tight font-semibold tracking-tight md:text-3xl"
                         >
                             {{ alumni.name }}
                         </h1>
                         <p class="mt-2 text-base font-medium">
-                            {{ alumni.job_title || 'Job title not set' }}
+                            {{
+                                roleSummary || 'Professional details not added'
+                            }}
                         </p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            {{ alumni.company || 'Company not set' }}
+                        <p
+                            class="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground"
+                        >
+                            <MapPin class="size-4 text-primary" />
+                            {{ alumni.location || 'Location not added' }}
                         </p>
                     </div>
                 </div>
@@ -92,7 +114,7 @@ const startMessage = () => {
                 <div class="flex shrink-0 flex-wrap items-center gap-2">
                     <button
                         type="button"
-                        class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+                        class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                         @click="startMessage"
                     >
                         <MessageCircle class="size-4" />
@@ -110,83 +132,124 @@ const startMessage = () => {
                         <ArrowUpRight class="size-4" />
                     </a>
                     <Link
-                        v-if="alumni.mentorship_url"
-                        :href="alumni.mentorship_url"
-                        class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+                        v-if="canRequestMentorship"
+                        :href="alumni.mentorship_url!"
+                        class="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium transition hover:border-primary/40 hover:text-primary"
                     >
                         Request mentorship
                     </Link>
                 </div>
             </div>
+        </section>
 
-            <div
-                class="grid gap-x-8 gap-y-5 border-b border-border/70 py-6 text-sm sm:grid-cols-2 lg:grid-cols-4"
-            >
-                <div>
-                    <p
-                        class="mb-1 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
-                    >
-                        <Building2 class="size-4 text-primary/80" />
-                        Company
-                    </p>
-                    <p class="font-medium">{{ alumni.company || '-' }}</p>
+        <div class="space-y-5">
+            <section class="surface-card p-5 md:p-6">
+                <div
+                    class="flex items-center gap-2 border-b border-border pb-3"
+                >
+                    <UserRound class="size-4 text-primary" />
+                    <h2 class="text-base font-semibold">Overview</h2>
                 </div>
-                <div>
-                    <p
-                        class="mb-1 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
-                    >
-                        <Factory class="size-4 text-primary/80" />
-                        Industry
-                    </p>
-                    <p class="font-medium">{{ alumni.industry || '-' }}</p>
-                </div>
-                <div>
-                    <p
-                        class="mb-1 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
-                    >
-                        <GraduationCap class="size-4 text-primary/80" />
-                        Faculty / Year
-                    </p>
-                    <p class="font-medium">
-                        {{ alumni.faculty || '-' }}
-                        <span class="text-muted-foreground">/</span>
-                        {{ alumni.graduation_year || '-' }}
-                    </p>
-                </div>
-                <div>
-                    <p
-                        class="mb-1 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
-                    >
-                        <MapPin class="size-4 text-primary/80" />
-                        Location
-                    </p>
-                    <p class="font-medium">{{ alumni.location || '-' }}</p>
-                </div>
-            </div>
+                <p
+                    class="mt-4 max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
+                >
+                    {{ alumni.bio || 'No bio added yet.' }}
+                </p>
+            </section>
 
-            <div class="pt-6">
-                <div v-if="alumni.skills.length" class="mb-6">
-                    <h2 class="text-base font-semibold">Skills</h2>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <span
-                            v-for="skill in alumni.skills"
-                            :key="skill"
-                            class="rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
-                        >
-                            {{ skill }}
-                        </span>
+            <section class="surface-card p-5 md:p-6">
+                <div
+                    class="flex items-center gap-2 border-b border-border pb-3"
+                >
+                    <BriefcaseBusiness class="size-4 text-primary" />
+                    <h2 class="text-base font-semibold">Professional info</h2>
+                </div>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">
+                            Current role
+                        </p>
+                        <p class="mt-1 text-sm font-semibold">
+                            {{ alumni.job_title || 'Role not added' }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">
+                            Company
+                        </p>
+                        <p class="mt-1 text-sm font-semibold">
+                            {{ alumni.company || 'Company not added' }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">
+                            Industry
+                        </p>
+                        <p class="mt-1 text-sm font-semibold">
+                            {{ alumni.industry || 'Industry not added' }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">
+                            Location
+                        </p>
+                        <p class="mt-1 text-sm font-semibold">
+                            {{ alumni.location || 'Location not added' }}
+                        </p>
                     </div>
                 </div>
+            </section>
 
-                <div>
-                    <h2 class="text-base font-semibold">Bio</h2>
-                    <p
-                        class="mt-3 max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
-                    >
-                        {{ alumni.bio || '-' }}
-                    </p>
+            <section class="surface-card p-5 md:p-6">
+                <div
+                    class="flex items-center gap-2 border-b border-border pb-3"
+                >
+                    <GraduationCap class="size-4 text-primary" />
+                    <h2 class="text-base font-semibold">Education</h2>
                 </div>
-            </div>
-        </section>
+                <div class="mt-4 flex gap-3">
+                    <div
+                        class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-background"
+                    >
+                        <BookOpen class="size-4 text-primary" />
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold">
+                            Multimedia University (MMU)
+                        </p>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            {{ alumni.faculty || 'Faculty not added' }}
+                        </p>
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            Class of {{ alumni.graduation_year || '-' }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="surface-card p-5 md:p-6">
+                <div
+                    class="flex items-center gap-2 border-b border-border pb-3"
+                >
+                    <Factory class="size-4 text-primary" />
+                    <h2 class="text-base font-semibold">Skills</h2>
+                </div>
+                <div
+                    v-if="alumni.skills.length"
+                    class="mt-4 flex flex-wrap gap-2"
+                >
+                    <span
+                        v-for="skill in alumni.skills"
+                        :key="skill"
+                        class="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground"
+                    >
+                        {{ skill }}
+                    </span>
+                </div>
+                <p v-else class="mt-4 text-sm text-muted-foreground">
+                    No skills added yet.
+                </p>
+            </section>
+        </div>
     </div>
 </template>

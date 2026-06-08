@@ -3,14 +3,75 @@ import { Link } from '@inertiajs/vue3';
 import AppLogo from '@/components/AppLogo.vue';
 import { home } from '@/routes';
 
-defineProps<{
-    title?: string;
-    description?: string;
-}>();
+withDefaults(
+    defineProps<{
+        title?: string;
+        description?: string;
+        variant?: 'default' | 'split-image';
+        contentWidth?: 'md' | 'lg';
+    }>(),
+    {
+        variant: 'default',
+        contentWidth: 'md',
+    },
+);
 </script>
 
 <template>
     <div
+        v-if="variant === 'split-image'"
+        class="flex min-h-svh flex-col bg-[#faf8ff] text-[#1a1b21]"
+    >
+        <header
+            class="sticky top-0 z-50 w-full border-b border-[#c5c5d3] bg-[#faf8ff]"
+        >
+            <div class="flex h-16 items-center px-8 lg:px-12">
+                <Link
+                    :href="home()"
+                    class="inline-flex items-center text-[#00236f]"
+                >
+                    <span class="text-xl font-bold">MMU Connect</span>
+                </Link>
+            </div>
+        </header>
+
+        <main class="flex w-full flex-grow">
+            <section
+                class="relative hidden w-1/2 bg-[#f4f3fa] lg:block"
+                aria-hidden="true"
+            >
+                <img
+                    src="/images/login-photo.png"
+                    alt=""
+                    class="h-full w-full object-cover contrast-105 saturate-110"
+                />
+            </section>
+
+            <section
+                class="flex w-full items-center justify-center p-8 sm:p-12 lg:w-1/2 xl:p-12"
+            >
+                <div
+                    class="w-full space-y-8"
+                    :class="contentWidth === 'lg' ? 'max-w-2xl' : 'max-w-md'"
+                >
+                    <div class="space-y-2 text-center sm:text-left">
+                        <h1
+                            class="text-4xl leading-[44px] font-bold tracking-tight"
+                        >
+                            {{ title }}
+                        </h1>
+                        <p class="text-base leading-6 text-[#444651]">
+                            {{ description }}
+                        </p>
+                    </div>
+                    <slot />
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div
+        v-else
         class="flex min-h-svh items-center justify-center bg-background p-3 sm:p-5 lg:p-6"
     >
         <div
