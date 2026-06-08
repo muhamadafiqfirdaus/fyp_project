@@ -25,12 +25,8 @@ const emit = defineEmits<{
 
 <template>
     <article
-        class="rounded-lg border bg-card p-4 transition"
-        :class="
-            selected
-                ? 'border-primary/60 shadow-sm'
-                : 'hover:border-primary/40 hover:shadow-sm'
-        "
+        class="interactive-card rounded-lg border p-4"
+        :class="selected ? 'interactive-card-active' : ''"
     >
         <div class="flex items-start gap-3">
             <div

@@ -255,7 +255,7 @@ defineOptions({
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="flex h-full flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm md:p-6"
+                class="interactive-card group flex h-full flex-col gap-5 rounded-lg border p-5 shadow-sm md:p-6"
             >
                 <div class="flex items-start justify-between gap-4">
                     <div
@@ -309,13 +309,17 @@ defineOptions({
                     class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
                 >
                     <p class="inline-flex items-center gap-1.5">
-                        <MapPin class="size-4 text-primary" />
+                        <MapPin
+                            class="interactive-icon size-4 text-muted-foreground transition-colors"
+                        />
                         <span>{{
                             posting.location || 'Location not specified'
                         }}</span>
                     </p>
                     <p class="inline-flex items-center gap-1.5">
-                        <Wallet class="size-4 text-primary" />
+                        <Wallet
+                            class="interactive-icon size-4 text-muted-foreground transition-colors"
+                        />
                         <span>{{
                             formatSalaryRange(
                                 posting.salary_min,

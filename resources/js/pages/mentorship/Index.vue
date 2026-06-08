@@ -389,7 +389,7 @@ defineOptions({
                 <article
                     v-for="item in cancelledItems"
                     :key="item.id"
-                    class="rounded-lg border border-border bg-card p-4 text-sm"
+                    class="interactive-card rounded-lg border p-4 text-sm"
                 >
                     <p class="font-medium">{{ item.title ?? 'Mentorship' }}</p>
                     <p class="mt-1 text-xs text-muted-foreground">
@@ -495,7 +495,7 @@ defineOptions({
                 <article
                     v-for="item in cancelledItems"
                     :key="item.id"
-                    class="rounded-lg border border-border bg-card p-4 text-sm"
+                    class="interactive-card rounded-lg border p-4 text-sm"
                 >
                     <p class="font-medium">{{ item.title ?? 'Mentorship' }}</p>
                     <p class="mt-1 text-xs text-muted-foreground">

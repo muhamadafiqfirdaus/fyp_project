@@ -51,7 +51,7 @@ const startMessage = () => {
 
 <template>
     <article
-        class="group flex h-full flex-col rounded-lg border border-border bg-card p-5 shadow-sm"
+        class="interactive-card group flex h-full flex-col rounded-lg border p-5 shadow-sm"
     >
         <button
             type="button"
@@ -92,7 +92,7 @@ const startMessage = () => {
                 <div class="grid gap-3 sm:grid-cols-2">
                     <p class="flex items-start gap-2">
                         <Building2
-                            class="mt-0.5 size-4 shrink-0 text-primary"
+                            class="interactive-icon mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors"
                         />
                         <span class="min-w-0">
                             <span class="block text-xs text-muted-foreground"
@@ -105,7 +105,7 @@ const startMessage = () => {
                     </p>
                     <p class="flex items-start gap-2">
                         <GraduationCap
-                            class="mt-0.5 size-4 shrink-0 text-primary"
+                            class="interactive-icon mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors"
                         />
                         <span class="min-w-0">
                             <span class="block text-xs text-muted-foreground"
@@ -121,7 +121,9 @@ const startMessage = () => {
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
                     <p class="flex items-start gap-2">
-                        <Factory class="mt-0.5 size-4 shrink-0 text-primary" />
+                        <Factory
+                            class="interactive-icon mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors"
+                        />
                         <span class="min-w-0">
                             <span class="block text-xs text-muted-foreground"
                                 >Industry</span
@@ -132,7 +134,9 @@ const startMessage = () => {
                         </span>
                     </p>
                     <p class="flex items-start gap-2">
-                        <MapPin class="mt-0.5 size-4 shrink-0 text-primary" />
+                        <MapPin
+                            class="interactive-icon mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors"
+                        />
                         <span class="min-w-0">
                             <span class="block text-xs text-muted-foreground"
                                 >Location</span

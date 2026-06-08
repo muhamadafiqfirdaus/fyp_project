@@ -87,7 +87,7 @@ const openReview = (user: UserApproval) => {
                     <tr
                         v-for="user in users"
                         :key="user.id"
-                        class="border-t align-top"
+                        class="interactive-row border-t align-top"
                     >
                         <td class="px-4 py-3">
                             <p class="font-medium">{{ user.name }}</p>

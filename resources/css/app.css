@@ -177,6 +177,36 @@
         @apply rounded-lg border border-border bg-card shadow-sm;
     }
 
+    .interactive-card {
+        @apply border-border bg-card transition-colors duration-150;
+    }
+
+    .interactive-row {
+        @apply border-border/70 bg-card/70 transition-colors duration-150;
+    }
+
+    .interactive-card-active,
+    .interactive-row-active {
+        @apply border-primary/60 bg-secondary/35 ring-1 ring-primary/15;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .interactive-card:hover {
+            @apply border-primary/35 bg-secondary/20;
+        }
+
+        .interactive-row:hover {
+            @apply border-primary/35 bg-secondary/20;
+        }
+
+        .interactive-card:hover .interactive-icon,
+        .interactive-row:hover .interactive-icon,
+        .interactive-card-active .interactive-icon,
+        .interactive-row-active .interactive-icon {
+            @apply text-primary;
+        }
+    }
+
     .admin-event-map .leaflet-pane,
     .admin-event-map .leaflet-top,
     .admin-event-map .leaflet-bottom {

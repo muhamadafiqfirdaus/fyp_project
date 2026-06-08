@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
     Sheet,
+    SheetClose,
     SheetContent,
     SheetHeader,
     SheetTitle,
@@ -144,6 +145,25 @@ const navItems = computed<NavItem[]>(() => {
 
     return items;
 });
+
+const mobilePrimaryNavItems = computed(() => {
+    const preferredOrder = [
+        'Dashboard',
+        'Jobs & internships',
+        'Alumni directory',
+        'Mentorship',
+        'Events',
+        'Messages',
+        'My postings',
+        'User approvals',
+        'Posting approvals',
+    ];
+
+    return preferredOrder
+        .map((title) => navItems.value.find((item) => item.title === title))
+        .filter((item): item is NavItem => item !== undefined)
+        .slice(0, 5);
+});
 </script>
 
 <template>
@@ -151,7 +171,7 @@ const navItems = computed<NavItem[]>(() => {
         class="sticky top-0 z-30 border-b border-white/10 bg-[#1d4ed8] text-white"
     >
         <div
-            class="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-6 px-4 md:px-6"
+            class="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-4 md:gap-6 md:px-6"
         >
             <div class="lg:hidden">
                 <Sheet>
@@ -164,9 +184,14 @@ const navItems = computed<NavItem[]>(() => {
                             <Menu class="size-5" />
                         </Button>
                     </SheetTrigger>
-                    <SheetContent side="left" class="w-[320px] p-6">
+                    <SheetContent
+                        side="left"
+                        class="w-[min(88vw,360px)] gap-0 overflow-y-auto p-0"
+                    >
                         <SheetTitle class="sr-only">Navigation menu</SheetTitle>
-                        <SheetHeader class="flex justify-start text-left">
+                        <SheetHeader
+                            class="border-b border-border px-5 py-4 text-left"
+                        >
                             <Link
                                 :href="dashboardHref"
                                 class="inline-flex items-center gap-3"
@@ -175,29 +200,37 @@ const navItems = computed<NavItem[]>(() => {
                             </Link>
                         </SheetHeader>
 
-                        <nav class="mt-8 grid gap-1">
-                            <Link
+                        <nav class="grid gap-1 px-3 py-4">
+                            <SheetClose
                                 v-for="item in navItems"
                                 :key="item.title"
-                                :href="item.href"
-                                class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium"
-                                :class="
-                                    isCurrentUrl(item.href)
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'text-muted-foreground'
-                                "
+                                as-child
                             >
-                                <component :is="item.icon" class="size-4" />
-                                {{ item.title }}
-                            </Link>
+                                <Link
+                                    :href="item.href"
+                                    class="flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium"
+                                    :class="
+                                        isCurrentUrl(item.href)
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-foreground hover:bg-secondary'
+                                    "
+                                >
+                                    <component :is="item.icon" class="size-4" />
+                                    {{ item.title }}
+                                </Link>
+                            </SheetClose>
                         </nav>
+
+                        <div class="mt-auto border-t border-border px-3 py-4">
+                            <UserMenuContent :user="auth.user" />
+                        </div>
                     </SheetContent>
                 </Sheet>
             </div>
 
             <Link
                 :href="dashboardHref"
-                class="flex shrink-0 items-center gap-2"
+                class="flex min-w-0 shrink-0 items-center gap-2"
             >
                 <AppLogo inverse />
             </Link>
@@ -218,7 +251,7 @@ const navItems = computed<NavItem[]>(() => {
                 </Link>
             </nav>
 
-            <div class="ml-auto flex items-center gap-1">
+            <div class="ml-auto flex shrink-0 items-center gap-1">
                 <NotificationBell variant="header" />
 
                 <DropdownMenu>
@@ -252,4 +285,33 @@ const navItems = computed<NavItem[]>(() => {
             </div>
         </div>
     </header>
+
+    <nav
+        class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden"
+        aria-label="Primary mobile navigation"
+    >
+        <div
+            class="mx-auto grid h-16 max-w-md gap-1"
+            :style="{
+                gridTemplateColumns: `repeat(${mobilePrimaryNavItems.length}, minmax(0, 1fr))`,
+            }"
+        >
+            <Link
+                v-for="item in mobilePrimaryNavItems"
+                :key="item.title"
+                :href="item.href"
+                class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] font-medium transition"
+                :class="
+                    isCurrentUrl(item.href)
+                        ? 'text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                "
+            >
+                <component :is="item.icon" class="size-4" />
+                <span class="w-full truncate text-center">
+                    {{ item.title }}
+                </span>
+            </Link>
+        </div>
+    </nav>
 </template>
