@@ -109,7 +109,7 @@ const statusLabel = (status: PostingApproval['status']) =>
             <article
                 v-for="posting in postings"
                 :key="posting.id"
-                class="surface-card overflow-hidden"
+                class="surface-card interactive-card overflow-hidden"
             >
                 <div
                     class="grid gap-0 divide-y divide-border lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0"

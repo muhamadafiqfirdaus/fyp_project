@@ -266,7 +266,7 @@ defineOptions({
             <article
                 v-for="posting in filteredPostings"
                 :key="posting.id"
-                class="rounded-lg border bg-card p-4 md:p-5"
+                class="interactive-card group rounded-lg border p-4 md:p-5"
             >
                 <div v-if="editingId !== posting.id" class="space-y-4">
                     <div
@@ -328,7 +328,7 @@ defineOptions({
                     <div class="grid gap-3 text-sm md:grid-cols-3">
                         <div class="flex items-start gap-2">
                             <MapPin
-                                class="mt-0.5 size-4 text-muted-foreground"
+                                class="interactive-icon mt-0.5 size-4 text-muted-foreground transition-colors"
                             />
                             <span>{{
                                 posting.location || 'Location not set'
@@ -336,7 +336,7 @@ defineOptions({
                         </div>
                         <div class="flex items-start gap-2">
                             <Wallet
-                                class="mt-0.5 size-4 text-muted-foreground"
+                                class="interactive-icon mt-0.5 size-4 text-muted-foreground transition-colors"
                             />
                             <span>
                                 {{

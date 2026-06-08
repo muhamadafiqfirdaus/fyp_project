@@ -36,6 +36,14 @@ type AlumniEngagement = {
     points_this_month: number;
     recent: EngagementLog[];
     rules: EngagementRule[];
+    leaderboard: {
+        id: number | null;
+        name: string;
+        company: string | null;
+        total_points: number;
+        rank: number;
+    }[];
+    current_user_rank: number | null;
     level: {
         current: {
             name: string;
@@ -144,7 +152,7 @@ type AlumniDashboard = {
         create_href: string;
     };
     events: {
-        upcoming_joined: number;
+        available_upcoming: number;
         next: DashboardEvent[];
         href: string;
     };
@@ -646,7 +654,7 @@ defineOptions({
                             v-if="alumniDashboard.events.next.length === 0"
                             class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
                         >
-                            No joined upcoming events.
+                            No upcoming published events.
                         </p>
                     </div>
                 </article>
@@ -718,34 +726,71 @@ defineOptions({
                 </article>
 
                 <article class="surface-card p-5">
-                    <h2 class="text-base font-semibold">Point earning rules</h2>
-                    <div class="mt-4 grid gap-3 md:grid-cols-2">
-                        <div
-                            v-for="rule in engagement?.rules ?? []"
-                            :key="rule.label"
-                            class="flex items-start gap-3 border-t border-border/70 pt-3"
-                        >
-                            <CheckCircle2
-                                class="mt-0.5 size-4 shrink-0 text-primary"
-                            />
-                            <div class="min-w-0">
-                                <div
-                                    class="flex items-start justify-between gap-3"
-                                >
-                                    <p class="text-sm font-medium">
-                                        {{ rule.label }}
-                                    </p>
-                                    <span
-                                        class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
-                                    >
-                                        +{{ rule.points }}
-                                    </span>
-                                </div>
-                                <p class="mt-1 text-xs text-muted-foreground">
-                                    {{ rule.description }}
-                                </p>
-                            </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold">
+                                Alumni engagement ranking
+                            </h2>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                Your current rank:
+                                <span class="font-medium text-foreground">
+                                    {{
+                                        engagement?.current_user_rank
+                                            ? `#${engagement.current_user_rank}`
+                                            : 'Not ranked yet'
+                                    }}
+                                </span>
+                            </p>
                         </div>
+                        <Link
+                            :href="
+                                engagement?.engagement_href ??
+                                '/alumni/engagement'
+                            "
+                            class="text-sm font-medium text-primary"
+                        >
+                            Open
+                        </Link>
+                    </div>
+
+                    <div class="mt-4 space-y-3">
+                        <div
+                            v-for="alumni in engagement?.leaderboard ?? []"
+                            :key="`${alumni.rank}-${alumni.id ?? alumni.name}`"
+                            class="flex items-center justify-between gap-4 border-t border-border/70 pt-3"
+                        >
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span
+                                    class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                                >
+                                    #{{ alumni.rank }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="line-clamp-1 text-sm font-medium">
+                                        {{ alumni.name }}
+                                    </p>
+                                    <p
+                                        class="line-clamp-1 text-xs text-muted-foreground"
+                                    >
+                                        {{
+                                            alumni.company ||
+                                            'Company not added'
+                                        }}
+                                    </p>
+                                </div>
+                            </div>
+                            <span
+                                class="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs font-medium"
+                            >
+                                {{ alumni.total_points }} pts
+                            </span>
+                        </div>
+                        <p
+                            v-if="(engagement?.leaderboard.length ?? 0) === 0"
+                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        >
+                            No alumni ranking data yet.
+                        </p>
                     </div>
                 </article>
             </section>

@@ -75,7 +75,7 @@ const seatsLabel = (event: EventItem) => {
             <article
                 v-for="event in events"
                 :key="event.id"
-                class="overflow-hidden rounded-lg border bg-card"
+                class="interactive-card group overflow-hidden rounded-lg border"
             >
                 <div class="h-36 bg-muted">
                     <img
@@ -114,7 +114,9 @@ const seatsLabel = (event: EventItem) => {
 
                     <div class="grid gap-2 text-sm">
                         <div class="flex items-start gap-2">
-                            <CalendarDays class="mt-0.5 size-4 text-primary" />
+                            <CalendarDays
+                                class="interactive-icon mt-0.5 size-4 text-muted-foreground transition-colors"
+                            />
                             <span>{{ formatDateTime(event.starts_at) }}</span>
                         </div>
                         <div class="flex items-start gap-2">
@@ -122,14 +124,16 @@ const seatsLabel = (event: EventItem) => {
                                 :is="
                                     event.mode === 'offline' ? MapPin : Monitor
                                 "
-                                class="mt-0.5 size-4 text-primary"
+                                class="interactive-icon mt-0.5 size-4 text-muted-foreground transition-colors"
                             />
                             <span class="line-clamp-2">{{
                                 eventVenue(event)
                             }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Users class="size-4 text-primary" />
+                            <Users
+                                class="interactive-icon size-4 text-muted-foreground transition-colors"
+                            />
                             <span>
                                 {{ event.attendees_count }} attending ·
                                 {{ seatsLabel(event) }}

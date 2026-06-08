@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Enums\EventStatus;
 use App\Enums\PostingStatus;
-use App\Models\EventRegistration;
+use App\Models\Event;
 use App\Models\MentorshipRequest;
 use App\Models\Posting;
 use App\Models\User;
@@ -74,12 +74,12 @@ class AlumniDashboardService
      */
     private function postingSummary(User $user): array
     {
-        $query = Posting::query()->where('user_id', $user->id);
+        $ownQuery = Posting::query()->where('user_id', $user->id);
+        $availableQuery = Posting::query()->where('status', PostingStatus::Approved->value);
         $now = now();
         $expiringCutoff = $now->copy()->addDays(14);
 
-        $latest = (clone $query)
-            ->where('status', PostingStatus::Approved->value)
+        $latest = (clone $availableQuery)
             ->where(function ($query) use ($now): void {
                 $query
                     ->whereNull('expires_at')
@@ -94,16 +94,22 @@ class AlumniDashboardService
                 'type' => $posting->type,
                 'status' => is_string($posting->status) ? $posting->status : $posting->status?->value,
                 'expires_at' => $posting->expires_at?->toDateString(),
-                'href' => route('alumni.postings.index'),
+                'href' => route('postings.show', $posting),
             ])
             ->all();
 
         return [
-            'approved' => (clone $query)->where('status', PostingStatus::Approved->value)->count(),
-            'pending' => (clone $query)->where('status', PostingStatus::Pending->value)->count(),
-            'expired' => (clone $query)->where('status', PostingStatus::Expired->value)->count(),
-            'rejected' => (clone $query)->where('status', PostingStatus::Rejected->value)->count(),
-            'expiring_soon' => (clone $query)
+            'approved' => (clone $availableQuery)
+                ->where(function ($query) use ($now): void {
+                    $query
+                        ->whereNull('expires_at')
+                        ->orWhere('expires_at', '>', $now);
+                })
+                ->count(),
+            'pending' => (clone $ownQuery)->where('status', PostingStatus::Pending->value)->count(),
+            'expired' => (clone $ownQuery)->where('status', PostingStatus::Expired->value)->count(),
+            'rejected' => (clone $ownQuery)->where('status', PostingStatus::Rejected->value)->count(),
+            'expiring_soon' => (clone $ownQuery)
                 ->where('status', PostingStatus::Approved->value)
                 ->whereNotNull('expires_at')
                 ->whereBetween('expires_at', [$now, $expiringCutoff])
@@ -119,34 +125,27 @@ class AlumniDashboardService
      */
     private function eventSummary(User $user): array
     {
-        $registrations = EventRegistration::query()
-            ->where('user_id', $user->id)
-            ->whereHas('event', function ($query): void {
-                $query
-                    ->where('status', EventStatus::Published->value)
-                    ->where('starts_at', '>=', now());
-            })
-            ->with('event')
-            ->get()
-            ->sortBy(fn (EventRegistration $registration) => $registration->event?->starts_at)
-            ->take(3)
-            ->values();
+        $events = Event::query()
+            ->where('status', EventStatus::Published->value)
+            ->where('starts_at', '>=', now())
+            ->orderBy('starts_at')
+            ->get();
 
         return [
-            'upcoming_joined' => $registrations->count(),
-            'next' => $registrations
-                ->map(fn (EventRegistration $registration): array => [
-                    'id' => $registration->event?->getKey(),
-                    'title' => $registration->event?->title,
-                    'starts_at' => $registration->event?->starts_at?->toDateTimeString(),
-                    'mode' => is_string($registration->event?->mode)
-                        ? $registration->event?->mode
-                        : $registration->event?->mode?->value,
-                    'location' => $registration->event?->location,
-                    'href' => $registration->event === null
-                        ? route('events.index')
-                        : route('events.show', $registration->event),
+            'available_upcoming' => $events->count(),
+            'next' => $events
+                ->take(3)
+                ->map(fn (Event $event): array => [
+                    'id' => $event->getKey(),
+                    'title' => $event->title,
+                    'starts_at' => $event->starts_at?->toDateTimeString(),
+                    'mode' => is_string($event->mode)
+                        ? $event->mode
+                        : $event->mode?->value,
+                    'location' => $event->location,
+                    'href' => route('events.show', $event),
                 ])
+                ->values()
                 ->all(),
             'href' => route('events.index'),
         ];
@@ -207,10 +206,10 @@ class AlumniDashboardService
             ];
         }
 
-        if ($events['upcoming_joined'] > 0) {
+        if (($events['available_upcoming'] ?? 0) > 0) {
             $items[] = [
-                'label' => 'Upcoming joined event',
-                'description' => 'You have '.$events['upcoming_joined'].' joined event ahead.',
+                'label' => 'Browse upcoming events',
+                'description' => $events['available_upcoming'].' published event available to view.',
                 'href' => route('events.index'),
                 'priority' => 'low',
             ];

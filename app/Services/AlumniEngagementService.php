@@ -21,6 +21,8 @@ class AlumniEngagementService
      *     points_this_month:int,
      *     recent:array<int,array{points:int,description:string|null,awarded_on:string|null}>,
      *     rules:array<int,array{label:string,points:int,description:string}>,
+     *     leaderboard:array<int,array{id:int|null,name:string,company:string|null,total_points:int,rank:int}>,
+     *     current_user_rank:int|null,
      *     level:array<string,mixed>,
      *     engagement_href:string
      * }
@@ -53,6 +55,8 @@ class AlumniEngagementService
                 ])
                 ->all(),
             'rules' => $this->rules(),
+            'leaderboard' => $this->leaderboard(),
+            'current_user_rank' => $this->rankFor($user),
             'level' => $this->levelFor($totalPoints),
             'engagement_href' => route('alumni.engagement'),
         ];

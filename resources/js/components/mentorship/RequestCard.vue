@@ -108,7 +108,7 @@ const updateStatus = (
 </script>
 
 <template>
-    <article class="rounded-lg border bg-card p-4 shadow-sm md:p-5">
+    <article class="interactive-card rounded-lg border p-4 shadow-sm md:p-5">
         <div class="flex items-start justify-between gap-3">
             <div class="flex min-w-0 items-start gap-3">
                 <div

@@ -297,11 +297,11 @@ defineOptions({
                         v-for="conversation in conversations"
                         :key="conversation.id"
                         :href="conversation.show_url"
-                        class="block rounded-lg border bg-card/70 p-3 text-sm shadow-sm transition hover:border-primary/35 hover:bg-card hover:shadow-md"
+                        class="interactive-row block rounded-lg border p-3 text-sm"
                         :class="
                             selected_conversation?.id === conversation.id
-                                ? 'border-primary/45 bg-card shadow-md ring-1 ring-primary/15'
-                                : 'border-border/70'
+                                ? 'interactive-row-active'
+                                : ''
                         "
                     >
                         <div class="flex items-start justify-between gap-3">

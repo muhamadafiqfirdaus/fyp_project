@@ -63,8 +63,13 @@ test('shared auth user does not expose sensitive verification fields', function 
     );
 });
 
-test('alumni dashboard shows engagement points and earning rules', function () {
+test('alumni dashboard shows engagement points and ranking', function () {
     $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $otherAlumni = User::factory()->create([
         'role' => UserRole::Alumni->value,
         'status' => UserStatus::Active->value,
     ]);
@@ -78,17 +83,26 @@ test('alumni dashboard shows engagement points and earning rules', function () {
         'description' => 'Completed alumni profile',
     ]);
 
+    PointsLog::query()->create([
+        'user_id' => $otherAlumni->id,
+        'points' => 10,
+        'action' => 'mentorship_accepted',
+        'context_key' => 'mentorship:accepted',
+        'awarded_on' => now()->toDateString(),
+        'description' => 'Accepted mentorship request',
+    ]);
+
     $response = $this->actingAs($alumni)->get(route('dashboard'));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Dashboard')
         ->where('engagement.total_points', 20)
         ->where('engagement.points_today', 20)
-        ->has('engagement.rules', 4)
-        ->where('engagement.rules.0.label', 'Complete alumni profile')
-        ->where('engagement.rules.1.label', 'Accept mentorship request')
-        ->where('engagement.rules.2.label', 'Complete mentorship')
-        ->where('engagement.rules.3.label', 'Approved job or internship')
+        ->where('engagement.current_user_rank', 1)
+        ->has('engagement.leaderboard', 2)
+        ->where('engagement.leaderboard.0.id', $alumni->id)
+        ->where('engagement.leaderboard.0.rank', 1)
+        ->where('engagement.leaderboard.0.total_points', 20)
     );
 });
 
@@ -140,6 +154,20 @@ test('alumni dashboard shows operational alumni summary', function () {
         'expires_at' => now()->subDay(),
     ]);
 
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    Posting::query()->create([
+        'user_id' => $employer->id,
+        'type' => 'job',
+        'title' => 'Public Backend Engineer',
+        'description' => 'Build platform services.',
+        'status' => 'approved',
+        'expires_at' => now()->addMonth(),
+    ]);
+
     $admin = User::factory()->create([
         'role' => UserRole::Admin->value,
         'status' => UserStatus::Active->value,
@@ -160,6 +188,15 @@ test('alumni dashboard shows operational alumni summary', function () {
         'user_id' => $alumni->id,
     ]);
 
+    Event::query()->create([
+        'created_by' => $admin->id,
+        'title' => 'Open Career Talk',
+        'description' => 'Career session for alumni.',
+        'mode' => 'online',
+        'starts_at' => now()->addWeeks(2),
+        'status' => 'published',
+    ]);
+
     $response = $this->actingAs($alumni)->get(route('dashboard'));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
@@ -168,14 +205,13 @@ test('alumni dashboard shows operational alumni summary', function () {
         ->where('alumniDashboard.profile.job_title', 'Product Engineer')
         ->where('alumniDashboard.profile.open_to_mentorship', true)
         ->where('alumniDashboard.mentorship.pending_requests', 1)
-        ->where('alumniDashboard.postings.approved', 1)
+        ->where('alumniDashboard.postings.approved', 2)
         ->where('alumniDashboard.postings.expired', 1)
         ->where('alumniDashboard.postings.expiring_soon', 1)
-        ->where('alumniDashboard.events.upcoming_joined', 1)
+        ->where('alumniDashboard.events.available_upcoming', 2)
         ->has('alumniDashboard.action_items')
-        ->has('alumniDashboard.postings.latest', 1)
-        ->where('alumniDashboard.postings.latest.0.title', 'Junior Developer')
-        ->has('alumniDashboard.events.next', 1)
+        ->has('alumniDashboard.postings.latest', 2)
+        ->has('alumniDashboard.events.next', 2)
     );
 });
 
