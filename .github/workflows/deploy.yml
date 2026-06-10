@@ -14,8 +14,8 @@ jobs:
       - name: Deploy through SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: 168.144.32.26
-          username: root
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USER }}
           key: ${{ secrets.DROPLET_SSH_KEY }}
           command_timeout: 20m
           script_stop: true
