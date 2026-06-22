@@ -63,6 +63,16 @@ test('shared auth user does not expose sensitive verification fields', function 
     );
 });
 
+test('shared auth user uses default avatar when profile photo is missing', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('auth.user.avatar', asset('images/default-profile.svg'))
+    );
+});
+
 test('alumni dashboard shows engagement points and ranking', function () {
     $alumni = User::factory()->create([
         'role' => UserRole::Alumni->value,

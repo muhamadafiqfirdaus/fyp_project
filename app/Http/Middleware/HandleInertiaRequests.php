@@ -6,9 +6,9 @@ use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\StudentProfile;
 use App\Models\User;
+use App\Support\ProfileImages;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -145,16 +145,9 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
-    private function avatarUrl(User $user): ?string
+    private function avatarUrl(User $user): string
     {
-        $profilePhotoPath = $user->studentProfile?->profile_photo_path
-            ?? $user->alumniProfile?->profile_photo_path
-            ?? $user->employerProfile?->profile_photo_path
-            ?? $user->company_logo_path;
-
-        return $profilePhotoPath
-            ? Storage::disk('public')->url($profilePhotoPath)
-            : null;
+        return ProfileImages::avatarForUser($user);
     }
 
     /**

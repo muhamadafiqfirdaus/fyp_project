@@ -12,6 +12,7 @@ use App\Models\Posting;
 use App\Models\User;
 use App\Notifications\DirectMessageReceived;
 use App\Services\NotificationReadService;
+use App\Support\ProfileImages;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -379,16 +380,9 @@ class DirectMessageController extends Controller
     /**
      * Resolve the best available public avatar URL for a user.
      */
-    private function avatarUrl(User $user): ?string
+    private function avatarUrl(User $user): string
     {
-        $profilePhotoPath = $user->studentProfile?->profile_photo_path
-            ?? $user->alumniProfile?->profile_photo_path
-            ?? $user->employerProfile?->profile_photo_path
-            ?? $user->company_logo_path;
-
-        return $profilePhotoPath !== null
-            ? Storage::disk('public')->url($profilePhotoPath)
-            : null;
+        return ProfileImages::avatarForUser($user);
     }
 
     /**

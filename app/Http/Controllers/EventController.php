@@ -6,6 +6,7 @@ use App\Enums\EventStatus;
 use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Support\ProfileImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -108,18 +109,14 @@ class EventController extends Controller
                 'unregister_url' => route('events.registrations.destroy', $event),
                 'attendees' => $event->registrations
                     ->map(function (EventRegistration $registration): array {
-                        $profilePhotoPath = $registration->user?->studentProfile?->profile_photo_path
-                            ?? $registration->user?->alumniProfile?->profile_photo_path
-                            ?? $registration->user?->employerProfile?->profile_photo_path;
-
                         return [
                             'id' => $registration->user_id,
                             'name' => $registration->user?->name,
                             'role' => $registration->user?->role instanceof UserRole
                                 ? $registration->user->role->value
                                 : $registration->user?->role,
-                            'profile_photo_url' => $profilePhotoPath
-                                ? Storage::disk('public')->url($profilePhotoPath)
+                            'profile_photo_url' => $registration->user !== null
+                                ? ProfileImages::avatarForUser($registration->user)
                                 : null,
                         ];
                     })

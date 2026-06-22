@@ -6,9 +6,9 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
 use App\Services\AlumniEngagementService;
+use App\Support\ProfileImages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -87,8 +87,6 @@ class AlumniDirectoryController extends Controller
                 $graduationYear = (int) $profile->grad_year;
             }
 
-            $profilePhotoPath = $profile?->profile_photo_path;
-
             return [
                 'id' => $alumniUser->id,
                 'name' => $alumniUser->name,
@@ -105,7 +103,7 @@ class AlumniDirectoryController extends Controller
                 'is_open_to_mentorship' => $hasMentorshipColumn
                     ? (bool) ($profile?->is_open_to_mentorship ?? false)
                     : true,
-                'profile_photo_url' => $profilePhotoPath ? Storage::disk('public')->url($profilePhotoPath) : null,
+                'profile_photo_url' => ProfileImages::url($profile?->profile_photo_path),
                 'show_url' => route('alumni-directory.show', $alumniUser),
             ];
         }));
@@ -174,9 +172,7 @@ class AlumniDirectoryController extends Controller
                 'is_open_to_mentorship' => $hasMentorshipColumn
                     ? (bool) ($profile?->is_open_to_mentorship ?? false)
                     : true,
-                'profile_photo_url' => $profile?->profile_photo_path
-                    ? Storage::disk('public')->url($profile->profile_photo_path)
-                    : null,
+                'profile_photo_url' => ProfileImages::url($profile?->profile_photo_path),
                 'mentorship_url' => $canRequestMentorship
                     ? route('mentorship.index', ['mentor' => $user->id])
                     : null,

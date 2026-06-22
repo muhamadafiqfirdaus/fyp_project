@@ -16,6 +16,7 @@ use App\Notifications\MentorshipRequestReceived;
 use App\Notifications\MentorshipRequestRejected;
 use App\Services\NotificationReadService;
 use App\Services\PointsLogService;
+use App\Support\ProfileImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -96,9 +97,7 @@ class MentorshipController extends Controller
                     'is_open_to_mentorship' => $hasMentorshipAvailabilityColumn
                         ? (bool) ($alumni->alumniProfile?->is_open_to_mentorship ?? false)
                         : true,
-                    'profile_photo_url' => $alumni->alumniProfile?->profile_photo_path
-                        ? Storage::disk('public')->url($alumni->alumniProfile->profile_photo_path)
-                        : null,
+                    'profile_photo_url' => ProfileImages::url($alumni->alumniProfile?->profile_photo_path),
                     'show_url' => route('alumni-directory.show', $alumni),
                 ])
                 ->all();
@@ -525,14 +524,9 @@ class MentorshipController extends Controller
     /**
      * Resolve the best available public avatar URL for a mentorship participant.
      */
-    private function avatarUrl(User $user): ?string
+    private function avatarUrl(User $user): string
     {
-        $profilePhotoPath = $user->studentProfile?->profile_photo_path
-            ?? $user->alumniProfile?->profile_photo_path;
-
-        return $profilePhotoPath !== null
-            ? Storage::disk('public')->url($profilePhotoPath)
-            : null;
+        return ProfileImages::avatarForUser($user, includeCompanyLogo: false);
     }
 
     /**

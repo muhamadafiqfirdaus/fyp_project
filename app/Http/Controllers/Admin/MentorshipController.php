@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\MentorshipMessage;
 use App\Models\MentorshipRequest;
 use App\Models\User;
+use App\Support\ProfileImages;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -226,13 +226,8 @@ class MentorshipController extends Controller
             ->pluck('aggregate', 'mentorship_requests.alumni_id');
     }
 
-    private function avatarUrl(User $user): ?string
+    private function avatarUrl(User $user): string
     {
-        $profilePhotoPath = $user->studentProfile?->profile_photo_path
-            ?? $user->alumniProfile?->profile_photo_path;
-
-        return $profilePhotoPath
-            ? Storage::disk('public')->url($profilePhotoPath)
-            : null;
+        return ProfileImages::avatarForUser($user, includeCompanyLogo: false);
     }
 }
