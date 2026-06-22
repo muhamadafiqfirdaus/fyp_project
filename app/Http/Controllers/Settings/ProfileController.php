@@ -10,6 +10,7 @@ use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\StudentProfile;
 use App\Services\PointsLogService;
+use App\Support\ProfileImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -249,13 +250,9 @@ class ProfileController extends Controller
     /**
      * Build a profile photo URL for public files.
      */
-    private function profilePhotoUrl(?string $profilePhotoPath): ?string
+    private function profilePhotoUrl(?string $profilePhotoPath): string
     {
-        if ($profilePhotoPath === null) {
-            return null;
-        }
-
-        return Storage::disk('public')->url($profilePhotoPath);
+        return ProfileImages::url($profilePhotoPath);
     }
 
     /**

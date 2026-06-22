@@ -6,9 +6,9 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\PointsLog;
 use App\Models\User;
+use App\Support\ProfileImages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class AlumniEngagementService
 {
@@ -88,7 +88,7 @@ class AlumniEngagementService
     /**
      * Build the student-facing alumni engagement leaderboard.
      *
-     * @return array<int,array{id:int|null,name:string,company:string|null,job_title:string|null,profile_photo_url:string|null,total_points:int,rank:int,show_url:string|null}>
+     * @return array<int,array{id:int|null,name:string,company:string|null,job_title:string|null,profile_photo_url:string,total_points:int,rank:int,show_url:string|null}>
      */
     public function studentLeaderboard(int $limit = 5): array
     {
@@ -110,16 +110,13 @@ class AlumniEngagementService
             ->map(function (PointsLog $pointsLog, int $index): array {
                 $user = $pointsLog->user;
                 $profile = $user?->alumniProfile;
-                $profilePhotoPath = $profile?->profile_photo_path;
 
                 return [
                     'id' => $user?->id,
                     'name' => $user?->name ?? 'Deleted user',
                     'company' => $profile?->current_company ?? $profile?->company,
                     'job_title' => $profile?->job_title,
-                    'profile_photo_url' => $profilePhotoPath
-                        ? Storage::disk('public')->url($profilePhotoPath)
-                        : null,
+                    'profile_photo_url' => ProfileImages::url($profile?->profile_photo_path),
                     'total_points' => (int) $pointsLog->total_points,
                     'rank' => $index + 1,
                     'show_url' => $user === null
