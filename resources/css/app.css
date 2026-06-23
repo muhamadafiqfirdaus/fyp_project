@@ -222,6 +222,67 @@
         display: none;
     }
 
+    .rich-editor-button {
+        @apply inline-flex size-8 items-center justify-center rounded border border-transparent text-muted-foreground transition-colors;
+    }
+
+    .rich-editor-button:hover {
+        @apply border-border bg-background text-foreground;
+    }
+
+    .rich-editor:empty::before {
+        content: attr(data-placeholder);
+        @apply text-muted-foreground;
+    }
+
+    .rich-content {
+        @apply text-foreground;
+    }
+
+    .rich-content h2 {
+        @apply mt-4 mb-2 text-lg leading-snug font-semibold;
+    }
+
+    .rich-content h3,
+    .rich-content h4 {
+        @apply mt-3 mb-2 text-base leading-snug font-semibold;
+    }
+
+    .rich-content p {
+        @apply my-2 leading-7;
+    }
+
+    .rich-content ul {
+        @apply my-2 list-disc space-y-1 pl-5;
+    }
+
+    .rich-content ol {
+        @apply my-2 list-decimal space-y-1 pl-5;
+    }
+
+    .rich-content li {
+        @apply leading-7;
+    }
+
+    .rich-content strong,
+    .rich-content b {
+        @apply font-semibold text-foreground;
+    }
+
+    .rich-content em,
+    .rich-content i {
+        @apply italic;
+    }
+
+    .rich-content-compact h2,
+    .rich-content-compact h3,
+    .rich-content-compact h4,
+    .rich-content-compact p,
+    .rich-content-compact ul,
+    .rich-content-compact ol {
+        @apply my-1;
+    }
+
     .soft-grid {
         background-image:
             linear-gradient(

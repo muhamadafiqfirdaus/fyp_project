@@ -380,6 +380,31 @@ test('employer can create job or internship posting', function () {
     expect($posting?->status?->value ?? $posting?->status)->toBe('pending');
 });
 
+test('posting description keeps safe formatting and removes unsafe html', function () {
+    $employer = User::factory()->create([
+        'role' => UserRole::Employer->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $response = $this->actingAs($employer)->post(route('employer.postings.store'), [
+        'type' => 'job',
+        'title' => 'Formatted Role',
+        'description' => '<h2 onclick="alert(1)">About the role</h2><p><strong>Build</strong> useful systems.</p><ul><li>Write code</li></ul><script>alert("x")</script>',
+        'location' => 'Cyberjaya',
+    ]);
+
+    $response->assertRedirect();
+
+    $posting = Posting::query()->where('title', 'Formatted Role')->first();
+
+    expect($posting?->description)
+        ->toContain('<h2>About the role</h2>')
+        ->toContain('<strong>Build</strong>')
+        ->toContain('<ul><li>Write code</li></ul>')
+        ->not->toContain('onclick')
+        ->not->toContain('<script>');
+});
+
 test('salary range max must be greater than or equal to min when creating posting', function () {
     $employer = User::factory()->create([
         'role' => UserRole::Employer->value,

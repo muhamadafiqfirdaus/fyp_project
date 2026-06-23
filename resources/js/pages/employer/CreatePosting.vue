@@ -14,6 +14,7 @@ import {
 import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,6 +41,13 @@ const createForm = useForm({
 const createPreviewTitle = computed(
     () => createForm.title.trim() || 'Untitled posting',
 );
+const plainTextFromHtml = (value: string) => {
+    const element = document.createElement('div');
+    element.innerHTML = value;
+
+    return element.textContent?.trim() ?? '';
+};
+
 const createPreviewDescription = computed(
     () =>
         createForm.description.trim() ||
@@ -77,7 +85,7 @@ const createReadinessItems = computed(() => [
     },
     {
         label: 'Description',
-        complete: createForm.description.trim().length >= 20,
+        complete: plainTextFromHtml(createForm.description).length >= 20,
     },
     {
         label: 'Location',
@@ -219,11 +227,9 @@ defineOptions({
 
                     <div class="grid gap-2">
                         <Label for="description">Description</Label>
-                        <textarea
+                        <RichTextEditor
                             id="description"
                             v-model="createForm.description"
-                            rows="7"
-                            class="min-h-40 rounded-md border border-input bg-background px-3 py-2 text-sm"
                             placeholder="Responsibilities, requirements, and who should apply"
                         />
                         <InputError :message="createForm.errors.description" />
@@ -303,11 +309,10 @@ defineOptions({
                             <h3 class="text-lg leading-snug font-semibold">
                                 {{ createPreviewTitle }}
                             </h3>
-                            <p
-                                class="mt-2 line-clamp-5 text-sm whitespace-pre-wrap text-muted-foreground"
-                            >
-                                {{ createPreviewDescription }}
-                            </p>
+                            <div
+                                class="rich-content rich-content-compact mt-2 line-clamp-5 text-sm text-muted-foreground"
+                                v-html="createPreviewDescription"
+                            />
                         </div>
                         <div class="grid gap-2 text-sm">
                             <div class="flex items-start gap-2">

@@ -329,9 +329,10 @@ defineOptions({
                     </p>
                 </div>
 
-                <p class="line-clamp-3 text-sm leading-7 text-muted-foreground">
-                    {{ posting.description }}
-                </p>
+                <div
+                    class="rich-content rich-content-compact line-clamp-3 text-sm text-muted-foreground"
+                    v-html="posting.description"
+                />
 
                 <div class="mt-auto flex items-center gap-3 pt-1">
                     <a
