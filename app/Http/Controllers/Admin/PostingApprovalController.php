@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Posting;
 use App\Services\PointsLogService;
 use App\Services\PostingExpiryService;
+use App\Support\PostingDescription;
+use App\Support\ProfileImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,8 +36,9 @@ class PostingApprovalController extends Controller
                     ->orWhereNotNull('renewed_at');
             })
             ->with([
-                'user:id,name,company_name,email',
-                'user.employerProfile:profile_id,user_id,company_description',
+                'user:id,name,company_name,email,company_logo_path',
+                'user.alumniProfile:profile_id,user_id,current_company,company,profile_photo_path',
+                'user.employerProfile:profile_id,user_id,company_description,profile_photo_path',
             ])
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [PostingStatus::Pending->value])
             ->latest('created_at')
@@ -44,7 +47,7 @@ class PostingApprovalController extends Controller
                 'id' => $posting->id,
                 'type' => $posting->type,
                 'title' => $posting->title,
-                'description' => $posting->description,
+                'description' => PostingDescription::sanitize($posting->description),
                 'location' => $posting->location,
                 'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
                 'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
@@ -57,9 +60,12 @@ class PostingApprovalController extends Controller
                 'expires_at' => $posting->expires_at?->toDateTimeString(),
                 'renewed_at' => $posting->renewed_at?->toDateTimeString(),
                 'employer_name' => $posting->user?->name,
-                'company_name' => $posting->user?->company_name,
+                'company_name' => $this->postingOrganization($posting),
                 'company_description' => $posting->user?->employerProfile?->company_description,
                 'employer_email' => $posting->user?->email,
+                'submitter_avatar_url' => $posting->user !== null
+                    ? ProfileImages::avatarForUser($posting->user)
+                    : ProfileImages::url(null),
                 'update_url' => route('admin.posting-approvals.update', $posting),
             ]);
 
@@ -105,5 +111,22 @@ class PostingApprovalController extends Controller
         }
 
         return back()->with('status', 'Posting status updated.');
+    }
+
+    /**
+     * Resolve the organization name shown for employer and alumni postings.
+     */
+    private function postingOrganization(Posting $posting): ?string
+    {
+        $user = $posting->user;
+
+        if ($user === null) {
+            return null;
+        }
+
+        return $user->company_name
+            ?? $user->alumniProfile?->current_company
+            ?? $user->alumniProfile?->company
+            ?? $user->name;
     }
 }

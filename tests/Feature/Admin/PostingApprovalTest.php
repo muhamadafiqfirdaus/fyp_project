@@ -3,10 +3,12 @@
 use App\Enums\PostingStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\PointsLog;
 use App\Models\Posting;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('non-admin users cannot access posting approvals page', function () {
@@ -35,6 +37,7 @@ test('admin can view posting approvals page', function () {
     EmployerProfile::query()->create([
         'user_id' => $employer->id,
         'company_description' => 'Acme Co hires graduates into product teams.',
+        'profile_photo_path' => 'profile-photos/acme-user.png',
     ]);
 
     $posting = Posting::query()->create([
@@ -52,7 +55,42 @@ test('admin can view posting approvals page', function () {
         ->where('postings.0.id', $posting->id)
         ->where('postings.0.status', PostingStatus::Pending->value)
         ->where('postings.0.company_name', 'Acme Co')
-        ->where('postings.0.company_description', 'Acme Co hires graduates into product teams.'));
+        ->where('postings.0.company_description', 'Acme Co hires graduates into product teams.')
+        ->where('postings.0.submitter_avatar_url', Storage::disk('public')->url('profile-photos/acme-user.png')));
+});
+
+test('admin can see alumni current company on posting approvals page', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $alumni = User::factory()->create([
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'company_name' => null,
+    ]);
+
+    AlumniProfile::query()->create([
+        'user_id' => $alumni->id,
+        'current_company' => 'Nexus Digital',
+        'company' => 'Legacy Nexus',
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'job',
+        'title' => 'Alumni Posted Role',
+        'description' => 'Awaiting admin review.',
+        'status' => PostingStatus::Pending->value,
+    ]);
+
+    $response = $this->actingAs($admin)->get(route('admin.posting-approvals.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('admin/PostingApprovals')
+        ->where('postings.0.id', $posting->id)
+        ->where('postings.0.company_name', 'Nexus Digital'));
 });
 
 test('admin can approve pending posting', function () {

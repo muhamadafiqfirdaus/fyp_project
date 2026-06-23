@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Posting;
 use App\Models\User;
 use App\Services\PostingExpiryService;
+use App\Support\PostingDescription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -68,7 +69,7 @@ class PostingController extends Controller
                 'id' => $posting->id,
                 'type' => $posting->type,
                 'title' => $posting->title,
-                'description' => $posting->description,
+                'description' => PostingDescription::sanitize($posting->description),
                 'location' => $posting->location,
                 'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
                 'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
@@ -131,7 +132,7 @@ class PostingController extends Controller
                 'id' => $posting->id,
                 'type' => $posting->type,
                 'title' => $posting->title,
-                'description' => $posting->description,
+                'description' => PostingDescription::sanitize($posting->description),
                 'location' => $posting->location,
                 'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
                 'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
@@ -169,7 +170,7 @@ class PostingController extends Controller
                 'id' => $posting->id,
                 'type' => $posting->type,
                 'title' => $posting->title,
-                'description' => $posting->description,
+                'description' => PostingDescription::sanitize($posting->description),
                 'location' => $posting->location,
                 'latitude' => $posting->latitude !== null ? (float) $posting->latitude : null,
                 'longitude' => $posting->longitude !== null ? (float) $posting->longitude : null,
@@ -215,6 +216,7 @@ class PostingController extends Controller
         $this->ensurePosterApproved($request);
 
         $validated = $this->validatePosting($request);
+        $validated['description'] = PostingDescription::sanitize($validated['description']);
 
         Posting::query()->create([
             ...$validated,
@@ -241,6 +243,8 @@ class PostingController extends Controller
         abort_unless($posting->user_id === $request->user()->id, 403);
 
         $validated = $this->validatePosting($request);
+        $validated['description'] = PostingDescription::sanitize($validated['description']);
+
         $posting->update([
             ...$validated,
             'status' => PostingStatus::Pending->value,

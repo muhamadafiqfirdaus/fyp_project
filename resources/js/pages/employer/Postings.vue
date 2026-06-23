@@ -12,6 +12,7 @@ import {
 import { computed, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -71,6 +72,13 @@ const statusTabs: Array<{ label: string; value: StatusFilter }> = [
     { label: 'Expired', value: 'expired' },
 ];
 
+const plainTextFromHtml = (value: string) => {
+    const element = document.createElement('div');
+    element.innerHTML = value;
+
+    return element.textContent?.trim() ?? '';
+};
+
 const filteredPostings = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
 
@@ -78,10 +86,11 @@ const filteredPostings = computed(() => {
         const matchesStatus =
             selectedStatus.value === 'all' ||
             posting.status === selectedStatus.value;
+        const plainDescription = plainTextFromHtml(posting.description);
         const matchesSearch =
             query === '' ||
             posting.title.toLowerCase().includes(query) ||
-            posting.description.toLowerCase().includes(query) ||
+            plainDescription.toLowerCase().includes(query) ||
             (posting.location ?? '').toLowerCase().includes(query);
 
         return matchesStatus && matchesSearch;
@@ -319,11 +328,10 @@ defineOptions({
                         </div>
                     </div>
 
-                    <p
-                        class="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground"
-                    >
-                        {{ posting.description }}
-                    </p>
+                    <div
+                        class="rich-content rich-content-compact line-clamp-3 text-sm text-muted-foreground"
+                        v-html="posting.description"
+                    />
 
                     <div class="grid gap-3 text-sm md:grid-cols-3">
                         <div class="flex items-start gap-2">
@@ -463,10 +471,8 @@ defineOptions({
 
                         <div class="grid gap-2">
                             <Label>Description</Label>
-                            <textarea
+                            <RichTextEditor
                                 v-model="editForm.description"
-                                rows="6"
-                                class="min-h-36 rounded-md border border-input bg-background px-3 py-2 text-sm"
                                 placeholder="Responsibilities, requirements, and who should apply"
                             />
                             <InputError

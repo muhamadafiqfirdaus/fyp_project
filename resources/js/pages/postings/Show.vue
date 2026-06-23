@@ -281,11 +281,10 @@ defineOptions({
                     <h2 class="text-lg font-semibold">About this role</h2>
                 </div>
 
-                <p
-                    class="text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
-                >
-                    {{ posting.description }}
-                </p>
+                <div
+                    class="rich-content text-sm text-muted-foreground"
+                    v-html="posting.description"
+                />
             </div>
         </section>
 
