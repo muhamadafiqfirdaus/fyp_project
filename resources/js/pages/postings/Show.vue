@@ -282,7 +282,7 @@ defineOptions({
                 </div>
 
                 <div
-                    class="rich-content text-sm text-muted-foreground"
+                    class="rich-content text-sm text-foreground"
                     v-html="posting.description"
                 />
             </div>
