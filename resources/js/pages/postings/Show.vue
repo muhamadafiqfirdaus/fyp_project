@@ -23,6 +23,12 @@ type Posting = {
     company_name: string | null;
     company_description: string | null;
     company_logo_url: string | null;
+    shared_by: {
+        name: string;
+        job_title: string | null;
+        company: string | null;
+        graduation_year: number | null;
+    } | null;
     created_at: string | null;
     expires_at: string | null;
 };
@@ -96,6 +102,16 @@ const formatPostedAt = (value: Posting['created_at']) => {
     }
 
     return `Posted on ${date.toLocaleDateString()}`;
+};
+
+const formatSharerRole = (posting: Posting) => {
+    if (!posting.shared_by) {
+        return null;
+    }
+
+    return [posting.shared_by.job_title, posting.shared_by.company]
+        .filter(Boolean)
+        .join(' at ');
 };
 
 defineOptions({
@@ -257,7 +273,11 @@ defineOptions({
                         @click="startMessage"
                     >
                         <MessageCircle class="size-4" />
-                        Message employer
+                        {{
+                            posting.shared_by
+                                ? 'Message alumni'
+                                : 'Message employer'
+                        }}
                     </button>
                     <a
                         v-if="posting.application_url"
@@ -269,6 +289,33 @@ defineOptions({
                         Apply now
                     </a>
                 </div>
+            </div>
+        </section>
+
+        <section
+            v-if="posting.shared_by"
+            class="rounded-lg border border-border bg-card p-6 shadow-sm"
+        >
+            <div class="space-y-2">
+                <p class="text-sm font-semibold text-muted-foreground">
+                    Alumni shared opportunity
+                </p>
+                <h2 class="text-lg font-semibold">
+                    Shared by {{ posting.shared_by.name }}
+                </h2>
+                <p
+                    v-if="formatSharerRole(posting)"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{ formatSharerRole(posting) }}
+                </p>
+                <p
+                    v-if="posting.shared_by.graduation_year"
+                    class="text-sm text-muted-foreground"
+                >
+                    MMU Alumni, Class of
+                    {{ posting.shared_by.graduation_year }}
+                </p>
             </div>
         </section>
 

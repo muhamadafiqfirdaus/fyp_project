@@ -19,6 +19,12 @@ type Posting = {
     application_url: string | null;
     company_name: string | null;
     company_logo_url: string | null;
+    shared_by: {
+        name: string;
+        job_title: string | null;
+        company: string | null;
+        graduation_year: number | null;
+    } | null;
     created_at: string | null;
     expires_at: string | null;
     show_url: string;
@@ -302,6 +308,12 @@ defineOptions({
                     </p>
                     <p class="text-xs text-muted-foreground">
                         {{ formatExpiresAt(posting.expires_at) }}
+                    </p>
+                    <p
+                        v-if="posting.shared_by"
+                        class="text-xs font-medium text-primary"
+                    >
+                        Shared by alumni: {{ posting.shared_by.name }}
                     </p>
                 </div>
 
