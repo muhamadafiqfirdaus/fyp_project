@@ -301,7 +301,7 @@ defineOptions({
                 </div>
 
                 <p
-                    class="text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
+                    class="text-sm leading-7 whitespace-pre-wrap text-foreground"
                 >
                     {{ posting.company_description }}
                 </p>
