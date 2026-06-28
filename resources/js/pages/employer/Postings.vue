@@ -43,6 +43,10 @@ type StatusFilter = 'all' | Posting['status'];
 type Props = {
     postings: Posting[];
     create_url: string;
+    posting_context: {
+        role: string;
+        is_alumni: boolean;
+    };
     status?: string | null;
 };
 
@@ -101,6 +105,19 @@ const countByStatus = (status: StatusFilter) =>
     status === 'all'
         ? props.postings.length
         : props.postings.filter((posting) => posting.status === status).length;
+const pageTitle = computed(() =>
+    props.posting_context.is_alumni
+        ? 'Shared opportunities'
+        : 'Job & internship postings',
+);
+const pageDescription = computed(() =>
+    props.posting_context.is_alumni
+        ? 'Manage job and internship opportunities you shared with the MMU community.'
+        : 'Manage submitted opportunities without mixing creation and review states.',
+);
+const createButtonLabel = computed(() =>
+    props.posting_context.is_alumni ? 'Share opportunity' : 'Create posting',
+);
 
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
@@ -211,18 +228,15 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="My postings" />
+    <Head :title="pageTitle" />
 
     <div class="space-y-6 p-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
-            <Heading
-                title="Job & internship postings"
-                description="Manage submitted opportunities without mixing creation and review states."
-            />
+            <Heading :title="pageTitle" :description="pageDescription" />
             <Button as-child>
                 <Link :href="create_url">
                     <Plus class="size-4" />
-                    Create posting
+                    {{ createButtonLabel }}
                 </Link>
             </Button>
         </div>

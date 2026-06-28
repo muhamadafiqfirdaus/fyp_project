@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Employer;
 
 use App\Enums\PostingStatus;
+use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Posting;
@@ -41,8 +42,8 @@ class PostingController extends Controller
             })
             ->when($type !== '', fn ($query) => $query->where('type', $type))
             ->with([
-                'user:id,name,company_name,company_logo_path',
-                'user.alumniProfile:profile_id,user_id,current_company,company',
+                'user:id,name,company_name,company_logo_path,graduation_year,role',
+                'user.alumniProfile:profile_id,user_id,current_company,company,job_title,grad_year',
             ])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($innerQuery) use ($search): void {
@@ -77,6 +78,7 @@ class PostingController extends Controller
                 'salary_max' => $posting->salary_max,
                 'application_url' => $posting->application_url,
                 'company_name' => $this->postingOrganization($posting),
+                'shared_by' => $this->postingSharer($posting),
                 'company_logo_url' => $posting->user?->company_logo_path
                     ? Storage::disk('public')->url($posting->user->company_logo_path)
                     : null,
@@ -122,8 +124,8 @@ class PostingController extends Controller
         abort_if($posting->expires_at !== null && $posting->expires_at->isPast(), 404);
 
         $posting->loadMissing([
-            'user:id,name,company_name,company_logo_path',
-            'user.alumniProfile:profile_id,user_id,current_company,company',
+            'user:id,name,company_name,company_logo_path,graduation_year,role',
+            'user.alumniProfile:profile_id,user_id,current_company,company,job_title,grad_year',
             'user.employerProfile:profile_id,user_id,company_description',
         ]);
 
@@ -141,6 +143,7 @@ class PostingController extends Controller
                 'application_url' => $posting->application_url,
                 'company_name' => $this->postingOrganization($posting),
                 'company_description' => $posting->user?->employerProfile?->company_description,
+                'shared_by' => $this->postingSharer($posting),
                 'company_logo_url' => $posting->user?->company_logo_path
                     ? Storage::disk('public')->url($posting->user->company_logo_path)
                     : null,
@@ -161,6 +164,7 @@ class PostingController extends Controller
 
         $user = $request->user();
         $routePrefix = $this->postingRoutePrefix($user);
+        $postingContext = $this->postingContext($user);
 
         $postings = Posting::query()
             ->where('user_id', $user->id)
@@ -191,6 +195,7 @@ class PostingController extends Controller
             'postings' => $postings,
             'create_url' => route($routePrefix.'.create'),
             'store_url' => route($routePrefix.'.store'),
+            'posting_context' => $postingContext,
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -200,11 +205,13 @@ class PostingController extends Controller
      */
     public function create(Request $request): Response
     {
-        $routePrefix = $this->postingRoutePrefix($request->user());
+        $user = $request->user();
+        $routePrefix = $this->postingRoutePrefix($user);
 
         return Inertia::render('employer/CreatePosting', [
             'store_url' => route($routePrefix.'.store'),
             'index_url' => route($routePrefix.'.index'),
+            'posting_context' => $this->postingContext($user),
         ]);
     }
 
@@ -342,6 +349,21 @@ class PostingController extends Controller
     }
 
     /**
+     * Resolve posting UI context from user role.
+     *
+     * @return array{role: string, is_alumni: bool}
+     */
+    private function postingContext(User $user): array
+    {
+        $role = is_string($user->role) ? $user->role : $user->role->value;
+
+        return [
+            'role' => $role,
+            'is_alumni' => $role === UserRole::Alumni->value,
+        ];
+    }
+
+    /**
      * Resolve organization name shown on posting cards/details.
      */
     private function postingOrganization(Posting $posting): ?string
@@ -355,5 +377,32 @@ class PostingController extends Controller
             ?? $user->alumniProfile?->current_company
             ?? $user->alumniProfile?->company
             ?? $user->name;
+    }
+
+    /**
+     * Resolve alumni sharer details for alumni-posted opportunities.
+     *
+     * @return array{name: string, job_title: ?string, company: ?string, graduation_year: mixed}|null
+     */
+    private function postingSharer(Posting $posting): ?array
+    {
+        $user = $posting->user;
+        if ($user === null) {
+            return null;
+        }
+
+        $role = is_string($user->role) ? $user->role : $user->role->value;
+        if ($role !== UserRole::Alumni->value) {
+            return null;
+        }
+
+        return [
+            'name' => $user->name,
+            'job_title' => $user->alumniProfile?->job_title,
+            'company' => $user->alumniProfile?->current_company
+                ?? $user->alumniProfile?->company,
+            'graduation_year' => $user->alumniProfile?->grad_year
+                ?? $user->graduation_year,
+        ];
     }
 }

@@ -4,6 +4,7 @@ use App\Enums\PostingStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Middleware\CheckUserStatus;
+use App\Models\AlumniProfile;
 use App\Models\EmployerProfile;
 use App\Models\Posting;
 use App\Models\User;
@@ -66,6 +67,7 @@ test('alumni can view their postings page', function () {
         ->component('employer/Postings')
         ->where('postings.0.id', $posting->id)
         ->where('postings.0.status', 'pending')
+        ->where('posting_context.is_alumni', true)
         ->where('store_url', route('alumni.postings.store')));
 });
 
@@ -289,6 +291,47 @@ test('student can open posting details page', function () {
         ->where('posting.salary_max', null)
         ->where('posting.company_name', 'Acme Corp')
         ->where('posting.company_description', 'Acme Corp builds internal developer platforms.'));
+});
+
+test('student sees alumni sharer details on alumni posted opportunity', function () {
+    $alumni = User::factory()->create([
+        'name' => 'Aiman Hakimi',
+        'role' => UserRole::Alumni->value,
+        'status' => UserStatus::Active->value,
+        'graduation_year' => 2020,
+    ]);
+
+    AlumniProfile::query()->create([
+        'user_id' => $alumni->id,
+        'current_company' => 'CyberTech Solutions',
+        'job_title' => 'Software Engineer',
+        'grad_year' => 2021,
+    ]);
+
+    $student = User::factory()->create([
+        'role' => UserRole::Student->value,
+        'status' => UserStatus::Active->value,
+    ]);
+
+    $posting = Posting::query()->create([
+        'user_id' => $alumni->id,
+        'type' => 'internship',
+        'title' => 'Frontend Developer Intern',
+        'description' => 'Support web interface development for internal products.',
+        'location' => 'Cyberjaya',
+        'status' => 'approved',
+    ]);
+
+    $response = $this->actingAs($student)->get(route('postings.show', $posting));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('postings/Show')
+        ->where('posting.id', $posting->id)
+        ->where('posting.company_name', 'CyberTech Solutions')
+        ->where('posting.shared_by.name', 'Aiman Hakimi')
+        ->where('posting.shared_by.job_title', 'Software Engineer')
+        ->where('posting.shared_by.company', 'CyberTech Solutions')
+        ->where('posting.shared_by.graduation_year', 2021));
 });
 
 test('student sees company logo on jobs and internship postings', function () {

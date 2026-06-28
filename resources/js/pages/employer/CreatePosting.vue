@@ -22,6 +22,10 @@ import { Label } from '@/components/ui/label';
 type Props = {
     store_url: string;
     index_url: string;
+    posting_context: {
+        role: string;
+        is_alumni: boolean;
+    };
 };
 
 const props = defineProps<Props>();
@@ -105,6 +109,22 @@ const createReadinessItems = computed(() => [
 const createReadinessCount = computed(
     () => createReadinessItems.value.filter((item) => item.complete).length,
 );
+const pageTitle = computed(() =>
+    props.posting_context.is_alumni ? 'Share opportunity' : 'Create posting',
+);
+const pageDescription = computed(() =>
+    props.posting_context.is_alumni
+        ? 'Share a job or internship from your company or professional network for admin review.'
+        : 'Build a job or internship post for admin review.',
+);
+const submitLabel = computed(() =>
+    props.posting_context.is_alumni ? 'Submit opportunity' : 'Publish posting',
+);
+const detailsDescription = computed(() =>
+    props.posting_context.is_alumni
+        ? 'Add enough context so candidates understand why the opportunity is relevant.'
+        : 'Add the details candidates need before they apply.',
+);
 
 const submitCreate = () => {
     createForm.post(props.store_url, {
@@ -125,14 +145,11 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Create posting" />
+    <Head :title="pageTitle" />
 
     <div class="space-y-6 p-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
-            <Heading
-                title="Create posting"
-                description="Build a job or internship post for admin review."
-            />
+            <Heading :title="pageTitle" :description="pageDescription" />
             <Button variant="secondary" as-child>
                 <Link :href="index_url">
                     <ArrowLeft class="size-4" />
@@ -150,7 +167,7 @@ defineOptions({
                     <div>
                         <h2 class="text-base font-medium">Posting details</h2>
                         <p class="mt-1 text-sm text-muted-foreground">
-                            Add the details candidates need before they apply.
+                            {{ detailsDescription }}
                         </p>
                     </div>
                     <span
@@ -290,7 +307,7 @@ defineOptions({
                     :disabled="createForm.processing"
                 >
                     <Send class="size-4" />
-                    Publish posting
+                    {{ submitLabel }}
                 </Button>
             </form>
 
