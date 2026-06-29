@@ -179,26 +179,15 @@ const attendeeInitials = (name: string | null) =>
                             </p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <component
-                            :is="event.mode === 'offline' ? MapPin : Monitor"
-                            class="mt-0.5 size-4 text-primary"
-                        />
+                    <div
+                        v-if="event.mode === 'offline'"
+                        class="grid grid-cols-[1rem_1fr] items-start gap-3"
+                    >
+                        <MapPin class="mt-0.5 size-4 text-primary" />
                         <div>
-                            <p class="font-medium">
-                                {{
-                                    event.mode === 'offline'
-                                        ? 'Location'
-                                        : 'Access'
-                                }}
-                            </p>
+                            <p class="font-medium">Location</p>
                             <p class="text-muted-foreground">
-                                {{
-                                    event.mode === 'offline'
-                                        ? event.location || '-'
-                                        : event.meeting_url ||
-                                          'Register to access the online link.'
-                                }}
+                                {{ event.location || '-' }}
                             </p>
                         </div>
                     </div>
