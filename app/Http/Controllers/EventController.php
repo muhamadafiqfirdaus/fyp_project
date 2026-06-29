@@ -6,7 +6,6 @@ use App\Enums\EventStatus;
 use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\EventRegistration;
-use App\Support\ProfileImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,7 +64,7 @@ class EventController extends Controller
     }
 
     /**
-     * Display one published event and its attendees.
+     * Display one published event with count-only attendance information.
      */
     public function show(Request $request, Event $event): Response
     {
@@ -74,17 +73,13 @@ class EventController extends Controller
             404
         );
 
-        $event->load([
-            'registrations.user:id,name,role',
-            'registrations.user.alumniProfile:profile_id,user_id,profile_photo_path',
-            'registrations.user.employerProfile:profile_id,user_id,profile_photo_path',
-            'registrations.user.studentProfile:profile_id,user_id,profile_photo_path',
-        ])->loadCount('registrations');
+        $event->loadCount('registrations');
 
         $user = $request->user();
-        $isRegistered = $event->registrations->contains(
-            fn (EventRegistration $registration): bool => $registration->user_id === $user->id
-        );
+        $isRegistered = EventRegistration::query()
+            ->where('event_id', $event->getKey())
+            ->where('user_id', $user->id)
+            ->exists();
 
         return Inertia::render('events/Show', [
             'event' => [
@@ -107,21 +102,6 @@ class EventController extends Controller
                 'can_register' => $this->isAlumni($user),
                 'register_url' => route('events.registrations.store', $event),
                 'unregister_url' => route('events.registrations.destroy', $event),
-                'attendees' => $event->registrations
-                    ->map(function (EventRegistration $registration): array {
-                        return [
-                            'id' => $registration->user_id,
-                            'name' => $registration->user?->name,
-                            'role' => $registration->user?->role instanceof UserRole
-                                ? $registration->user->role->value
-                                : $registration->user?->role,
-                            'profile_photo_url' => $registration->user !== null
-                                ? ProfileImages::avatarForUser($registration->user)
-                                : null,
-                        ];
-                    })
-                    ->values()
-                    ->all(),
             ],
         ]);
     }
