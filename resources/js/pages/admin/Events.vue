@@ -17,6 +17,7 @@ import {
     Users,
 } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
+import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
@@ -681,11 +682,12 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                 alt="Event poster"
                                 class="h-full w-full object-cover"
                             />
-                            <div
-                                v-else
-                                class="flex h-full items-center justify-center bg-muted text-xs font-medium text-muted-foreground"
-                            >
-                                Poster
+                            <div v-else class="h-full w-full">
+                                <GeneratedEventCover
+                                    :title="event.title"
+                                    :mode="event.mode"
+                                    compact
+                                />
                             </div>
                         </div>
 

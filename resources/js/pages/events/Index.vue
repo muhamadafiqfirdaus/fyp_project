@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { CalendarDays, MapPin, Monitor, SearchX, Users } from 'lucide-vue-next';
+import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 
@@ -84,11 +85,12 @@ const seatsLabel = (event: EventItem) => {
                         alt="Event poster"
                         class="h-full w-full object-cover"
                     />
-                    <div
-                        v-else
-                        class="flex h-full w-full items-center justify-center bg-muted text-sm font-medium text-muted-foreground"
-                    >
-                        Event poster
+                    <div v-else class="h-full w-full">
+                        <GeneratedEventCover
+                            :title="event.title"
+                            :mode="event.mode"
+                            compact
+                        />
                     </div>
                 </div>
 

@@ -165,7 +165,7 @@ test('capacity is enforced when event is full', function () {
     $response->assertSessionHasErrors('event');
 });
 
-test('event details includes attendee list', function () {
+test('event details includes attendee count without attendee list', function () {
     $admin = User::factory()->create([
         'role' => UserRole::Admin->value,
         'status' => UserStatus::Active->value,
@@ -199,7 +199,8 @@ test('event details includes attendee list', function () {
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('events/Show')
         ->where('event.id', $event->getKey())
-        ->where('event.attendees.0.id', $alumni->id));
+        ->where('event.attendees_count', 1)
+        ->missing('event.attendees'));
 });
 
 test('online event meeting link is hidden until alumni registers', function () {

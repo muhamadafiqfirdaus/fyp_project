@@ -9,16 +9,10 @@ import {
     Ticket,
     Users,
 } from 'lucide-vue-next';
+import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-
-type Attendee = {
-    id: number;
-    name: string | null;
-    role: string | null;
-    profile_photo_url: string | null;
-};
 
 type EventDetail = {
     id: number;
@@ -40,7 +34,6 @@ type EventDetail = {
     can_register: boolean;
     register_url: string;
     unregister_url: string;
-    attendees: Attendee[];
 };
 
 const props = defineProps<{
@@ -100,14 +93,6 @@ const seatsLabel = () => {
 
     return `${props.event.slots_left ?? 0} of ${props.event.capacity} seats left`;
 };
-
-const attendeeInitials = (name: string | null) =>
-    (name ?? '?')
-        .split(' ')
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
 </script>
 
 <template>
@@ -133,11 +118,11 @@ const attendeeInitials = (name: string | null) =>
                         alt="Event poster"
                         class="h-full w-full object-cover"
                     />
-                    <div
-                        v-else
-                        class="flex h-full items-center justify-center text-sm font-medium text-muted-foreground"
-                    >
-                        Event poster
+                    <div v-else class="h-full w-full">
+                        <GeneratedEventCover
+                            :title="event.title"
+                            :mode="event.mode"
+                        />
                     </div>
                 </div>
             </article>
@@ -178,26 +163,15 @@ const attendeeInitials = (name: string | null) =>
                             </p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <component
-                            :is="event.mode === 'offline' ? MapPin : Monitor"
-                            class="mt-0.5 size-4 text-primary"
-                        />
+                    <div
+                        v-if="event.mode === 'offline'"
+                        class="grid grid-cols-[1rem_1fr] items-start gap-3"
+                    >
+                        <MapPin class="mt-0.5 size-4 text-primary" />
                         <div>
-                            <p class="font-medium">
-                                {{
-                                    event.mode === 'offline'
-                                        ? 'Location'
-                                        : 'Access'
-                                }}
-                            </p>
+                            <p class="font-medium">Location</p>
                             <p class="text-muted-foreground">
-                                {{
-                                    event.mode === 'offline'
-                                        ? event.location || '-'
-                                        : event.meeting_url ||
-                                          'Register to access the online link.'
-                                }}
+                                {{ event.location || '-' }}
                             </p>
                         </div>
                     </div>
@@ -274,7 +248,7 @@ const attendeeInitials = (name: string | null) =>
             </aside>
         </section>
 
-        <section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section>
             <article class="space-y-6">
                 <div class="space-y-3 rounded-lg border bg-card p-5">
                     <h2 class="text-lg font-semibold">About this event</h2>
@@ -352,51 +326,6 @@ const attendeeInitials = (name: string | null) =>
                     ></iframe>
                 </div>
             </article>
-
-            <aside class="h-fit rounded-lg border bg-card p-5">
-                <div class="mb-4 flex items-center justify-between gap-3">
-                    <h2 class="font-semibold">Attendees</h2>
-                    <Badge variant="secondary">
-                        {{ event.attendees_count }}
-                    </Badge>
-                </div>
-
-                <ul class="space-y-3">
-                    <li
-                        v-for="attendee in event.attendees"
-                        :key="attendee.id"
-                        class="flex items-center gap-3"
-                    >
-                        <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
-                        >
-                            <img
-                                v-if="attendee.profile_photo_url"
-                                :src="attendee.profile_photo_url"
-                                :alt="`${attendee.name || 'Attendee'} profile photo`"
-                                class="size-full rounded-full object-cover"
-                            />
-                            <span v-else>
-                                {{ attendeeInitials(attendee.name) }}
-                            </span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-medium">
-                                {{ attendee.name || '-' }}
-                            </p>
-                            <p class="text-xs text-muted-foreground capitalize">
-                                {{ attendee.role || '-' }}
-                            </p>
-                        </div>
-                    </li>
-                    <li
-                        v-if="event.attendees.length === 0"
-                        class="rounded-md border border-dashed p-4 text-sm text-muted-foreground"
-                    >
-                        No attendees yet.
-                    </li>
-                </ul>
-            </aside>
         </section>
     </div>
 </template>
