@@ -9,6 +9,7 @@ import {
     Ticket,
     Users,
 } from 'lucide-vue-next';
+import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -133,11 +134,11 @@ const attendeeInitials = (name: string | null) =>
                         alt="Event poster"
                         class="h-full w-full object-cover"
                     />
-                    <div
-                        v-else
-                        class="flex h-full items-center justify-center text-sm font-medium text-muted-foreground"
-                    >
-                        Event poster
+                    <div v-else class="h-full w-full">
+                        <GeneratedEventCover
+                            :title="event.title"
+                            :mode="event.mode"
+                        />
                     </div>
                 </div>
             </article>
