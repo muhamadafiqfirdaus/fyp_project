@@ -21,7 +21,7 @@ class AlumniEngagementService
      *     points_this_month:int,
      *     recent:array<int,array{points:int,description:string|null,awarded_on:string|null}>,
      *     rules:array<int,array{label:string,points:int,description:string}>,
-     *     leaderboard:array<int,array{id:int|null,name:string,company:string|null,total_points:int,rank:int}>,
+     *     leaderboard:array<int,array{id:int|null,name:string,company:string|null,profile_photo_url:string,total_points:int,rank:int}>,
      *     current_user_rank:int|null,
      *     level:array<string,mixed>,
      *     engagement_href:string
@@ -276,7 +276,7 @@ class AlumniEngagementService
     }
 
     /**
-     * @return array<int,array{id:int|null,name:string,company:string|null,total_points:int,rank:int}>
+     * @return array<int,array{id:int|null,name:string,company:string|null,profile_photo_url:string,total_points:int,rank:int}>
      */
     private function leaderboard(): array
     {
@@ -285,7 +285,7 @@ class AlumniEngagementService
             ->selectRaw('SUM(points) as total_points')
             ->with([
                 'user:id,name,role',
-                'user.alumniProfile:profile_id,user_id,current_company,company',
+                'user.alumniProfile:profile_id,user_id,current_company,company,profile_photo_path',
             ])
             ->groupBy('user_id')
             ->orderByDesc(DB::raw('SUM(points)'))
@@ -297,6 +297,9 @@ class AlumniEngagementService
                 'name' => $pointsLog->user?->name ?? 'Deleted user',
                 'company' => $pointsLog->user?->alumniProfile?->current_company
                     ?? $pointsLog->user?->alumniProfile?->company,
+                'profile_photo_url' => ProfileImages::url(
+                    $pointsLog->user?->alumniProfile?->profile_photo_path
+                ),
                 'total_points' => (int) $pointsLog->total_points,
                 'rank' => $index + 1,
             ])
