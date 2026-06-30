@@ -48,7 +48,7 @@ Four roles (`UserRole` enum): `Student`, `Alumni`, `Employer`, `Admin`. Three st
 - `role:alumni` → `CheckRole` middleware
 - `status:active` → `CheckUserStatus` middleware (logs out suspended/pending users)
 
-Route usage: `middleware(['auth', 'verified', 'status:active', 'role:employer'])`
+Route usage: `middleware(['auth', 'email.verified', 'status:active', 'role:employer'])`
 
 ### Inertia.js + Vue Layout System
 Layout selection is automatic in [resources/js/app.ts](resources/js/app.ts) based on component name prefix:
@@ -90,7 +90,33 @@ Key models: `User`, `AlumniProfile`, `StudentProfile`, `EmployerProfile`, `Posti
 - Fortify feature guards: `$this->skipUnlessFortifyHas(Features::twoFactorAuthentication())`
 
 ### Authentication
-Laravel Fortify handles registration, login, email verification, password reset, and 2FA. Custom `CreateNewUser` action in `app/Actions/Fortify/` sets role from registration form and defaults status to `Pending`.
+Laravel Fortify handles registration, login, password reset, and 2FA. Email verification is **custom OTP-based** (`EnsureEmailOtpVerified` middleware alias: `email.verified`), not Fortify's standard link-based flow. `EmailOtpService` generates/validates OTPs; `EmailVerificationOtp` notification sends them.
+
+Registration behavior in `CreateNewUser`:
+- `Student` → auto-set `UserStatus::Active`
+- `Alumni` / `Employer` → default `UserStatus::Pending` (requires admin approval)
+
+Supporting documents uploaded at registration are stored in the `support-documents/` disk.
+
+### Services Layer
+Business logic lives in `app/Services/`:
+- `AlumniDashboardService`, `StudentDashboardService`, `EmployerDashboardService` — role-specific dashboard data
+- `AlumniEngagementService`, `PointsLogService` — engagement points and level-up tracking
+- `EmailOtpService` — OTP generation/validation
+- `NotificationReadService` — notification read-state management
+- `PostingExpiryService` — posting expiry logic (called by `ExpirePostingsCommand`)
+
+### Artisan Commands
+- `ExpirePostingsCommand` — auto-closes postings past expiry date
+- `SendEventRemindersCommand` — emails event registrants before event date
+
+### Core Modules (extended)
+- **Events:** Event CRUD with status (`EventStatus` enum) and mode (`EventMode` enum: online/physical), registration, and reminders
+- **Direct Messages:** Messaging between any two users (`app/Http/Controllers/DirectMessageController`)
+- **Notifications:** In-app notifications for mentorship lifecycle, direct messages, engagement level-ups, and event reminders
+
+### Cookies
+`appearance` and `sidebar_state` cookies are excluded from encryption (configured in `bootstrap/app.php`).
 
 ## Key Files
 - [bootstrap/app.php](bootstrap/app.php) — Laravel 13 bootstrap: middleware aliases, route files, exception handling
