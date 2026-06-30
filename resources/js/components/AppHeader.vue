@@ -171,7 +171,7 @@ const mobilePrimaryNavItems = computed(() => {
         class="sticky top-0 z-30 border-b border-white/10 bg-[#1d4ed8] text-white"
     >
         <div
-            class="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-4 md:gap-6 md:px-6"
+            class="flex h-14 w-full items-center gap-3 px-3 sm:px-4 md:gap-6 md:px-10 xl:px-16"
         >
             <div class="lg:hidden">
                 <Sheet>

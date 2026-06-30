@@ -6,10 +6,12 @@ use App\Models\AlumniProfile;
 use App\Models\PointsLog;
 use App\Models\User;
 use App\Services\AlumniEngagementService;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('alumni can view their engagement page with level and leaderboard', function () {
     $this->withoutVite();
+    Storage::fake('public');
 
     $alumni = User::factory()->create([
         'role' => UserRole::Alumni->value,
@@ -34,6 +36,7 @@ test('alumni can view their engagement page with level and leaderboard', functio
         'user_id' => $topAlumni->id,
         'current_company' => 'Data Lab',
         'job_title' => 'Product Engineer',
+        'profile_photo_path' => 'profile-photos/aina.jpg',
         'is_open_to_mentorship' => true,
     ]);
 
@@ -93,6 +96,10 @@ test('alumni can view their engagement page with level and leaderboard', functio
         ->has('engagement.leaderboard', 2)
         ->where('engagement.leaderboard.0.name', 'Aina Rahman')
         ->where('engagement.leaderboard.0.company', 'Data Lab')
+        ->where(
+            'engagement.leaderboard.0.profile_photo_url',
+            Storage::disk('public')->url('profile-photos/aina.jpg')
+        )
         ->where('engagement.leaderboard.0.total_points', 100)
     );
 });

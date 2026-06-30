@@ -31,6 +31,7 @@ type LeaderboardEntry = {
     id: number | null;
     name: string;
     company: string | null;
+    profile_photo_url: string;
     total_points: number;
     rank: number;
 };
@@ -281,14 +282,27 @@ const formatAction = (value: string) =>
                 <div
                     v-for="entry in engagement.leaderboard"
                     :key="entry.id ?? entry.name"
-                    class="grid gap-3 py-3 text-sm md:grid-cols-[80px_1fr_140px]"
+                    class="grid gap-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_140px] md:items-center"
                 >
-                    <p class="font-semibold">#{{ entry.rank }}</p>
-                    <div class="min-w-0">
-                        <p class="font-medium">{{ entry.name }}</p>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            {{ entry.company || 'Alumni contributor' }}
+                    <div class="flex min-w-0 items-center gap-3">
+                        <p class="w-9 shrink-0 font-semibold">
+                            #{{ entry.rank }}
                         </p>
+                        <img
+                            :src="entry.profile_photo_url"
+                            :alt="`${entry.name} profile photo`"
+                            class="size-10 shrink-0 rounded-full border object-cover"
+                        />
+                        <div class="min-w-0">
+                            <p class="truncate font-medium">
+                                {{ entry.name }}
+                            </p>
+                            <p
+                                class="mt-1 truncate text-xs text-muted-foreground"
+                            >
+                                {{ entry.company || 'Alumni contributor' }}
+                            </p>
+                        </div>
                     </div>
                     <p class="font-semibold text-primary md:text-right">
                         {{ entry.total_points }} pts
