@@ -104,7 +104,7 @@ const footerLinks = [
             class="sticky top-0 z-50 w-full border-b border-[#e3e1e9] bg-white shadow-sm"
         >
             <div
-                class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3"
+                class="flex w-full items-center justify-between gap-6 px-6 py-3 md:px-10 xl:px-16"
             >
                 <Link
                     href="/"
