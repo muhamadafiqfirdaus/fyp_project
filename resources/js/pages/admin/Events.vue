@@ -62,6 +62,7 @@ type StatusFilter = 'all' | AdminEvent['status'] | 'past';
 const props = defineProps<{
     events: AdminEvent[];
     store_url: string;
+    new_event_id?: number;
 }>();
 
 defineOptions({
@@ -76,7 +77,18 @@ defineOptions({
 });
 
 const createDialogOpen = ref(false);
+const openEditEventId = ref<number | null>(null);
 const activeFilter = ref<StatusFilter>('all');
+
+watch(
+    () => props.new_event_id,
+    (id) => {
+        if (id) {
+            createDialogOpen.value = false;
+        }
+    },
+    { immediate: true },
+);
 
 const statusBadgeVariant = {
     draft: 'secondary',
@@ -740,7 +752,10 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                             </div>
                         </div>
 
-                        <Dialog>
+                        <Dialog
+                            :open="openEditEventId === event.id"
+                            @update:open="(open) => (openEditEventId = open ? event.id : null)"
+                        >
                             <DialogTrigger as-child>
                                 <Button type="button" variant="secondary">
                                     <Edit3 class="size-4" />

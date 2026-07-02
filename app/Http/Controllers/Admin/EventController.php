@@ -46,6 +46,7 @@ class EventController extends Controller
         return Inertia::render('admin/Events', [
             'events' => $events,
             'store_url' => route('admin.events.store'),
+            'new_event_id' => session('new_event_id'),
         ]);
     }
 
@@ -58,7 +59,7 @@ class EventController extends Controller
 
         $posterPath = $this->storePoster($validated['poster'] ?? null);
 
-        Event::query()->create([
+        $event = Event::query()->create([
             'created_by' => $request->user()->id,
             'title' => $validated['title'],
             'description' => $validated['description'],
@@ -74,7 +75,10 @@ class EventController extends Controller
             'poster_path' => $posterPath,
         ]);
 
-        return back()->with('status', 'Event created and published successfully.');
+        return back()->with([
+            'status' => 'Event created and published successfully.',
+            'new_event_id' => $event->getKey(),
+        ]);
     }
 
     /**
