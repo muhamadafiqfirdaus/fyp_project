@@ -70,16 +70,17 @@ Always use these in Vue components instead of hardcoded URLs. ESLint ignores the
 Models use PHP 8.2+ attributes instead of property arrays:
 - `#[Fillable([...])]` and `#[Hidden([...])]` at class level
 
-Key models: `User`, `AlumniProfile`, `StudentProfile`, `EmployerProfile`, `Posting`, `MentorshipRequest`, `MentorshipMessage`, `PointsLog`
+Key models: `User`, `AlumniProfile`, `StudentProfile`, `EmployerProfile`, `Posting`, `MentorshipRequest`, `MentorshipMessage`, `PointsLog`, `Event`, `EventRegistration`, `Conversation`, `ConversationParticipant`, `DirectMessage`
 
 ### Profile Completion
 `User::profileCompletion()` returns `{ required, filled, percentage, complete }` with different required fields per role. Exposed via Inertia shared props.
 
 ### Core Modules
 - **Admin:** User approval/suspension, job posting approval (`app/Http/Controllers/Admin/`)
-- **Employer:** Posting CRUD with admin approval workflow (`PostingStatus` enum: pending/approved/rejected/closed)
-- **Alumni Directory:** Searchable/filterable directory with role-gated visibility
-- **Mentorship:** Request/accept/reject flow with messaging between mentor and mentee
+- **Employer:** Posting CRUD with admin approval workflow (`PostingStatus` enum: pending/approved/rejected/closed) (`app/Http/Controllers/Employer/`)
+- **Alumni:** Engagement tracking, events, mentorship — alumni-side controllers (`app/Http/Controllers/Alumni/`)
+- **Alumni Directory:** Searchable/filterable directory with role-gated visibility (`AlumniDirectoryController`)
+- **Mentorship:** Request/accept/reject flow with messaging between mentor and mentee (`MentorshipController`)
 - **Settings:** Profile, security (2FA via Fortify), appearance (dark/light mode via `appearance` cookie)
 
 ### Testing Patterns
