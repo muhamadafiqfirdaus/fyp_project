@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(npm run *)"
+      "PowerShell(npm run *)",
+      "Bash(grep -v \"\\\\/\\\\/\")"
     ]
   }
 }
