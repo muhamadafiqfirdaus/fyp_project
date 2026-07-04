@@ -10,8 +10,13 @@ import {
     Wallet,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import {
+    EmptyState,
+    PageHeader,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -230,20 +235,22 @@ defineOptions({
 <template>
     <Head :title="pageTitle" />
 
-    <div class="space-y-6 p-4">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <Heading :title="pageTitle" :description="pageDescription" />
-            <Button as-child>
-                <Link :href="create_url">
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader :title="pageTitle" :subtitle="pageDescription">
+            <template #actions>
+                <Link
+                    :href="create_url"
+                    class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                >
                     <Plus class="size-4" />
                     {{ createButtonLabel }}
                 </Link>
-            </Button>
-        </div>
+            </template>
+        </PageHeader>
 
         <div
             v-if="status"
-            class="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700"
+            class="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success"
         >
             {{ status }}
         </div>
@@ -307,11 +314,9 @@ defineOptions({
                                 >
                                     {{ formatPostingType(posting.type) }}
                                 </span>
-                                <span
-                                    class="rounded-md border px-2 py-1 capitalize"
-                                >
+                                <StatusBadge :tone="statusTone(posting.status)">
                                     {{ posting.status }}
-                                </span>
+                                </StatusBadge>
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -391,7 +396,7 @@ defineOptions({
 
                     <p
                         v-if="posting.status === 'rejected'"
-                        class="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+                        class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
                     >
                         <span class="font-medium">Admin rejection reason:</span>
                         {{ posting.rejection_reason || 'No reason provided.' }}
@@ -399,7 +404,7 @@ defineOptions({
 
                     <p
                         v-if="posting.status === 'expired'"
-                        class="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300"
+                        class="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning"
                     >
                         This posting has passed the three-month vacancy window.
                         Renew it if the role is still available.
@@ -557,12 +562,10 @@ defineOptions({
                 </form>
             </article>
 
-            <div
+            <EmptyState
                 v-if="filteredPostings.length === 0"
-                class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground"
-            >
-                No postings match this view.
-            </div>
+                message="No postings match this view."
+            />
         </section>
     </div>
 </template>

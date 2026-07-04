@@ -5,12 +5,11 @@ import {
     Factory,
     GraduationCap,
     MapPin,
-    Trophy,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import AlumniCard from '@/components/alumni/AlumniCard.vue';
 import SearchFilters from '@/components/alumni/SearchFilters.vue';
-import Heading from '@/components/Heading.vue';
+import { EmptyState, PageHeader, SectionCard } from '@/components/patterns';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -132,41 +131,25 @@ defineOptions({
 <template>
     <Head title="Alumni directory" />
 
-    <div class="space-y-5 p-4 md:p-6">
-        <div
-            class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader
+            eyebrow="Alumni directory"
+            title="Alumni directory"
+            subtitle="Find alumni by name, company, field, and graduation year."
         >
-            <Heading
-                title="Alumni directory"
-                description="Find alumni by name, company, field, and graduation year."
-            />
-            <p class="text-sm text-muted-foreground">
-                {{ alumni.total }} alumni found
-            </p>
-        </div>
+            <template #actions>
+                <span class="text-sm text-muted-foreground">
+                    {{ alumni.total }} alumni found
+                </span>
+            </template>
+        </PageHeader>
 
-        <section
+        <SectionCard
             v-if="topEngagedAlumni.length"
-            class="rounded-lg border border-border bg-card p-4 shadow-sm"
+            title="Most engaged alumni"
+            description="Alumni who actively mentor, share opportunities, and contribute to the platform."
         >
-            <div
-                class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
-            >
-                <div>
-                    <div class="flex items-center gap-2">
-                        <Trophy class="size-5 text-primary" />
-                        <h2 class="text-base font-semibold">
-                            Most engaged alumni
-                        </h2>
-                    </div>
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        Alumni who actively mentor, share opportunities, and
-                        contribute to the platform.
-                    </p>
-                </div>
-            </div>
-
-            <div class="mt-4 grid gap-3 lg:grid-cols-5">
+            <div class="grid gap-3 lg:grid-cols-5">
                 <article
                     v-for="item in topEngagedAlumni"
                     :key="item.id ?? item.name"
@@ -222,7 +205,7 @@ defineOptions({
                     </div>
                 </article>
             </div>
-        </section>
+        </SectionCard>
 
         <SearchFilters :initial-filters="filters" @apply="applyFilters" />
 
@@ -234,16 +217,15 @@ defineOptions({
                 @preview="openPreview"
             />
 
-            <div
+            <EmptyState
                 v-if="alumni.data.length === 0"
-                class="col-span-full rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
-            >
-                No alumni found for the current filters.
-            </div>
+                message="No alumni found for the current filters."
+                class="col-span-full"
+            />
         </section>
 
         <section
-            class="flex items-center justify-between rounded-lg border border-border/80 bg-card p-4"
+            class="flex items-center justify-between rounded-lg border border-border bg-card p-4"
         >
             <p class="text-sm text-muted-foreground">
                 Showing page {{ alumni.current_page }} of

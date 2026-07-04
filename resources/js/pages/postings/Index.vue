@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { MapPin, Search, Wallet } from 'lucide-vue-next';
-import Heading from '@/components/Heading.vue';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState, PageHeader } from '@/components/patterns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -87,9 +86,6 @@ const setPostingType = (type: PostingTypeFilter) => {
 const formatPostingType = (type: Posting['type']) =>
     type === 'job' ? 'Full time' : 'Internship';
 
-const postingTypeVariant = (type: Posting['type']) =>
-    type === 'job' ? 'default' : 'secondary';
-
 const companyInitials = (name: string | null) => {
     const value = (name || 'Company').trim();
 
@@ -158,18 +154,11 @@ defineOptions({
 <template>
     <Head title="Jobs & internships" />
 
-    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
-        <div
-            class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"
-        >
-            <Heading
-                title="Jobs & internships"
-                description="Find active jobs and internships by title, company, location, and type."
-            />
-            <p class="text-sm text-muted-foreground">
-                {{ pagination.total }} postings found
-            </p>
-        </div>
+    <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto p-6">
+        <PageHeader
+            title="Jobs & internships"
+            :subtitle="`${pagination.total} postings · Find by title, company, location, or type.`"
+        />
 
         <section>
             <form class="flex flex-col gap-4" @submit.prevent="submitSearch">
@@ -257,7 +246,7 @@ defineOptions({
             </form>
         </section>
 
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             <article
                 v-for="posting in postings"
                 :key="posting.id"
@@ -280,12 +269,11 @@ defineOptions({
                             {{ companyInitials(posting.company_name) }}
                         </span>
                     </div>
-                    <Badge
-                        :variant="postingTypeVariant(posting.type)"
-                        class="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium tracking-normal text-secondary-foreground capitalize"
+                    <span
+                        class="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium capitalize tracking-normal text-secondary-foreground"
                     >
                         {{ formatPostingType(posting.type) }}
-                    </Badge>
+                    </span>
                 </div>
 
                 <div class="space-y-1.5">
@@ -298,7 +286,7 @@ defineOptions({
                             }}
                         </p>
                         <h2
-                            class="line-clamp-2 text-xl leading-tight font-semibold text-foreground"
+                            class="line-clamp-2 text-xl font-semibold leading-tight text-foreground"
                         >
                             {{ posting.title }}
                         </h2>
@@ -373,15 +361,11 @@ defineOptions({
                 </div>
             </article>
 
-            <div
+            <EmptyState
                 v-if="postings.length === 0"
-                class="surface-card col-span-full border-dashed p-10 text-center"
-            >
-                <p class="text-base font-semibold">No postings found</p>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Try a broader keyword or clear your search filter.
-                </p>
-            </div>
+                message="No postings found. Try a broader keyword or clear your search filter."
+                class="col-span-full"
+            />
         </section>
 
         <nav

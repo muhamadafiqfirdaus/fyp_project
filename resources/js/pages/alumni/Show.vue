@@ -4,15 +4,13 @@ import {
     ArrowLeft,
     ArrowUpRight,
     BookOpen,
-    BriefcaseBusiness,
-    Factory,
-    GraduationCap,
     Linkedin,
     MapPin,
     MessageCircle,
     UserRound,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { EmptyState, SectionCard } from '@/components/patterns';
 
 const props = defineProps<{
     alumni: {
@@ -52,7 +50,7 @@ const canRequestMentorship = computed(
 <template>
     <Head :title="alumni.name" />
 
-    <div class="space-y-5">
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
         <Link
             href="/alumni-directory"
             class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
@@ -61,17 +59,9 @@ const canRequestMentorship = computed(
             Back to directory
         </Link>
 
-        <section class="surface-card overflow-hidden">
-            <div class="border-b border-border bg-muted/60 px-5 py-4 md:px-6">
-                <p
-                    class="text-xs font-semibold tracking-[0.16em] text-primary uppercase"
-                >
-                    Alumni profile
-                </p>
-            </div>
-
+        <SectionCard title="Alumni profile">
             <div
-                class="flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between md:p-6"
+                class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
             >
                 <div class="flex min-w-0 flex-col gap-4 sm:flex-row">
                     <div
@@ -92,11 +82,11 @@ const canRequestMentorship = computed(
                     </div>
 
                     <div class="min-w-0 self-center">
-                        <h1
+                        <p
                             class="text-2xl leading-tight font-semibold tracking-tight md:text-3xl"
                         >
                             {{ alumni.name }}
-                        </h1>
+                        </p>
                         <p class="mt-2 text-base font-medium">
                             {{
                                 roleSummary || 'Professional details not added'
@@ -140,116 +130,86 @@ const canRequestMentorship = computed(
                     </Link>
                 </div>
             </div>
-        </section>
+        </SectionCard>
 
-        <div class="space-y-5">
-            <section class="surface-card p-5 md:p-6">
-                <div
-                    class="flex items-center gap-2 border-b border-border pb-3"
-                >
-                    <UserRound class="size-4 text-primary" />
-                    <h2 class="text-base font-semibold">Overview</h2>
-                </div>
-                <p
-                    class="mt-4 max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
-                >
-                    {{ alumni.bio || 'No bio added yet.' }}
-                </p>
-            </section>
+        <SectionCard title="Overview">
+            <p class="max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground">
+                {{ alumni.bio || 'No bio added yet.' }}
+            </p>
+        </SectionCard>
 
-            <section class="surface-card p-5 md:p-6">
-                <div
-                    class="flex items-center gap-2 border-b border-border pb-3"
-                >
-                    <BriefcaseBusiness class="size-4 text-primary" />
-                    <h2 class="text-base font-semibold">Professional info</h2>
+        <SectionCard title="Professional info">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Current role
+                    </p>
+                    <p class="mt-1 text-sm font-semibold">
+                        {{ alumni.job_title || 'Role not added' }}
+                    </p>
                 </div>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                        <p class="text-xs font-medium text-muted-foreground">
-                            Current role
-                        </p>
-                        <p class="mt-1 text-sm font-semibold">
-                            {{ alumni.job_title || 'Role not added' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-medium text-muted-foreground">
-                            Company
-                        </p>
-                        <p class="mt-1 text-sm font-semibold">
-                            {{ alumni.company || 'Company not added' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-medium text-muted-foreground">
-                            Industry
-                        </p>
-                        <p class="mt-1 text-sm font-semibold">
-                            {{ alumni.industry || 'Industry not added' }}
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-medium text-muted-foreground">
-                            Location
-                        </p>
-                        <p class="mt-1 text-sm font-semibold">
-                            {{ alumni.location || 'Location not added' }}
-                        </p>
-                    </div>
+                <div>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Company
+                    </p>
+                    <p class="mt-1 text-sm font-semibold">
+                        {{ alumni.company || 'Company not added' }}
+                    </p>
                 </div>
-            </section>
+                <div>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Industry
+                    </p>
+                    <p class="mt-1 text-sm font-semibold">
+                        {{ alumni.industry || 'Industry not added' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Location
+                    </p>
+                    <p class="mt-1 text-sm font-semibold">
+                        {{ alumni.location || 'Location not added' }}
+                    </p>
+                </div>
+            </div>
+        </SectionCard>
 
-            <section class="surface-card p-5 md:p-6">
+        <SectionCard title="Education">
+            <div class="flex gap-3">
                 <div
-                    class="flex items-center gap-2 border-b border-border pb-3"
+                    class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-background"
                 >
-                    <GraduationCap class="size-4 text-primary" />
-                    <h2 class="text-base font-semibold">Education</h2>
+                    <BookOpen class="size-4 text-primary" />
                 </div>
-                <div class="mt-4 flex gap-3">
-                    <div
-                        class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-background"
-                    >
-                        <BookOpen class="size-4 text-primary" />
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-sm font-semibold">
-                            Multimedia University (MMU)
-                        </p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            {{ alumni.faculty || 'Faculty not added' }}
-                        </p>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            Class of {{ alumni.graduation_year || '-' }}
-                        </p>
-                    </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold">
+                        Multimedia University (MMU)
+                    </p>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        {{ alumni.faculty || 'Faculty not added' }}
+                    </p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Class of {{ alumni.graduation_year || '-' }}
+                    </p>
                 </div>
-            </section>
+            </div>
+        </SectionCard>
 
-            <section class="surface-card p-5 md:p-6">
-                <div
-                    class="flex items-center gap-2 border-b border-border pb-3"
+        <SectionCard title="Skills">
+            <div
+                v-if="alumni.skills.length"
+                class="flex flex-wrap gap-2"
+            >
+                <span
+                    v-for="skill in alumni.skills"
+                    :key="skill"
+                    class="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground"
                 >
-                    <Factory class="size-4 text-primary" />
-                    <h2 class="text-base font-semibold">Skills</h2>
-                </div>
-                <div
-                    v-if="alumni.skills.length"
-                    class="mt-4 flex flex-wrap gap-2"
-                >
-                    <span
-                        v-for="skill in alumni.skills"
-                        :key="skill"
-                        class="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground"
-                    >
-                        {{ skill }}
-                    </span>
-                </div>
-                <p v-else class="mt-4 text-sm text-muted-foreground">
-                    No skills added yet.
-                </p>
-            </section>
-        </div>
+                    {{ skill }}
+                </span>
+            </div>
+            <EmptyState v-else message="No skills added yet." />
+        </SectionCard>
     </div>
 </template>

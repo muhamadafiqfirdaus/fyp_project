@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import {
-    BriefcaseBusiness,
-    CalendarClock,
-    ExternalLink,
-    Mail,
-    MapPin,
-    Wallet,
-} from 'lucide-vue-next';
+import { ExternalLink } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
+import {
+    EmptyState,
+    PageHeader,
+    StatCard,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 import { Button } from '@/components/ui/button';
 
 type PostingApproval = {
@@ -95,18 +93,6 @@ const filteredPostings = computed(() =>
           ),
 );
 
-const statusClasses: Record<PostingApproval['status'], string> = {
-    pending: 'border-amber-200 bg-amber-50 text-amber-800',
-    approved: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    rejected: 'border-red-200 bg-red-50 text-red-800',
-    expired: 'border-slate-200 bg-slate-100 text-slate-700',
-};
-
-const typeClasses: Record<PostingApproval['type'], string> = {
-    job: 'border-blue-200 bg-blue-50 text-blue-700',
-    internship: 'border-cyan-200 bg-cyan-50 text-cyan-700',
-};
-
 const formatSalaryRange = (
     salaryMin: PostingApproval['salary_min'],
     salaryMax: PostingApproval['salary_max'],
@@ -140,49 +126,26 @@ const formatDate = (value: string | null) => {
 
     return new Date(value).toLocaleDateString();
 };
-
-const statusLabel = (status: PostingApproval['status']) =>
-    status.charAt(0).toUpperCase() + status.slice(1);
 </script>
 
 <template>
     <Head title="Posting approvals" />
 
-    <div class="space-y-6 p-4">
-        <Heading
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader
+            eyebrow="Admin"
             title="Posting approvals"
-            description="Review employer job and internship submissions."
-        />
-
-        <div v-if="postings.length > 0" class="space-y-4">
-            <div
-                class="surface-card flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between"
-            >
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-5 lg:w-auto">
-                    <div
-                        v-for="tab in statusTabs"
-                        :key="tab.value"
-                        class="rounded-md border border-border bg-muted/20 px-4 py-3"
-                    >
-                        <p
-                            class="text-xs font-medium text-muted-foreground uppercase"
-                        >
-                            {{ tab.label }}
-                        </p>
-                        <p class="mt-1 text-2xl font-semibold">
-                            {{ tab.count }}
-                        </p>
-                    </div>
-                </div>
-
+            subtitle="Review employer job and internship submissions."
+        >
+            <template #actions>
                 <div
-                    class="flex flex-wrap gap-2 rounded-md border border-border bg-muted/20 p-1"
+                    class="flex flex-wrap gap-1 rounded-md border border-border bg-muted/20 p-1"
                 >
                     <button
                         v-for="tab in statusTabs"
                         :key="tab.value"
                         type="button"
-                        class="rounded px-3 py-2 text-sm font-medium transition-colors"
+                        class="rounded px-3 py-1.5 text-sm font-medium transition-colors"
                         :class="
                             activeStatus === tab.value
                                 ? 'bg-primary text-primary-foreground shadow-sm'
@@ -193,12 +156,23 @@ const statusLabel = (status: PostingApproval['status']) =>
                         {{ tab.label }}
                     </button>
                 </div>
-            </div>
+            </template>
+        </PageHeader>
+
+        <template v-if="postings.length > 0">
+            <section class="grid gap-6 grid-cols-2 sm:grid-cols-5">
+                <StatCard
+                    v-for="tab in statusTabs"
+                    :key="tab.value"
+                    :label="tab.label"
+                    :value="tab.count"
+                />
+            </section>
 
             <article
                 v-for="posting in filteredPostings"
                 :key="posting.id"
-                class="surface-card interactive-card overflow-hidden"
+                class="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
             >
                 <div
                     class="grid gap-0 divide-y divide-border lg:grid-cols-[minmax(0,1fr)_340px] lg:divide-x lg:divide-y-0"
@@ -209,12 +183,9 @@ const statusLabel = (status: PostingApproval['status']) =>
                         >
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span
-                                        class="rounded-full border px-2.5 py-1 text-xs font-semibold"
-                                        :class="typeClasses[posting.type]"
-                                    >
+                                    <StatusBadge tone="info">
                                         {{ formatPostingType(posting.type) }}
-                                    </span>
+                                    </StatusBadge>
                                 </div>
                                 <h2
                                     class="mt-3 text-xl leading-tight font-semibold"
@@ -232,12 +203,11 @@ const statusLabel = (status: PostingApproval['status']) =>
                             <div
                                 class="rounded-md border border-border bg-background p-3"
                             >
-                                <div
-                                    class="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase"
+                                <p
+                                    class="text-xs font-medium text-muted-foreground uppercase"
                                 >
-                                    <MapPin class="size-3.5 text-primary" />
                                     Location
-                                </div>
+                                </p>
                                 <p class="mt-2 text-sm">
                                     {{ posting.location || '-' }}
                                 </p>
@@ -256,12 +226,11 @@ const statusLabel = (status: PostingApproval['status']) =>
                             <div
                                 class="rounded-md border border-border bg-background p-3"
                             >
-                                <div
-                                    class="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase"
+                                <p
+                                    class="text-xs font-medium text-muted-foreground uppercase"
                                 >
-                                    <Wallet class="size-3.5 text-primary" />
                                     Salary
-                                </div>
+                                </p>
                                 <p class="mt-2 text-sm">
                                     {{
                                         formatSalaryRange(
@@ -275,14 +244,11 @@ const statusLabel = (status: PostingApproval['status']) =>
                             <div
                                 class="rounded-md border border-border bg-background p-3"
                             >
-                                <div
-                                    class="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase"
+                                <p
+                                    class="text-xs font-medium text-muted-foreground uppercase"
                                 >
-                                    <CalendarClock
-                                        class="size-3.5 text-primary"
-                                    />
                                     Validity
-                                </div>
+                                </p>
                                 <p class="mt-2 text-sm">
                                     Expires {{ formatDate(posting.expires_at) }}
                                 </p>
@@ -298,7 +264,7 @@ const statusLabel = (status: PostingApproval['status']) =>
 
                         <div
                             v-if="posting.status === 'rejected'"
-                            class="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                            class="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
                         >
                             <p class="font-medium">Rejection reason</p>
                             <p class="mt-1">
@@ -317,13 +283,11 @@ const statusLabel = (status: PostingApproval['status']) =>
                                 >
                                     Submitted by
                                 </p>
-                                <Badge
-                                    class="rounded-full border"
-                                    :class="statusClasses[posting.status]"
-                                    variant="secondary"
+                                <StatusBadge
+                                    :tone="statusTone(posting.status)"
                                 >
-                                    {{ statusLabel(posting.status) }}
-                                </Badge>
+                                    {{ posting.status }}
+                                </StatusBadge>
                             </div>
                             <div class="mt-4 flex items-start gap-3">
                                 <img
@@ -345,9 +309,8 @@ const statusLabel = (status: PostingApproval['status']) =>
                                         {{ posting.employer_name || '-' }}
                                     </p>
                                     <p
-                                        class="mt-1 flex items-center gap-1 text-xs text-muted-foreground"
+                                        class="mt-1 text-xs text-muted-foreground"
                                     >
-                                        <Mail class="size-3" />
                                         {{ posting.employer_email || '-' }}
                                     </p>
                                 </div>
@@ -360,7 +323,7 @@ const statusLabel = (status: PostingApproval['status']) =>
                             </p>
                         </section>
 
-                        <section class="space-y-3 border-t pt-5">
+                        <section class="space-y-3 border-t border-border pt-5">
                             <p
                                 class="text-xs font-medium text-muted-foreground uppercase"
                             >
@@ -475,30 +438,15 @@ const statusLabel = (status: PostingApproval['status']) =>
                 </div>
             </article>
 
-            <div
+            <EmptyState
                 v-if="filteredPostings.length === 0"
-                class="surface-card flex min-h-40 flex-col items-center justify-center p-8 text-center"
-            >
-                <BriefcaseBusiness class="size-7 text-primary" />
-                <h2 class="mt-3 text-base font-semibold">
-                    No {{ activeStatus }} postings
-                </h2>
-                <p class="mt-2 text-sm text-muted-foreground">
-                    Choose another status to continue reviewing submissions.
-                </p>
-            </div>
-        </div>
+                :message="`No ${activeStatus} postings. Choose another status to continue reviewing submissions.`"
+            />
+        </template>
 
-        <div
+        <EmptyState
             v-else
-            class="surface-card flex min-h-56 flex-col items-center justify-center p-8 text-center"
-        >
-            <BriefcaseBusiness class="size-8 text-primary" />
-            <h2 class="mt-4 text-lg font-semibold">No postings to review</h2>
-            <p class="mt-2 max-w-md text-sm text-muted-foreground">
-                New employer and alumni submissions will appear here for admin
-                moderation.
-            </p>
-        </div>
+            message="No postings to review. New employer and alumni submissions will appear here for admin moderation."
+        />
     </div>
 </template>

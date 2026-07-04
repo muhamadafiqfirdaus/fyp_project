@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "PowerShell(npm run *)",
-      "Bash(grep -v \"\\\\/\\\\/\")"
+      "Bash(grep -v \"\\\\/\\\\/\")",
+      "Bash(npm run *)",
+      "PowerShell(cd C:\\\\Users\\\\acer\\\\Herd\\\\fyp_project && npm run lint 2>&1; Write-Host \"Exit: $LASTEXITCODE\")",
+      "PowerShell(cd C:\\\\Users\\\\acer\\\\Herd\\\\fyp_project && npm run types:check; echo \"Exit: $LASTEXITCODE\")",
+      "PowerShell(php artisan test 2>&1 | Select-Object -Last 25)"
     ]
   }
 }

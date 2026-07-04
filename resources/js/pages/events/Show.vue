@@ -3,7 +3,6 @@ import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     CalendarDays,
-    ExternalLink,
     MapPin,
     Monitor,
     Ticket,
@@ -11,7 +10,12 @@ import {
 } from 'lucide-vue-next';
 import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
 import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
+import {
+    PageHeader,
+    SectionCard,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 import { Button } from '@/components/ui/button';
 
 type EventDetail = {
@@ -98,17 +102,21 @@ const seatsLabel = () => {
 <template>
     <Head :title="event.title" />
 
-    <div class="space-y-6 p-4">
-        <Link
-            href="/events"
-            class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-            <ArrowLeft class="size-4" />
-            Back to events
-        </Link>
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader :title="event.title" eyebrow="Event">
+            <template #actions>
+                <Link
+                    href="/events"
+                    class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                    <ArrowLeft class="size-4" />
+                    Back to events
+                </Link>
+            </template>
+        </PageHeader>
 
         <section
-            class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_420px]"
+            class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_420px]"
         >
             <article class="overflow-hidden rounded-lg border bg-card">
                 <div class="h-96 bg-muted lg:h-112">
@@ -127,27 +135,23 @@ const seatsLabel = () => {
                 </div>
             </article>
 
-            <aside class="h-fit rounded-lg border bg-card p-5">
+            <SectionCard title="Event information">
                 <div class="space-y-2">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Event information
-                    </p>
-                    <h1 class="text-3xl font-semibold tracking-tight">
-                        {{ event.title }}
-                    </h1>
                     <p
                         class="line-clamp-3 text-sm leading-6 text-muted-foreground"
                     >
                         {{ event.description }}
                     </p>
                     <div class="flex flex-wrap gap-2 pt-2">
-                        <Badge variant="secondary" class="capitalize">
+                        <StatusBadge :tone="statusTone(event.mode)">
                             {{ event.mode }}
-                        </Badge>
-                        <Badge v-if="event.is_registered">Joined</Badge>
-                        <Badge v-else-if="event.is_full" variant="destructive">
+                        </StatusBadge>
+                        <StatusBadge v-if="event.is_registered" tone="success">
+                            Joined
+                        </StatusBadge>
+                        <StatusBadge v-else-if="event.is_full" tone="danger">
                             Full
-                        </Badge>
+                        </StatusBadge>
                     </div>
                 </div>
 
@@ -245,87 +249,59 @@ const seatsLabel = () => {
                         Only alumni can attend this event.
                     </p>
                 </div>
-            </aside>
+            </SectionCard>
         </section>
 
-        <section>
-            <article class="space-y-6">
-                <div class="space-y-3 rounded-lg border bg-card p-5">
-                    <h2 class="text-lg font-semibold">About this event</h2>
-                    <p class="leading-7 text-muted-foreground">
-                        {{ event.description }}
-                    </p>
-                </div>
+        <section class="flex flex-col gap-6">
+            <SectionCard title="About this event">
+                <p class="leading-7 text-muted-foreground">
+                    {{ event.description }}
+                </p>
+            </SectionCard>
 
-                <div class="grid gap-4 md:grid-cols-2">
-                    <div class="rounded-lg border bg-card p-5">
-                        <div class="mb-3 flex items-center gap-2">
-                            <CalendarDays class="size-4 text-primary" />
-                            <h2 class="font-semibold">Schedule</h2>
-                        </div>
-                        <div class="space-y-2 text-sm">
-                            <p>
-                                <span class="font-medium">Starts:</span>
-                                {{ formatDateTime(event.starts_at) }}
-                            </p>
-                            <p>
-                                <span class="font-medium">Ends:</span>
-                                {{ formatDateTime(event.ends_at) }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="rounded-lg border bg-card p-5">
-                        <div class="mb-3 flex items-center gap-2">
-                            <component
-                                :is="
-                                    event.mode === 'offline' ? MapPin : Monitor
-                                "
-                                class="size-4 text-primary"
-                            />
-                            <h2 class="font-semibold">
-                                {{
-                                    event.mode === 'offline'
-                                        ? 'Location'
-                                        : 'Online access'
-                                }}
-                            </h2>
-                        </div>
-                        <p class="text-sm text-muted-foreground">
-                            {{
-                                event.mode === 'offline'
-                                    ? event.location || '-'
-                                    : event.meeting_url ||
-                                      'Register to access the online link.'
-                            }}
+            <div class="grid gap-6 md:grid-cols-2">
+                <SectionCard title="Schedule">
+                    <div class="space-y-2 text-sm">
+                        <p>
+                            <span class="font-medium">Starts:</span>
+                            {{ formatDateTime(event.starts_at) }}
+                        </p>
+                        <p>
+                            <span class="font-medium">Ends:</span>
+                            {{ formatDateTime(event.ends_at) }}
                         </p>
                     </div>
-                </div>
+                </SectionCard>
 
-                <div
-                    v-if="event.mode === 'offline' && event.location"
-                    class="space-y-3 rounded-lg border bg-card p-5"
+                <SectionCard
+                    :title="
+                        event.mode === 'offline' ? 'Location' : 'Online access'
+                    "
                 >
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="font-semibold">Map</h2>
-                        <a
-                            :href="mapLink()"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 text-sm font-medium text-primary"
-                        >
-                            Open in Google Maps
-                            <ExternalLink class="size-4" />
-                        </a>
-                    </div>
-                    <iframe
-                        :src="mapEmbedLink()"
-                        class="h-80 w-full rounded-md border"
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"
-                    ></iframe>
-                </div>
-            </article>
+                    <p class="text-sm text-muted-foreground">
+                        {{
+                            event.mode === 'offline'
+                                ? event.location || '-'
+                                : event.meeting_url ||
+                                  'Register to access the online link.'
+                        }}
+                    </p>
+                </SectionCard>
+            </div>
+
+            <SectionCard
+                v-if="event.mode === 'offline' && event.location"
+                title="Map"
+                :link-href="mapLink()"
+                link-label="Open in Google Maps"
+            >
+                <iframe
+                    :src="mapEmbedLink()"
+                    class="h-80 w-full rounded-md border"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+            </SectionCard>
         </section>
     </div>
 </template>

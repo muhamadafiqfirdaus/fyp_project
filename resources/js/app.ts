@@ -1,3 +1,4 @@
+import '@fontsource-variable/instrument-sans';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -21,7 +22,7 @@ createInertiaApp({
         }
     },
     progress: {
-        color: '#2563eb',
+        color: '#1e3a8a',
     },
 });
 

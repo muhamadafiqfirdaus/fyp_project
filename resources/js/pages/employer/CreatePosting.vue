@@ -6,14 +6,13 @@ import {
     Check,
     CircleDollarSign,
     ExternalLink,
-    FileText,
     GraduationCap,
     MapPin,
     Send,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import { PageHeader } from '@/components/patterns';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -147,16 +146,18 @@ defineOptions({
 <template>
     <Head :title="pageTitle" />
 
-    <div class="space-y-6 p-4">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <Heading :title="pageTitle" :description="pageDescription" />
-            <Button variant="secondary" as-child>
-                <Link :href="index_url">
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader :title="pageTitle" :subtitle="pageDescription">
+            <template #actions>
+                <Link
+                    :href="index_url"
+                    class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary"
+                >
                     <ArrowLeft class="size-4" />
                     Back to postings
                 </Link>
-            </Button>
-        </div>
+            </template>
+        </PageHeader>
 
         <section class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
             <form
@@ -323,7 +324,7 @@ defineOptions({
                     </div>
                     <div class="mt-4 space-y-4">
                         <div>
-                            <h3 class="text-lg leading-snug font-semibold">
+                            <h3 class="text-lg font-semibold leading-snug">
                                 {{ createPreviewTitle }}
                             </h3>
                             <div
@@ -360,10 +361,7 @@ defineOptions({
                 </div>
 
                 <div class="rounded-lg border bg-card p-4">
-                    <div class="flex items-center gap-2">
-                        <FileText class="size-4 text-muted-foreground" />
-                        <p class="text-sm font-medium">Posting checklist</p>
-                    </div>
+                    <p class="text-sm font-medium">Posting checklist</p>
                     <div class="mt-3 grid gap-2">
                         <div
                             v-for="item in createReadinessItems"

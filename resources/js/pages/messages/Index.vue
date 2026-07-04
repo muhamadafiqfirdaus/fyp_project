@@ -13,6 +13,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import { EmptyState, PageHeader } from '@/components/patterns';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
@@ -270,12 +271,10 @@ defineOptions({
     <div
         class="fixed inset-x-0 top-16 bottom-16 z-10 mx-auto flex w-full max-w-7xl flex-col gap-5 overflow-hidden bg-background p-4 md:p-6"
     >
-        <div class="shrink-0">
-            <h1 class="text-2xl font-semibold tracking-tight">Messages</h1>
-            <p class="mt-1 text-sm text-muted-foreground">
-                Direct conversations from alumni profiles and job postings.
-            </p>
-        </div>
+        <PageHeader
+            title="Messages"
+            subtitle="Direct conversations from alumni profiles and job postings."
+        />
 
         <section
             class="grid min-h-0 flex-1 overflow-hidden rounded-lg border bg-card shadow-sm lg:grid-cols-[340px_minmax(0,1fr)]"
@@ -341,16 +340,12 @@ defineOptions({
                         </p>
                     </Link>
 
-                    <div
+                    <EmptyState
                         v-if="conversations.length === 0"
-                        class="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed bg-card p-6 text-center"
-                    >
-                        <Inbox class="mb-3 size-8 text-primary" />
-                        <p class="text-sm font-medium">No messages yet</p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            Start from an alumni profile or job posting.
-                        </p>
-                    </div>
+                        :icon="Inbox"
+                        message="No messages yet. Start from an alumni profile or job posting."
+                        class="min-h-64"
+                    />
                 </div>
             </aside>
 
