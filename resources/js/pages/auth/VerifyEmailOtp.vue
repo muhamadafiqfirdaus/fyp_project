@@ -33,6 +33,10 @@ const resend = () => {
     );
 };
 
+const logout = () => {
+    router.post('/logout');
+};
+
 defineOptions({
     layout: {
         title: 'Verify your email',
@@ -117,6 +121,15 @@ defineOptions({
             <p class="text-center text-xs text-muted-foreground">
                 The code expires after 10 minutes.
             </p>
+            <div class="text-center">
+                <button
+                    type="button"
+                    class="text-xs text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline"
+                    @click="logout"
+                >
+                    Use a different account
+                </button>
+            </div>
         </div>
     </div>
 </template>

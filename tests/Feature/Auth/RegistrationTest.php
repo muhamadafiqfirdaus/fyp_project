@@ -21,6 +21,7 @@ test('registration screen can be rendered', function () {
 
 test('new users can register', function () {
     Notification::fake();
+    Storage::fake('local');
 
     $response = $this->post(route('register.store'), [
         'first_name' => 'Test',
@@ -29,6 +30,7 @@ test('new users can register', function () {
         'role' => UserRole::Alumni->value,
         'graduation_year' => '2024',
         'national_id' => '901231-10-1234',
+        'support_document' => UploadedFile::fake()->create('alumni-proof.pdf', 200, 'application/pdf'),
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
@@ -50,8 +52,26 @@ test('new users can register', function () {
     expect($user?->national_id)->toBe('901231-10-1234');
     expect($user?->passport_number)->toBeNull();
     expect($user?->name)->toBe('Test User');
+    expect($user?->support_document_path)->not->toBeNull();
+    Storage::disk('local')->assertExists($user?->support_document_path);
 
     Notification::assertSentTo($user, EmailVerificationOtp::class);
+});
+
+test('alumni registration requires a support document', function () {
+    $response = $this->from(route('register'))->post(route('register.store'), [
+        'first_name' => 'Alumni',
+        'last_name' => 'NoDocument',
+        'email' => 'alumni-no-doc@example.com',
+        'role' => UserRole::Alumni->value,
+        'graduation_year' => '2022',
+        'national_id' => '901231-10-4321',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertRedirect(route('register'));
+    $response->assertSessionHasErrors('support_document');
 });
 
 test('alumni registration requires graduation year', function () {
