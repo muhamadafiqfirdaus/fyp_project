@@ -166,14 +166,14 @@ const startMessage = () => {
         <div class="mt-auto flex items-center gap-3 pt-1">
             <Button
                 type="button"
-                class="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                variant="outline"
+                class="h-10 flex-1"
                 @click="emit('preview', alumni)"
             >
                 View profile
             </Button>
             <Button
                 type="button"
-                variant="secondary"
                 class="h-10 flex-1 gap-2"
                 @click="startMessage"
             >

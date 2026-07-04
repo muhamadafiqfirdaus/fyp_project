@@ -75,7 +75,7 @@ const seatsLabel = (event: EventItem) => {
             <article
                 v-for="event in events"
                 :key="event.id"
-                class="interactive-card group overflow-hidden rounded-lg border"
+                class="interactive-card group flex flex-col overflow-hidden rounded-lg border"
             >
                 <div class="h-36 bg-muted">
                     <img
@@ -93,7 +93,7 @@ const seatsLabel = (event: EventItem) => {
                     </div>
                 </div>
 
-                <div class="space-y-4 p-4">
+                <div class="flex flex-1 flex-col space-y-4 p-4">
                     <div class="flex flex-wrap gap-2">
                         <StatusBadge :tone="statusTone(event.mode)">
                             {{ event.mode }}
@@ -144,7 +144,7 @@ const seatsLabel = (event: EventItem) => {
 
                     <Link
                         :href="event.show_url"
-                        class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                        class="mt-auto inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                         View details
                     </Link>
