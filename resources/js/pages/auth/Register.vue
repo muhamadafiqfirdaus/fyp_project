@@ -89,7 +89,11 @@ defineOptions({
 
     <Form
         v-bind="store.form()"
-        :reset-on-success="['password', 'password_confirmation']"
+        :reset-on-success="[
+            'password',
+            'password_confirmation',
+            'support_document',
+        ]"
         v-slot="{ errors, processing }"
         class="space-y-6"
     >
@@ -303,6 +307,28 @@ defineOptions({
             >
                 Alumni must provide either National ID or Passport number.
             </p>
+
+            <div v-if="selectedRole === 'alumni'" class="grid gap-2">
+                <Label
+                    for="support_document"
+                    class="text-sm font-semibold text-foreground"
+                >
+                    Verification document
+                </Label>
+                <Input
+                    id="support_document"
+                    type="file"
+                    :required="selectedRole === 'alumni'"
+                    name="support_document"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    class="h-13 rounded-lg border-input bg-background px-3 py-3 text-base text-foreground file:mr-4 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-secondary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                />
+                <p class="text-xs font-medium text-muted-foreground">
+                    Upload a graduation or identity document so admin can verify
+                    your alumni status (PDF/JPG/PNG, max 5MB).
+                </p>
+                <InputError :message="errors.support_document" />
+            </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="grid gap-2">
