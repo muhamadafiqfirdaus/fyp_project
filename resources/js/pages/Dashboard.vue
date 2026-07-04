@@ -548,7 +548,7 @@ defineOptions({
                             class="flex items-start gap-3 border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <CalendarDays
-                                class="mt-0.5 size-4 shrink-0 text-primary"
+                                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
                             />
                             <span class="min-w-0 text-sm">
                                 <span class="line-clamp-1 font-medium">
@@ -734,7 +734,7 @@ defineOptions({
                         :href="studentDashboard.mentorship.latest.href"
                         class="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm"
                     >
-                        <MessageCircle class="mt-0.5 size-4 text-primary" />
+                        <MessageCircle class="mt-0.5 size-4 text-muted-foreground" />
                         <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
@@ -844,7 +844,7 @@ defineOptions({
                             class="flex items-start gap-3 border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <CalendarDays
-                                class="mt-0.5 size-4 shrink-0 text-primary"
+                                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
                             />
                             <span class="min-w-0 text-sm">
                                 <span class="line-clamp-1 font-medium">
@@ -1116,38 +1116,48 @@ defineOptions({
                     href="/postings"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <BriefcaseBusiness class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Jobs & internships</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <BriefcaseBusiness class="size-5" />
+                    </div>
+                    <p class="font-medium">Jobs & internships</p>
                 </Link>
                 <Link
                     href="/events"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <CalendarDays class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Events</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <CalendarDays class="size-5" />
+                    </div>
+                    <p class="font-medium">Events</p>
                 </Link>
                 <Link
                     href="/mentorship"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <MessageCircle class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Mentorship</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <MessageCircle class="size-5" />
+                    </div>
+                    <p class="font-medium">Mentorship</p>
                 </Link>
                 <Link
                     v-if="user.role === 'admin'"
                     href="/admin/dashboard"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <Award class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Admin analytics</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <Award class="size-5" />
+                    </div>
+                    <p class="font-medium">Admin analytics</p>
                 </Link>
                 <Link
                     v-if="user.role === 'employer'"
                     href="/employer/postings"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <Clock3 class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Employer postings</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <Clock3 class="size-5" />
+                    </div>
+                    <p class="font-medium">Employer postings</p>
                 </Link>
             </section>
         </template>

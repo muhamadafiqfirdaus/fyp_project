@@ -199,7 +199,7 @@ defineOptions({
                         <p
                             class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                         >
-                            <Wallet class="size-3.5 text-primary" />
+                            <Wallet class="size-3.5 text-muted-foreground" />
                             Salary range
                         </p>
                         <p class="font-medium text-foreground">
@@ -221,7 +221,7 @@ defineOptions({
                         <p
                             class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                         >
-                            <MapPin class="size-3.5 text-primary" />
+                            <MapPin class="size-3.5 text-muted-foreground" />
                             Location
                         </p>
                         <p class="font-medium text-foreground">
@@ -235,7 +235,7 @@ defineOptions({
                         <p
                             class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                         >
-                            <MapPin class="size-3.5 text-primary" />
+                            <MapPin class="size-3.5 text-muted-foreground" />
                             Location
                         </p>
                         <p class="font-medium text-foreground">
@@ -250,7 +250,7 @@ defineOptions({
                             class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                         >
                             <BriefcaseBusiness
-                                class="size-3.5 text-primary"
+                                class="size-3.5 text-muted-foreground"
                             />
                             Job type
                         </p>
@@ -263,7 +263,7 @@ defineOptions({
                             class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                         >
                             <CalendarDays
-                                class="size-3.5 text-primary"
+                                class="size-3.5 text-muted-foreground"
                             />
                             Posted
                         </p>

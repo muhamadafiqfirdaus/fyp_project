@@ -159,7 +159,7 @@ const seatsLabel = () => {
                     class="mt-5 grid gap-4 border-y border-border py-5 text-sm"
                 >
                     <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <CalendarDays class="mt-0.5 size-4 text-primary" />
+                        <CalendarDays class="mt-0.5 size-4 text-muted-foreground" />
                         <div>
                             <p class="font-medium">Date & time</p>
                             <p class="text-muted-foreground">
@@ -171,7 +171,7 @@ const seatsLabel = () => {
                         v-if="event.mode === 'offline'"
                         class="grid grid-cols-[1rem_1fr] items-start gap-3"
                     >
-                        <MapPin class="mt-0.5 size-4 text-primary" />
+                        <MapPin class="mt-0.5 size-4 text-muted-foreground" />
                         <div>
                             <p class="font-medium">Location</p>
                             <p class="text-muted-foreground">
@@ -180,7 +180,7 @@ const seatsLabel = () => {
                         </div>
                     </div>
                     <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <Monitor class="mt-0.5 size-4 text-primary" />
+                        <Monitor class="mt-0.5 size-4 text-muted-foreground" />
                         <div>
                             <p class="font-medium">Event type</p>
                             <p class="text-muted-foreground capitalize">
@@ -189,7 +189,7 @@ const seatsLabel = () => {
                         </div>
                     </div>
                     <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <Ticket class="mt-0.5 size-4 text-primary" />
+                        <Ticket class="mt-0.5 size-4 text-muted-foreground" />
                         <div>
                             <p class="font-medium">Availability</p>
                             <p class="text-muted-foreground">
@@ -198,7 +198,7 @@ const seatsLabel = () => {
                         </div>
                     </div>
                     <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <Users class="mt-0.5 size-4 text-primary" />
+                        <Users class="mt-0.5 size-4 text-muted-foreground" />
                         <div>
                             <p class="font-medium">Attendees</p>
                             <p class="text-muted-foreground">

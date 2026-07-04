@@ -709,7 +709,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                             >
                                 <span class="flex items-center gap-2">
                                     <CalendarDays
-                                        class="size-4 text-primary"
+                                        class="size-4 text-muted-foreground"
                                     />
                                     {{ formatDateTime(event.starts_at) }}
                                 </span>
@@ -720,14 +720,14 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                                 ? MapPin
                                                 : Monitor
                                         "
-                                        class="size-4 shrink-0 text-primary"
+                                        class="size-4 shrink-0 text-muted-foreground"
                                     />
                                     <span class="truncate">
                                         {{ eventPlaceLabel(event) }}
                                     </span>
                                 </span>
                                 <span class="flex items-center gap-2">
-                                    <Users class="size-4 text-primary" />
+                                    <Users class="size-4 text-muted-foreground" />
                                     {{ capacityLabel(event) }}
                                 </span>
                             </div>

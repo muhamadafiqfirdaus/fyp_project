@@ -95,7 +95,7 @@ const canRequestMentorship = computed(
                         <p
                             class="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground"
                         >
-                            <MapPin class="size-4 text-primary" />
+                            <MapPin class="size-4 text-muted-foreground" />
                             {{ alumni.location || 'Location not added' }}
                         </p>
                     </div>

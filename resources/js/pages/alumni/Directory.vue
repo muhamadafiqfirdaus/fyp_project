@@ -297,7 +297,7 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
-                                    <Building2 class="size-4 text-primary" />
+                                    <Building2 class="size-4 text-muted-foreground" />
                                     Company
                                 </p>
                                 <p class="font-medium">
@@ -308,7 +308,7 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
-                                    <Factory class="size-4 text-primary" />
+                                    <Factory class="size-4 text-muted-foreground" />
                                     Industry
                                 </p>
                                 <p class="font-medium">
@@ -320,7 +320,7 @@ defineOptions({
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
                                     <GraduationCap
-                                        class="size-4 text-primary"
+                                        class="size-4 text-muted-foreground"
                                     />
                                     Faculty / Year
                                 </p>
@@ -334,7 +334,7 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
-                                    <MapPin class="size-4 text-primary" />
+                                    <MapPin class="size-4 text-muted-foreground" />
                                     Location
                                 </p>
                                 <p class="font-medium">
