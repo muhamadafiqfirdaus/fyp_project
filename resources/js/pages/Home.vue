@@ -27,8 +27,8 @@ const audiences = [
     {
         title: 'Students',
         icon: GraduationCap,
-        accent: 'bg-[#dce1ff] text-[#264191]',
-        checkColor: 'text-[#00236f]',
+        accent: 'bg-primary/10 text-primary',
+        checkColor: 'text-primary',
         benefits: [
             'Access exclusive job & internship boards.',
             'Connect with alumni mentors in your field.',
@@ -38,8 +38,8 @@ const audiences = [
     {
         title: 'Alumni',
         icon: Users,
-        accent: 'bg-[#dbe1ff] text-[#003ea8]',
-        checkColor: 'text-[#0051d5]',
+        accent: 'bg-primary/10 text-primary',
+        checkColor: 'text-primary',
         benefits: [
             'Expand your professional network globally.',
             'Give back by mentoring current students.',
@@ -49,8 +49,8 @@ const audiences = [
     {
         title: 'Employers',
         icon: Building2,
-        accent: 'bg-[#e3e1e9] text-[#444651]',
-        checkColor: 'text-[#757682]',
+        accent: 'bg-secondary text-secondary-foreground',
+        checkColor: 'text-muted-foreground',
         benefits: [
             'Recruit top-tier university talent directly.',
             'Post job listings and track applications.',
@@ -98,17 +98,17 @@ const footerLinks = [
     <Head title="MMU Connect" />
 
     <div
-        class="flex min-h-screen flex-col bg-[#faf8ff] font-sans text-[#1a1b21] selection:bg-[#dce1ff] selection:text-[#00164e]"
+        class="flex min-h-screen flex-col bg-background font-sans text-foreground"
     >
         <header
-            class="sticky top-0 z-50 w-full border-b border-[#e3e1e9] bg-white shadow-sm"
+            class="sticky top-0 z-50 w-full border-b border-border bg-card shadow-sm"
         >
             <div
                 class="flex w-full items-center justify-between gap-6 px-6 py-3 md:px-10 xl:px-16"
             >
                 <Link
                     href="/"
-                    class="flex items-center text-2xl font-bold text-[#00236f]"
+                    class="flex items-center text-2xl font-bold text-primary"
                     aria-label="MMU Connect home"
                 >
                     MMU Connect
@@ -118,7 +118,7 @@ const footerLinks = [
                     <template v-if="$page.props.auth.user">
                         <Link
                             :href="dashboard()"
-                            class="rounded-lg bg-[#00236f] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#264191] active:scale-95"
+                            class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 active:scale-95"
                         >
                             Dashboard
                         </Link>
@@ -126,14 +126,14 @@ const footerLinks = [
                     <template v-else>
                         <Link
                             :href="login()"
-                            class="text-sm font-medium text-[#00236f] transition hover:underline"
+                            class="text-sm font-medium text-primary transition hover:underline"
                         >
                             Login
                         </Link>
                         <Link
                             v-if="canRegister"
                             :href="register()"
-                            class="rounded-lg bg-[#00236f] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#264191] active:scale-95"
+                            class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 active:scale-95"
                         >
                             Register
                         </Link>
@@ -148,11 +148,11 @@ const footerLinks = [
             >
                 <div class="space-y-6">
                     <h1
-                        class="max-w-xl text-4xl leading-[1.2] font-bold tracking-tight text-[#1a1b21]"
+                        class="max-w-xl text-4xl leading-[1.2] font-bold tracking-tight text-foreground"
                     >
                         Connecting Students, Alumni, and Employers.
                     </h1>
-                    <p class="max-w-xl text-lg leading-7 text-[#444651]">
+                    <p class="max-w-xl text-lg leading-7 text-muted-foreground">
                         A dedicated platform for mentorship, career
                         opportunities, and global networking within the
                         university ecosystem.
@@ -161,14 +161,14 @@ const footerLinks = [
                     <div class="flex flex-wrap gap-4 pt-2">
                         <Link
                             :href="canRegister ? register() : login()"
-                            class="inline-flex items-center gap-2 rounded-lg bg-[#00236f] px-8 py-4 text-sm font-medium text-white shadow-sm transition hover:bg-[#264191] active:scale-95"
+                            class="inline-flex items-center gap-2 rounded-lg bg-primary px-8 py-4 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 active:scale-95"
                         >
                             Join the Community
                             <ArrowRight class="size-4" />
                         </Link>
                         <a
                             href="#audiences"
-                            class="inline-flex items-center rounded-lg border border-[#c5c5d3] bg-[#faf8ff] px-8 py-4 text-sm font-medium text-[#1a1b21] transition hover:bg-[#f4f3fa] active:scale-95"
+                            class="inline-flex items-center rounded-lg border border-border bg-background px-8 py-4 text-sm font-medium text-foreground transition hover:bg-secondary active:scale-95"
                         >
                             Learn More
                         </a>
@@ -176,7 +176,7 @@ const footerLinks = [
                 </div>
 
                 <div
-                    class="relative hidden h-[400px] overflow-hidden rounded-xl border border-[#c5c5d3] bg-white lg:block"
+                    class="relative hidden h-[400px] overflow-hidden rounded-xl border border-border bg-card lg:block"
                 >
                     <img
                         src="/images/home-photo.jpg"
@@ -186,7 +186,7 @@ const footerLinks = [
                 </div>
             </section>
 
-            <div class="mx-auto my-8 h-px max-w-7xl bg-[#e3e1e9]"></div>
+            <div class="mx-auto my-8 h-px max-w-7xl bg-border"></div>
 
             <section
                 id="audiences"
@@ -196,11 +196,11 @@ const footerLinks = [
                 <div class="mb-8 text-center">
                     <h2
                         id="audience-heading"
-                        class="text-3xl leading-9 font-semibold text-[#1a1b21]"
+                        class="text-3xl leading-9 font-semibold text-foreground"
                     >
                         Who is MMU Connect For?
                     </h2>
-                    <p class="mx-auto mt-2 max-w-2xl text-base text-[#444651]">
+                    <p class="mx-auto mt-2 max-w-2xl text-base text-muted-foreground">
                         Tailored resources and networks for every member of our
                         university community.
                     </p>
@@ -210,7 +210,7 @@ const footerLinks = [
                     <article
                         v-for="audience in audiences"
                         :key="audience.title"
-                        class="rounded-lg border border-[#c5c5d3] bg-white p-6 transition hover:shadow-sm"
+                        class="rounded-lg border border-border bg-card p-6 transition hover:shadow-sm"
                     >
                         <div
                             class="mb-4 flex size-12 items-center justify-center rounded-lg"
@@ -219,11 +219,11 @@ const footerLinks = [
                             <component :is="audience.icon" class="size-7" />
                         </div>
                         <h3
-                            class="mb-4 text-2xl leading-8 font-semibold text-[#1a1b21]"
+                            class="mb-4 text-2xl leading-8 font-semibold text-foreground"
                         >
                             {{ audience.title }}
                         </h3>
-                        <ul class="space-y-2 text-sm leading-5 text-[#444651]">
+                        <ul class="space-y-2 text-sm leading-5 text-muted-foreground">
                             <li
                                 v-for="benefit in audience.benefits"
                                 :key="benefit"
@@ -241,18 +241,18 @@ const footerLinks = [
             </section>
 
             <section
-                class="border-y border-[#c5c5d3] bg-[#f4f3fa] py-12"
+                class="border-y border-border bg-secondary py-12"
                 aria-labelledby="features-heading"
             >
                 <div class="mx-auto max-w-7xl px-6">
                     <div class="mb-8">
                         <h2
                             id="features-heading"
-                            class="text-3xl leading-9 font-semibold text-[#1a1b21]"
+                            class="text-3xl leading-9 font-semibold text-foreground"
                         >
                             Platform Features
                         </h2>
-                        <p class="mt-1 text-base text-[#444651]">
+                        <p class="mt-1 text-base text-muted-foreground">
                             Streamlined tools to build your network and advance
                             your career.
                         </p>
@@ -268,15 +268,15 @@ const footerLinks = [
                         >
                             <component
                                 :is="feature.icon"
-                                class="mt-1 size-6 shrink-0 text-[#00236f]"
+                                class="mt-1 size-6 shrink-0 text-primary"
                             />
                             <div>
                                 <h3
-                                    class="mb-1 text-xl leading-7 font-semibold text-[#1a1b21]"
+                                    class="mb-1 text-xl leading-7 font-semibold text-foreground"
                                 >
                                     {{ feature.title }}
                                 </h3>
-                                <p class="text-sm leading-5 text-[#444651]">
+                                <p class="text-sm leading-5 text-muted-foreground">
                                     {{ feature.description }}
                                 </p>
                             </div>
@@ -288,27 +288,27 @@ const footerLinks = [
             <div class="h-12"></div>
         </main>
 
-        <footer class="mt-auto border-t border-[#e3e1e9] bg-[#f4f3fa] py-6">
+        <footer class="mt-auto border-t border-border bg-secondary py-6">
             <div
                 class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 md:flex-row"
             >
                 <div class="flex flex-col items-center gap-1 md:items-start">
-                    <span class="text-sm font-bold text-[#00236f]">
+                    <span class="text-sm font-bold text-primary">
                         MMU Connect
                     </span>
-                    <p class="text-sm text-[#444651]">
+                    <p class="text-sm text-muted-foreground">
                         © 2026 MMU Connect. All rights reserved.
                     </p>
                 </div>
                 <nav
-                    class="flex flex-wrap justify-center gap-4 text-sm text-[#444651]"
+                    class="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground"
                     aria-label="Footer navigation"
                 >
                     <a
                         v-for="link in footerLinks"
                         :key="link"
                         href="#"
-                        class="opacity-80 transition hover:text-[#0051d5] hover:underline hover:opacity-100"
+                        class="opacity-80 transition hover:text-primary hover:underline hover:opacity-100"
                     >
                         {{ link }}
                     </a>

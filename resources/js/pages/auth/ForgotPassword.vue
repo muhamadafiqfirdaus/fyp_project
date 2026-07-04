@@ -26,7 +26,7 @@ defineProps<{
 
     <div
         v-if="status"
-        class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700"
+        class="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm font-semibold text-success"
     >
         {{ status }}
     </div>
@@ -38,7 +38,7 @@ defineProps<{
             class="space-y-6"
         >
             <div class="grid gap-2">
-                <Label for="email" class="text-sm font-semibold text-[#1a1b21]">
+                <Label for="email" class="text-sm font-semibold text-foreground">
                     Email address
                 </Label>
                 <Input
@@ -48,13 +48,13 @@ defineProps<{
                     autocomplete="off"
                     autofocus
                     placeholder="email@example.com"
-                    class="h-14 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                    class="h-14 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <Button
-                class="h-14 w-full rounded-lg bg-[#00236f] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e3a8a]"
+                class="h-14 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
                 :disabled="processing"
                 data-test="email-password-reset-link-button"
             >
@@ -63,11 +63,11 @@ defineProps<{
             </Button>
         </Form>
 
-        <div class="space-x-1 text-center text-sm text-[#444651]">
+        <div class="space-x-1 text-center text-sm text-muted-foreground">
             <span>Or, return to</span>
             <Link
                 :href="login()"
-                class="font-semibold text-[#00164e] underline-offset-4 transition hover:text-[#00236f] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00236f]"
+                class="font-semibold text-primary underline-offset-4 transition hover:text-primary/80 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
                 log in
             </Link>

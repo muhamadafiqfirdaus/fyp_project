@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
+import {
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -48,12 +53,6 @@ defineOptions({
     },
 });
 
-const badgeVariantByStatus = {
-    pending: 'secondary',
-    active: 'default',
-    suspended: 'destructive',
-} as const;
-
 const selectedUser = ref<UserApproval | null>(null);
 const isReviewOpen = ref(false);
 
@@ -66,163 +65,164 @@ const openReview = (user: UserApproval) => {
 <template>
     <Head title="User approvals" />
 
-    <div class="space-y-6 p-4">
-        <Heading
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader
+            eyebrow="Admin"
             title="User approvals"
-            description="Approve, suspend, or keep accounts pending."
+            subtitle="Approve, suspend, or keep accounts pending."
         />
 
-        <div class="overflow-hidden rounded-lg border">
-            <table class="w-full text-sm">
-                <thead class="bg-muted/50 text-left">
-                    <tr>
-                        <th class="px-4 py-3 font-medium">User</th>
-                        <th class="px-4 py-3 font-medium">Role</th>
-                        <th class="px-4 py-3 font-medium">Status</th>
-                        <th class="px-4 py-3 font-medium">Registered</th>
-                        <th class="px-4 py-3 font-medium">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="user in users"
-                        :key="user.id"
-                        class="interactive-row border-t align-top"
-                    >
-                        <td class="px-4 py-3">
-                            <p class="font-medium">{{ user.name }}</p>
-                            <p class="text-muted-foreground">
-                                {{ user.email }}
-                            </p>
-                        </td>
-                        <td class="px-4 py-3 capitalize">{{ user.role }}</td>
-                        <td class="px-4 py-3">
-                            <Badge :variant="badgeVariantByStatus[user.status]">
-                                {{ user.status }}
-                            </Badge>
-                        </td>
-                        <td class="px-4 py-3 text-muted-foreground">
-                            {{ user.created_at ?? '-' }}
-                        </td>
-                        <td class="px-4 py-3">
-                            <div class="flex flex-wrap items-start gap-2">
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    @click="openReview(user)"
-                                >
-                                    Review
-                                </Button>
-
-                                <Form
-                                    :action="user.update_url"
-                                    method="post"
-                                    v-slot="{ processing, errors }"
-                                >
-                                    <input
-                                        type="hidden"
-                                        name="_method"
-                                        value="PATCH"
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="status"
-                                        value="active"
-                                    />
-                                    <Button
-                                        type="submit"
-                                        size="sm"
-                                        :disabled="
-                                            processing ||
-                                            user.status === 'active'
-                                        "
-                                    >
-                                        Approve
-                                    </Button>
-                                    <InputError
-                                        :message="errors.status"
-                                        class="mt-1"
-                                    />
-                                </Form>
-
-                                <Form
-                                    :action="user.update_url"
-                                    method="post"
-                                    v-slot="{ processing, errors }"
-                                >
-                                    <input
-                                        type="hidden"
-                                        name="_method"
-                                        value="PATCH"
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="status"
-                                        value="suspended"
-                                    />
-                                    <Button
-                                        type="submit"
-                                        size="sm"
-                                        variant="destructive"
-                                        :disabled="
-                                            processing ||
-                                            user.status === 'suspended'
-                                        "
-                                    >
-                                        Suspend
-                                    </Button>
-                                    <InputError
-                                        :message="errors.status"
-                                        class="mt-1"
-                                    />
-                                </Form>
-
-                                <Form
-                                    :action="user.update_url"
-                                    method="post"
-                                    v-slot="{ processing, errors }"
-                                >
-                                    <input
-                                        type="hidden"
-                                        name="_method"
-                                        value="PATCH"
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="status"
-                                        value="pending"
-                                    />
-                                    <Button
-                                        type="submit"
-                                        size="sm"
-                                        variant="secondary"
-                                        :disabled="
-                                            processing ||
-                                            user.status === 'pending'
-                                        "
-                                    >
-                                        Set pending
-                                    </Button>
-                                    <InputError
-                                        :message="errors.status"
-                                        class="mt-1"
-                                    />
-                                </Form>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr v-if="users.length === 0" class="border-t">
-                        <td
-                            colspan="5"
-                            class="px-4 py-6 text-center text-muted-foreground"
+        <SectionCard title="Registered users">
+            <div v-if="users.length > 0" class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left">
+                        <tr>
+                            <th class="px-4 py-3 font-medium">User</th>
+                            <th class="px-4 py-3 font-medium">Role</th>
+                            <th class="px-4 py-3 font-medium">Status</th>
+                            <th class="px-4 py-3 font-medium">Registered</th>
+                            <th class="px-4 py-3 font-medium">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="user in users"
+                            :key="user.id"
+                            class="border-t align-top"
                         >
-                            No users available for moderation.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                            <td class="px-4 py-3">
+                                <p class="font-medium">{{ user.name }}</p>
+                                <p class="text-muted-foreground">
+                                    {{ user.email }}
+                                </p>
+                            </td>
+                            <td class="px-4 py-3 capitalize">
+                                {{ user.role }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <StatusBadge :tone="statusTone(user.status)">
+                                    {{ user.status }}
+                                </StatusBadge>
+                            </td>
+                            <td class="px-4 py-3 text-muted-foreground">
+                                {{ user.created_at ?? '-' }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-wrap items-start gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        @click="openReview(user)"
+                                    >
+                                        Review
+                                    </Button>
+
+                                    <Form
+                                        :action="user.update_url"
+                                        method="post"
+                                        v-slot="{ processing, errors }"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_method"
+                                            value="PATCH"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="status"
+                                            value="active"
+                                        />
+                                        <Button
+                                            type="submit"
+                                            size="sm"
+                                            :disabled="
+                                                processing ||
+                                                user.status === 'active'
+                                            "
+                                        >
+                                            Approve
+                                        </Button>
+                                        <InputError
+                                            :message="errors.status"
+                                            class="mt-1"
+                                        />
+                                    </Form>
+
+                                    <Form
+                                        :action="user.update_url"
+                                        method="post"
+                                        v-slot="{ processing, errors }"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_method"
+                                            value="PATCH"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="status"
+                                            value="suspended"
+                                        />
+                                        <Button
+                                            type="submit"
+                                            size="sm"
+                                            variant="destructive"
+                                            :disabled="
+                                                processing ||
+                                                user.status === 'suspended'
+                                            "
+                                        >
+                                            Suspend
+                                        </Button>
+                                        <InputError
+                                            :message="errors.status"
+                                            class="mt-1"
+                                        />
+                                    </Form>
+
+                                    <Form
+                                        :action="user.update_url"
+                                        method="post"
+                                        v-slot="{ processing, errors }"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_method"
+                                            value="PATCH"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="status"
+                                            value="pending"
+                                        />
+                                        <Button
+                                            type="submit"
+                                            size="sm"
+                                            variant="secondary"
+                                            :disabled="
+                                                processing ||
+                                                user.status === 'pending'
+                                            "
+                                        >
+                                            Set pending
+                                        </Button>
+                                        <InputError
+                                            :message="errors.status"
+                                            class="mt-1"
+                                        />
+                                    </Form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <EmptyState
+                v-else
+                message="No users available for moderation."
+            />
+        </SectionCard>
 
         <Dialog :open="isReviewOpen" @update:open="isReviewOpen = $event">
             <DialogContent class="sm:max-w-lg">

@@ -3,17 +3,23 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     Award,
     BriefcaseBusiness,
-    Building2,
     CalendarDays,
     CheckCircle2,
     Clock3,
-    ExternalLink,
     MapPin,
     MessageCircle,
     Plus,
     Search,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
+import {
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatCard,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import type { User } from '@/types/auth';
@@ -292,18 +298,6 @@ const profileCompletionMessage = computed(() => {
         : `${profile.required - profile.filled} required field still needs attention.`;
 });
 
-const priorityClass = (priority: ActionItem['priority']) => {
-    if (priority === 'high') {
-        return 'border-red-200 bg-red-50 text-red-900';
-    }
-
-    if (priority === 'medium') {
-        return 'border-amber-200 bg-amber-50 text-amber-900';
-    }
-
-    return 'border-border bg-card text-muted-foreground';
-};
-
 const formatDate = (value: string | null) => {
     if (!value) {
         return 'No date';
@@ -333,114 +327,82 @@ defineOptions({
 <template>
     <Head title="Dashboard" />
 
-    <div class="flex h-full flex-1 flex-col gap-5 overflow-x-auto p-5 md:p-6">
+    <div class="flex h-full flex-1 flex-col gap-6 overflow-x-auto p-6">
         <template v-if="isAlumniDashboard && alumniDashboard">
-            <section
-                class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
+            <PageHeader
+                eyebrow="Alumni dashboard"
+                :title="`Welcome back, ${user.name}`"
+                :subtitle="alumniHeadline || 'Alumni profile'"
             >
-                <div class="min-w-0">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Alumni dashboard
-                    </p>
-                    <h1
-                        class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
+                <template #actions>
+                    <Link
+                        :href="alumniDashboard.postings.create_href"
+                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                     >
-                        Welcome back, {{ user.name }}
-                    </h1>
-                    <p class="mt-2 text-sm text-muted-foreground">
-                        {{ alumniHeadline || 'Alumni profile' }}
-                    </p>
-                </div>
-            </section>
+                        <Plus class="size-4" />
+                        Post
+                    </Link>
+                </template>
+            </PageHeader>
 
-            <section class="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Next actions
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                Items that need alumni attention.
-                            </p>
-                        </div>
-                        <Link
-                            :href="alumniDashboard.postings.create_href"
-                            class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
-                        >
-                            <Plus class="size-4" />
-                            Post
-                        </Link>
-                    </div>
-
-                    <div class="mt-4 grid gap-3 md:grid-cols-2">
+            <section class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                <SectionCard
+                    title="Next actions"
+                    description="Items that need alumni attention."
+                >
+                    <div class="grid gap-3 md:grid-cols-2">
                         <Link
                             v-for="item in alumniDashboard.action_items"
                             :key="item.label"
                             :href="item.href"
-                            class="rounded-md border p-4 transition-colors hover:border-primary/50"
-                            :class="priorityClass(item.priority)"
+                            class="rounded-lg border border-border p-4 transition-colors hover:border-primary/50 hover:bg-secondary/40"
                         >
                             <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="font-medium">
+                                <div class="min-w-0">
+                                    <p class="font-medium text-foreground">
                                         {{ item.label }}
                                     </p>
-                                    <p class="mt-1 text-sm opacity-80">
+                                    <p
+                                        class="mt-1 text-sm text-muted-foreground"
+                                    >
                                         {{ item.description }}
                                     </p>
                                 </div>
-                                <ExternalLink class="mt-0.5 size-4 shrink-0" />
+                                <StatusBadge :tone="statusTone(item.priority)">
+                                    {{ item.priority }}
+                                </StatusBadge>
                             </div>
                         </Link>
 
-                        <div
+                        <EmptyState
                             v-if="alumniDashboard.action_items.length === 0"
-                            class="rounded-md border border-dashed p-4 text-sm text-muted-foreground md:col-span-2"
-                        >
-                            No urgent alumni actions.
-                        </div>
+                            message="No urgent alumni actions."
+                            class="md:col-span-2"
+                        />
                     </div>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">
-                            Engagement points
-                        </h2>
-                        <Link
-                            :href="
-                                engagement?.engagement_href ??
-                                '/alumni/engagement'
-                            "
-                            class="text-sm font-medium text-primary"
-                        >
-                            Open
-                        </Link>
-                    </div>
-                    <div class="mt-4 grid grid-cols-3 gap-3">
-                        <div>
-                            <p class="text-xs text-muted-foreground">Total</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ engagement?.total_points ?? 0 }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Month</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ engagement?.points_this_month ?? 0 }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Today</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ engagement?.points_today ?? 0 }}
-                            </p>
-                        </div>
+                <SectionCard
+                    title="Engagement points"
+                    :link-href="engagement?.engagement_href ?? '/alumni/engagement'"
+                >
+                    <div class="grid grid-cols-3 gap-3">
+                        <StatCard
+                            label="Total"
+                            :value="engagement?.total_points ?? 0"
+                        />
+                        <StatCard
+                            label="Month"
+                            :value="engagement?.points_this_month ?? 0"
+                        />
+                        <StatCard
+                            label="Today"
+                            :value="engagement?.points_today ?? 0"
+                        />
                     </div>
                     <div
                         v-if="engagement?.level"
-                        class="mt-5 border-t border-border/70 pt-4"
+                        class="mt-5 border-t border-border pt-4"
                     >
                         <div class="flex items-center justify-between gap-3">
                             <p class="text-sm font-medium">
@@ -474,7 +436,7 @@ defineOptions({
                         <div
                             v-for="item in engagement?.recent ?? []"
                             :key="`${item.description}-${item.awarded_on}-${item.points}`"
-                            class="flex items-center justify-between gap-3 border-t border-border/70 pt-2 text-sm"
+                            class="flex items-center justify-between gap-3 border-t border-border pt-2 text-sm"
                         >
                             <span class="text-muted-foreground">
                                 {{ item.description || 'Engagement points' }}
@@ -483,66 +445,40 @@ defineOptions({
                         </div>
                         <p
                             v-if="(engagement?.recent.length ?? 0) === 0"
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                            class="border-t border-border pt-3 text-sm text-muted-foreground"
                         >
                             No points earned yet.
                         </p>
                     </div>
-                </article>
+                </SectionCard>
             </section>
 
-            <section class="grid gap-4 xl:grid-cols-3">
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">Mentorship</h2>
-                        <Link
-                            href="/mentorship"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Open
-                        </Link>
-                    </div>
-                    <div class="mt-4 grid grid-cols-2 gap-3">
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Pending</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{
-                                    alumniDashboard.mentorship.pending_requests
-                                }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Active</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ alumniDashboard.mentorship.active }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Pending completion
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{
-                                    alumniDashboard.mentorship
-                                        .completion_pending
-                                }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Completed
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ alumniDashboard.mentorship.completed }}
-                            </p>
-                        </div>
+            <section class="grid gap-6 xl:grid-cols-3">
+                <SectionCard title="Mentorship" link-href="/mentorship">
+                    <div class="grid grid-cols-2 gap-3">
+                        <StatCard
+                            label="Pending"
+                            :value="alumniDashboard.mentorship.pending_requests"
+                        />
+                        <StatCard
+                            label="Active"
+                            :value="alumniDashboard.mentorship.active"
+                        />
+                        <StatCard
+                            label="Pending completion"
+                            :value="alumniDashboard.mentorship.completion_pending"
+                        />
+                        <StatCard
+                            label="Completed"
+                            :value="alumniDashboard.mentorship.completed"
+                        />
                     </div>
                     <Link
                         v-if="alumniDashboard.mentorship.latest"
                         :href="alumniDashboard.mentorship.latest.href"
-                        class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
+                        class="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm"
                     >
-                        <MessageCircle class="mt-0.5 size-4 text-primary" />
+                        <MessageCircle class="mt-0.5 size-4 text-muted-foreground" />
                         <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
@@ -558,32 +494,20 @@ defineOptions({
                             </span>
                         </div>
                     </Link>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Available jobs
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                {{ alumniDashboard.postings.approved }}
-                                approved opportunities.
-                            </p>
-                        </div>
-                        <Link
-                            :href="alumniDashboard.postings.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Manage
-                        </Link>
-                    </div>
-                    <div class="mt-4 space-y-3">
+                <SectionCard
+                    title="Available jobs"
+                    :description="`${alumniDashboard.postings.approved} approved opportunities.`"
+                    :link-href="alumniDashboard.postings.href"
+                    link-label="Manage"
+                >
+                    <div class="space-y-3">
                         <Link
                             v-for="posting in alumniDashboard.postings.latest"
                             :key="posting.id"
                             :href="posting.href"
-                            class="block border-t border-border/70 pt-3"
+                            class="block border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
@@ -599,39 +523,32 @@ defineOptions({
                                         </span>
                                     </p>
                                 </div>
-                                <BriefcaseBusiness
-                                    class="mt-0.5 size-4 shrink-0 text-primary"
-                                />
+                                <StatusBadge :tone="statusTone(posting.status)">
+                                    {{ posting.status }}
+                                </StatusBadge>
                             </div>
                         </Link>
-                        <p
+                        <EmptyState
                             v-if="alumniDashboard.postings.latest.length === 0"
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No available approved jobs right now.
-                        </p>
+                            message="No available approved jobs right now."
+                        />
                     </div>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">Events</h2>
-                        <Link
-                            :href="alumniDashboard.events.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Browse
-                        </Link>
-                    </div>
-                    <div class="mt-4 space-y-3">
+                <SectionCard
+                    title="Events"
+                    :link-href="alumniDashboard.events.href"
+                    link-label="Browse"
+                >
+                    <div class="space-y-3">
                         <Link
                             v-for="event in alumniDashboard.events.next"
                             :key="event.id ?? event.href"
                             :href="event.href"
-                            class="flex items-start gap-3 border-t border-border/70 pt-3"
+                            class="flex items-start gap-3 border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <CalendarDays
-                                class="mt-0.5 size-4 shrink-0 text-primary"
+                                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
                             />
                             <span class="min-w-0 text-sm">
                                 <span class="line-clamp-1 font-medium">
@@ -650,29 +567,20 @@ defineOptions({
                                 </span>
                             </span>
                         </Link>
-                        <p
+                        <EmptyState
                             v-if="alumniDashboard.events.next.length === 0"
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No upcoming published events.
-                        </p>
+                            message="No upcoming published events."
+                        />
                     </div>
-                </article>
+                </SectionCard>
             </section>
 
-            <section class="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
-                <article class="surface-card p-5">
+            <section class="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+                <SectionCard title="Profile completeness">
                     <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p
-                                class="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase"
-                            >
-                                Profile
-                            </p>
-                            <h2 class="mt-1 text-base font-semibold">
-                                Profile completeness
-                            </h2>
-                        </div>
+                        <p class="text-sm text-muted-foreground">
+                            {{ profileCompletionMessage }}
+                        </p>
                         <span class="text-2xl font-semibold">
                             {{ completion }}%
                         </span>
@@ -687,9 +595,6 @@ defineOptions({
                                 :style="{ width: `${completion}%` }"
                             ></div>
                         </div>
-                        <p class="mt-3 text-sm text-muted-foreground">
-                            {{ profileCompletionMessage }}
-                        </p>
                     </div>
                     <div class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
                         <div
@@ -700,7 +605,7 @@ defineOptions({
                         >
                             <CheckCircle2
                                 v-if="item.complete"
-                                class="size-4 shrink-0 text-primary"
+                                class="size-4 shrink-0 text-success"
                             />
                             <Clock3
                                 v-else
@@ -723,41 +628,27 @@ defineOptions({
                     >
                         Edit profile
                     </Link>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Alumni engagement ranking
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                Your current rank:
-                                <span class="font-medium text-foreground">
-                                    {{
-                                        engagement?.current_user_rank
-                                            ? `#${engagement.current_user_rank}`
-                                            : 'Not ranked yet'
-                                    }}
-                                </span>
-                            </p>
-                        </div>
-                        <Link
-                            :href="
-                                engagement?.engagement_href ??
-                                '/alumni/engagement'
-                            "
-                            class="text-sm font-medium text-primary"
-                        >
-                            Open
-                        </Link>
-                    </div>
-
-                    <div class="mt-4 space-y-3">
+                <SectionCard
+                    title="Alumni engagement ranking"
+                    :link-href="engagement?.engagement_href ?? '/alumni/engagement'"
+                >
+                    <p class="-mt-2 mb-3 text-sm text-muted-foreground">
+                        Your current rank:
+                        <span class="font-medium text-foreground">
+                            {{
+                                engagement?.current_user_rank
+                                    ? `#${engagement.current_user_rank}`
+                                    : 'Not ranked yet'
+                            }}
+                        </span>
+                    </p>
+                    <div class="space-y-3">
                         <div
                             v-for="alumni in engagement?.leaderboard ?? []"
                             :key="`${alumni.rank}-${alumni.id ?? alumni.name}`"
-                            class="flex items-center justify-between gap-4 border-t border-border/70 pt-3"
+                            class="flex items-center justify-between gap-4 border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <div class="flex min-w-0 items-center gap-3">
                                 <span
@@ -779,105 +670,71 @@ defineOptions({
                                     </p>
                                 </div>
                             </div>
-                            <span
-                                class="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs font-medium"
-                            >
+                            <StatusBadge tone="info">
                                 {{ alumni.total_points }} pts
-                            </span>
+                            </StatusBadge>
                         </div>
-                        <p
+                        <EmptyState
                             v-if="(engagement?.leaderboard.length ?? 0) === 0"
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No alumni ranking data yet.
-                        </p>
+                            message="No alumni ranking data yet."
+                        />
                     </div>
-                </article>
+                </SectionCard>
             </section>
         </template>
 
         <template v-else-if="isStudentDashboard && studentDashboard">
-            <section
-                class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
+            <PageHeader
+                eyebrow="Student dashboard"
+                :title="`Welcome back, ${user.name}`"
             >
-                <div class="min-w-0">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Student dashboard
-                    </p>
-                    <h1
-                        class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
-                    >
-                        Welcome back, {{ user.name }}
-                    </h1>
-                </div>
-                <div class="flex flex-wrap gap-2">
+                <template #actions>
                     <Link
                         :href="studentDashboard.mentors.href"
-                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                         <Search class="size-4" />
                         Find mentor
                     </Link>
                     <Link
                         :href="studentDashboard.postings.href"
-                        class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium"
+                        class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary"
                     >
                         <BriefcaseBusiness class="size-4" />
                         Browse jobs
                     </Link>
-                </div>
-            </section>
+                </template>
+            </PageHeader>
 
-            <section class="grid gap-4 xl:grid-cols-3">
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">Mentorship</h2>
-                        <Link
-                            :href="studentDashboard.mentorship.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Open
-                        </Link>
-                    </div>
-                    <div class="mt-4 grid grid-cols-2 gap-3">
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Pending</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ studentDashboard.mentorship.pending }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Active</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ studentDashboard.mentorship.active }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Pending completion
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{
-                                    studentDashboard.mentorship
-                                        .completion_pending
-                                }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Completed
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ studentDashboard.mentorship.completed }}
-                            </p>
-                        </div>
+            <section class="grid gap-6 xl:grid-cols-3">
+                <SectionCard
+                    title="Mentorship"
+                    :link-href="studentDashboard.mentorship.href"
+                >
+                    <div class="grid grid-cols-2 gap-3">
+                        <StatCard
+                            label="Pending"
+                            :value="studentDashboard.mentorship.pending"
+                        />
+                        <StatCard
+                            label="Active"
+                            :value="studentDashboard.mentorship.active"
+                        />
+                        <StatCard
+                            label="Pending completion"
+                            :value="studentDashboard.mentorship.completion_pending"
+                        />
+                        <StatCard
+                            label="Completed"
+                            :value="studentDashboard.mentorship.completed"
+                        />
                     </div>
                     <Link
                         v-if="studentDashboard.mentorship.latest"
                         :href="studentDashboard.mentorship.latest.href"
-                        class="mt-4 flex items-start gap-3 border-t border-border/70 pt-4 text-sm"
+                        class="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm"
                     >
-                        <MessageCircle class="mt-0.5 size-4 text-primary" />
+                        <MessageCircle class="mt-0.5 size-4 text-muted-foreground" />
                         <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
@@ -893,32 +750,20 @@ defineOptions({
                             </span>
                         </div>
                     </Link>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Available mentors
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                {{ studentDashboard.mentors.available }} alumni
-                                open to mentorship.
-                            </p>
-                        </div>
-                        <Link
-                            :href="studentDashboard.mentors.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Browse
-                        </Link>
-                    </div>
-                    <div class="mt-4 space-y-3">
+                <SectionCard
+                    title="Available mentors"
+                    :description="`${studentDashboard.mentors.available} alumni open to mentorship.`"
+                    :link-href="studentDashboard.mentors.href"
+                    link-label="Browse"
+                >
+                    <div class="space-y-3">
                         <Link
                             v-for="mentor in studentDashboard.mentors.featured"
                             :key="mentor.id"
                             :href="mentor.href"
-                            class="block border-t border-border/70 pt-3"
+                            class="block border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <p class="line-clamp-1 text-sm font-medium">
                                 {{ mentor.name }}
@@ -937,106 +782,69 @@ defineOptions({
                                 {{ mentor.industry }}
                             </p>
                         </Link>
-                        <p
-                            v-if="
-                                studentDashboard.mentors.featured.length === 0
-                            "
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No mentors available right now.
-                        </p>
+                        <EmptyState
+                            v-if="studentDashboard.mentors.featured.length === 0"
+                            message="No mentors available right now."
+                        />
                     </div>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Jobs & internships
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                {{ studentDashboard.postings.available }}
-                                approved opportunities.
-                            </p>
-                        </div>
-                        <Link
-                            :href="studentDashboard.postings.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Browse
-                        </Link>
-                    </div>
-                    <div class="mt-4 space-y-3">
+                <SectionCard
+                    title="Jobs & internships"
+                    :description="`${studentDashboard.postings.available} approved opportunities.`"
+                    :link-href="studentDashboard.postings.href"
+                    link-label="Browse"
+                >
+                    <div class="space-y-3">
                         <Link
                             v-for="posting in studentDashboard.postings.latest"
                             :key="posting.id"
                             :href="posting.href"
-                            class="block border-t border-border/70 pt-3"
+                            class="block border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <p class="line-clamp-1 text-sm font-medium">
-                                        {{ posting.title }}
-                                    </p>
-                                    <p
-                                        class="mt-1 text-xs text-muted-foreground"
-                                    >
-                                        {{ formatPostingType(posting.type) }}
-                                        <span v-if="posting.company_name">
-                                            · {{ posting.company_name }}
-                                        </span>
-                                    </p>
-                                    <p
-                                        v-if="posting.location"
-                                        class="mt-1 flex items-center gap-1 text-xs text-muted-foreground"
-                                    >
-                                        <MapPin class="size-3" />
-                                        {{ posting.location }}
-                                    </p>
-                                </div>
-                                <Building2
-                                    class="mt-0.5 size-4 shrink-0 text-primary"
-                                />
+                            <div class="min-w-0">
+                                <p class="line-clamp-1 text-sm font-medium">
+                                    {{ posting.title }}
+                                </p>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    {{ formatPostingType(posting.type) }}
+                                    <span v-if="posting.company_name">
+                                        · {{ posting.company_name }}
+                                    </span>
+                                </p>
+                                <p
+                                    v-if="posting.location"
+                                    class="mt-1 flex items-center gap-1 text-xs text-muted-foreground"
+                                >
+                                    <MapPin class="size-3" />
+                                    {{ posting.location }}
+                                </p>
                             </div>
                         </Link>
-                        <p
+                        <EmptyState
                             v-if="studentDashboard.postings.latest.length === 0"
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No approved opportunities right now.
-                        </p>
+                            message="No approved opportunities right now."
+                        />
                     </div>
-                </article>
+                </SectionCard>
             </section>
 
-            <section class="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Upcoming events
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                {{ studentDashboard.events.available_upcoming }}
-                                published events to view.
-                            </p>
-                        </div>
-                        <Link
-                            :href="studentDashboard.events.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Browse
-                        </Link>
-                    </div>
-                    <div class="mt-4 space-y-3">
+            <section class="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+                <SectionCard
+                    title="Upcoming events"
+                    :description="`${studentDashboard.events.available_upcoming} published events to view.`"
+                    :link-href="studentDashboard.events.href"
+                    link-label="Browse"
+                >
+                    <div class="space-y-3">
                         <Link
                             v-for="event in studentDashboard.events.next"
                             :key="event.id ?? event.href"
                             :href="event.href"
-                            class="flex items-start gap-3 border-t border-border/70 pt-3"
+                            class="flex items-start gap-3 border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <CalendarDays
-                                class="mt-0.5 size-4 shrink-0 text-primary"
+                                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
                             />
                             <span class="min-w-0 text-sm">
                                 <span class="line-clamp-1 font-medium">
@@ -1055,134 +863,98 @@ defineOptions({
                                 </span>
                             </span>
                         </Link>
-                        <p
+                        <EmptyState
                             v-if="studentDashboard.events.next.length === 0"
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No upcoming published events.
-                        </p>
+                            message="No upcoming published events."
+                        />
                     </div>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <h2 class="text-base font-semibold">Student snapshot</h2>
-                    <div class="mt-4 grid gap-3 md:grid-cols-3">
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Mentors</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ studentDashboard.mentors.available }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Opportunities
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ studentDashboard.postings.available }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Events</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ studentDashboard.events.available_upcoming }}
-                            </p>
-                        </div>
+                <SectionCard title="Student snapshot">
+                    <div class="grid gap-3 md:grid-cols-3">
+                        <StatCard
+                            label="Mentors"
+                            :value="studentDashboard.mentors.available"
+                        />
+                        <StatCard
+                            label="Opportunities"
+                            :value="studentDashboard.postings.available"
+                        />
+                        <StatCard
+                            label="Events"
+                            :value="studentDashboard.events.available_upcoming"
+                        />
                     </div>
-                </article>
+                </SectionCard>
             </section>
         </template>
 
         <template v-else-if="isEmployerDashboard && employerDashboard">
-            <section
-                class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
+            <PageHeader
+                eyebrow="Employer dashboard"
+                :title="`Welcome back, ${user.name}`"
+                :subtitle="employerDashboard.profile.company_name || 'Company profile'"
             >
-                <div class="min-w-0">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Employer dashboard
-                    </p>
-                    <h1
-                        class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
-                    >
-                        Welcome back, {{ user.name }}
-                    </h1>
-                    <p class="mt-2 text-sm text-muted-foreground">
-                        {{
-                            employerDashboard.profile.company_name ||
-                            'Company profile'
-                        }}
-                    </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
+                <template #actions>
                     <Link
                         :href="employerDashboard.postings.create_href"
-                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+                        class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                         <Plus class="size-4" />
                         Post opportunity
                     </Link>
                     <Link
                         :href="employerDashboard.messages.href"
-                        class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium"
+                        class="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary"
                     >
                         <MessageCircle class="size-4" />
                         Messages
                     </Link>
-                </div>
-            </section>
+                </template>
+            </PageHeader>
 
-            <section class="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Next actions
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                Items that need employer attention.
-                            </p>
-                        </div>
-                        <Link
-                            :href="employerDashboard.postings.create_href"
-                            class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
-                        >
-                            <Plus class="size-4" />
-                            Post
-                        </Link>
-                    </div>
-
-                    <div class="mt-4 grid gap-3 md:grid-cols-2">
+            <section class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+                <SectionCard
+                    title="Next actions"
+                    description="Items that need employer attention."
+                >
+                    <div class="grid gap-3 md:grid-cols-2">
                         <Link
                             v-for="item in employerDashboard.action_items"
                             :key="item.label"
                             :href="item.href"
-                            class="rounded-md border p-4 transition-colors hover:border-primary/50"
-                            :class="priorityClass(item.priority)"
+                            class="rounded-lg border border-border p-4 transition-colors hover:border-primary/50 hover:bg-secondary/40"
                         >
                             <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="font-medium">
+                                <div class="min-w-0">
+                                    <p class="font-medium text-foreground">
                                         {{ item.label }}
                                     </p>
-                                    <p class="mt-1 text-sm opacity-80">
+                                    <p
+                                        class="mt-1 text-sm text-muted-foreground"
+                                    >
                                         {{ item.description }}
                                     </p>
                                 </div>
-                                <ExternalLink class="mt-0.5 size-4 shrink-0" />
+                                <StatusBadge :tone="statusTone(item.priority)">
+                                    {{ item.priority }}
+                                </StatusBadge>
                             </div>
                         </Link>
 
-                        <div
+                        <EmptyState
                             v-if="employerDashboard.action_items.length === 0"
-                            class="rounded-md border border-dashed p-4 text-sm text-muted-foreground md:col-span-2"
-                        >
-                            No urgent employer actions.
-                        </div>
+                            message="No urgent employer actions."
+                            class="md:col-span-2"
+                        />
                     </div>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">Company profile</h2>
+                <SectionCard title="Company profile">
+                    <div class="flex items-start justify-between gap-4">
+                        <p class="text-sm text-muted-foreground">
+                            {{ profileCompletionMessage }}
+                        </p>
                         <span class="text-2xl font-semibold">
                             {{ completion }}%
                         </span>
@@ -1197,9 +969,6 @@ defineOptions({
                                 :style="{ width: `${completion}%` }"
                             ></div>
                         </div>
-                        <p class="mt-3 text-sm text-muted-foreground">
-                            {{ profileCompletionMessage }}
-                        </p>
                     </div>
                     <div class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
                         <div
@@ -1210,7 +979,7 @@ defineOptions({
                         >
                             <CheckCircle2
                                 v-if="item.complete"
-                                class="size-4 shrink-0 text-primary"
+                                class="size-4 shrink-0 text-success"
                             />
                             <Clock3
                                 v-else
@@ -1227,7 +996,7 @@ defineOptions({
                             </span>
                         </div>
                     </div>
-                    <div class="mt-5 border-t border-border/70 pt-4">
+                    <div class="mt-5 border-t border-border pt-4">
                         <p class="text-sm font-medium">Company description</p>
                         <p
                             class="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground"
@@ -1244,55 +1013,34 @@ defineOptions({
                     >
                         Edit profile
                     </Link>
-                </article>
+                </SectionCard>
             </section>
 
-            <section class="grid gap-4 xl:grid-cols-3">
-                <article class="surface-card p-5 xl:col-span-2">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold">
-                                Posting overview
-                            </h2>
-                            <p class="mt-1 text-sm text-muted-foreground">
-                                Track approval, expiry, and renewal status.
-                            </p>
-                        </div>
-                        <Link
-                            :href="employerDashboard.postings.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Manage
-                        </Link>
-                    </div>
-
-                    <div class="mt-4 grid gap-3 md:grid-cols-4">
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Active</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ employerDashboard.postings.active }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Pending</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ employerDashboard.postings.pending }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Expiring soon
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ employerDashboard.postings.expiring_soon }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">Expired</p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ employerDashboard.postings.expired }}
-                            </p>
-                        </div>
+            <section class="grid gap-6 xl:grid-cols-3">
+                <SectionCard
+                    title="Posting overview"
+                    description="Track approval, expiry, and renewal status."
+                    :link-href="employerDashboard.postings.href"
+                    link-label="Manage"
+                    class="xl:col-span-2"
+                >
+                    <div class="grid gap-3 md:grid-cols-4">
+                        <StatCard
+                            label="Active"
+                            :value="employerDashboard.postings.active"
+                        />
+                        <StatCard
+                            label="Pending"
+                            :value="employerDashboard.postings.pending"
+                        />
+                        <StatCard
+                            label="Expiring soon"
+                            :value="employerDashboard.postings.expiring_soon"
+                        />
+                        <StatCard
+                            label="Expired"
+                            :value="employerDashboard.postings.expired"
+                        />
                     </div>
 
                     <div class="mt-5 space-y-3">
@@ -1300,7 +1048,7 @@ defineOptions({
                             v-for="posting in employerDashboard.postings.latest"
                             :key="posting.id"
                             :href="posting.href"
-                            class="block border-t border-border/70 pt-3"
+                            class="block border-t border-border pt-3 first:border-t-0 first:pt-0"
                         >
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
@@ -1316,57 +1064,34 @@ defineOptions({
                                         </span>
                                     </p>
                                 </div>
-                                <span
-                                    class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium capitalize"
-                                >
+                                <StatusBadge :tone="statusTone(posting.status)">
                                     {{ posting.status }}
-                                </span>
+                                </StatusBadge>
                             </div>
                         </Link>
-                        <p
-                            v-if="
-                                employerDashboard.postings.latest.length === 0
-                            "
-                            class="border-t border-border/70 pt-3 text-sm text-muted-foreground"
-                        >
-                            No postings yet.
-                        </p>
+                        <EmptyState
+                            v-if="employerDashboard.postings.latest.length === 0"
+                            message="No postings yet."
+                        />
                     </div>
-                </article>
+                </SectionCard>
 
-                <article class="surface-card p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-semibold">Messages</h2>
-                        <Link
-                            :href="employerDashboard.messages.href"
-                            class="text-sm font-medium text-primary"
-                        >
-                            Open
-                        </Link>
-                    </div>
-                    <div class="mt-4 grid grid-cols-2 gap-3">
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                Conversations
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{ employerDashboard.messages.conversations }}
-                            </p>
-                        </div>
-                        <div class="rounded-md border border-border p-3">
-                            <p class="text-xs text-muted-foreground">
-                                From postings
-                            </p>
-                            <p class="mt-1 text-2xl font-semibold">
-                                {{
-                                    employerDashboard.messages
-                                        .posting_conversations
-                                }}
-                            </p>
-                        </div>
+                <SectionCard
+                    title="Messages"
+                    :link-href="employerDashboard.messages.href"
+                >
+                    <div class="grid grid-cols-2 gap-3">
+                        <StatCard
+                            label="Conversations"
+                            :value="employerDashboard.messages.conversations"
+                        />
+                        <StatCard
+                            label="From postings"
+                            :value="employerDashboard.messages.posting_conversations"
+                        />
                     </div>
                     <p
-                        class="mt-4 border-t border-border/70 pt-3 text-sm text-muted-foreground"
+                        class="mt-4 border-t border-border pt-3 text-sm text-muted-foreground"
                     >
                         {{
                             employerDashboard.messages.latest_count > 0
@@ -1374,55 +1099,65 @@ defineOptions({
                                 : 'No candidate messages yet.'
                         }}
                     </p>
-                </article>
+                </SectionCard>
             </section>
         </template>
 
         <template v-else>
-            <section class="surface-card p-6">
-                <p class="text-sm font-medium text-muted-foreground">
-                    Dashboard
-                </p>
-                <h1 class="mt-1 text-2xl font-semibold tracking-tight">
-                    Welcome back, {{ user.name }}
-                </h1>
-                <p class="mt-2 text-sm text-muted-foreground">
-                    {{ roleLabel }} account · {{ user.status }}
-                </p>
-            </section>
+            <PageHeader
+                eyebrow="Dashboard"
+                :title="`Welcome back, ${user.name}`"
+                :subtitle="`${roleLabel} account · ${user.status}`"
+            />
 
             <section class="grid gap-4 md:grid-cols-3">
                 <Link
                     v-if="user.role === 'student' || user.role === 'alumni'"
                     href="/postings"
-                    class="surface-card p-5"
+                    class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <BriefcaseBusiness class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Jobs & internships</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <BriefcaseBusiness class="size-5" />
+                    </div>
+                    <p class="font-medium">Jobs & internships</p>
                 </Link>
-                <Link href="/events" class="surface-card p-5">
-                    <CalendarDays class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Events</p>
+                <Link
+                    href="/events"
+                    class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
+                >
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <CalendarDays class="size-5" />
+                    </div>
+                    <p class="font-medium">Events</p>
                 </Link>
-                <Link href="/mentorship" class="surface-card p-5">
-                    <MessageCircle class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Mentorship</p>
+                <Link
+                    href="/mentorship"
+                    class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
+                >
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <MessageCircle class="size-5" />
+                    </div>
+                    <p class="font-medium">Mentorship</p>
                 </Link>
                 <Link
                     v-if="user.role === 'admin'"
                     href="/admin/dashboard"
-                    class="surface-card p-5"
+                    class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <Award class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Admin analytics</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <Award class="size-5" />
+                    </div>
+                    <p class="font-medium">Admin analytics</p>
                 </Link>
                 <Link
                     v-if="user.role === 'employer'"
                     href="/employer/postings"
-                    class="surface-card p-5"
+                    class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <Clock3 class="size-5 text-primary" />
-                    <p class="mt-3 font-medium">Employer postings</p>
+                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                        <Clock3 class="size-5" />
+                    </div>
+                    <p class="font-medium">Employer postings</p>
                 </Link>
             </section>
         </template>

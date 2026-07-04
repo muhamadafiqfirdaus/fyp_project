@@ -48,19 +48,19 @@ defineOptions({
     <div class="space-y-6">
         <div
             v-if="status"
-            class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700"
+            class="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm font-semibold text-success"
         >
             {{ status }}
         </div>
 
-        <div class="rounded-lg border border-[#c5c5d3] bg-white p-4">
+        <div class="rounded-lg border border-border bg-card p-4">
             <div class="flex items-start gap-3 text-sm">
-                <MailCheck class="mt-0.5 size-5 text-[#00236f]" />
+                <MailCheck class="mt-0.5 size-5 text-primary" />
                 <div>
-                    <p class="font-semibold text-[#1a1b21]">Check your email</p>
-                    <p class="mt-1 leading-6 text-[#444651]">
+                    <p class="font-semibold text-foreground">Check your email</p>
+                    <p class="mt-1 leading-6 text-muted-foreground">
                         We sent a 6-digit verification code to
-                        <span class="font-semibold text-[#1a1b21]">{{
+                        <span class="font-semibold text-foreground">{{
                             email
                         }}</span
                         >.
@@ -71,7 +71,7 @@ defineOptions({
 
         <form class="grid gap-5" @submit.prevent="submit">
             <div class="grid gap-2">
-                <Label for="otp" class="text-sm font-semibold text-[#1a1b21]">
+                <Label for="otp" class="text-sm font-semibold text-foreground">
                     Verification code
                 </Label>
                 <Input
@@ -82,7 +82,7 @@ defineOptions({
                     maxlength="6"
                     pattern="[0-9]{6}"
                     placeholder="Enter 6-digit code"
-                    class="h-14 rounded-lg border-[#757682] bg-white text-center text-xl font-semibold tracking-[0.35em] text-[#1a1b21] placeholder:text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                    class="h-14 rounded-lg border-input bg-background text-center text-xl font-semibold tracking-[0.35em] text-foreground placeholder:text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     required
                 />
                 <InputError :message="form.errors.otp" />
@@ -90,7 +90,7 @@ defineOptions({
 
             <Button
                 type="submit"
-                class="h-14 w-full rounded-lg bg-[#00236f] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e3a8a]"
+                class="h-14 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
                 :disabled="form.processing"
             >
                 <Spinner v-if="form.processing" />
@@ -103,7 +103,7 @@ defineOptions({
             <Button
                 type="button"
                 variant="secondary"
-                class="h-12 w-full rounded-lg border border-[#c5c5d3] bg-white text-sm font-semibold text-[#00236f] transition hover:border-[#00236f] hover:bg-[#eef4ff]"
+                class="h-12 w-full rounded-lg border border-border bg-card text-sm font-semibold text-primary transition hover:border-primary hover:bg-secondary"
                 :disabled="resendCooldownSeconds > 0"
                 @click="resend"
             >
@@ -114,7 +114,7 @@ defineOptions({
                         : 'Resend code'
                 }}
             </Button>
-            <p class="text-center text-xs text-[#444651]">
+            <p class="text-center text-xs text-muted-foreground">
                 The code expires after 10 minutes.
             </p>
         </div>

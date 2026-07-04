@@ -93,40 +93,40 @@ defineOptions({
         v-slot="{ errors, processing }"
         class="space-y-6"
     >
-        <div class="rounded-lg border border-[#c5c5d3] bg-white p-4">
+        <div class="rounded-lg border border-border bg-card p-4">
             <div class="flex items-center justify-between gap-3 text-sm">
-                <span class="font-semibold text-[#1a1b21]">
+                <span class="font-semibold text-foreground">
                     Account setup
                 </span>
-                <span class="font-medium text-[#444651]">
+                <span class="font-medium text-muted-foreground">
                     Step {{ currentStep }} of 2
                 </span>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2">
                 <div
                     class="h-2 rounded-full transition"
-                    :class="currentStep >= 1 ? 'bg-[#00236f]' : 'bg-[#e3e1e9]'"
+                    :class="currentStep >= 1 ? 'bg-primary' : 'bg-muted'"
                 />
                 <div
                     class="h-2 rounded-full transition"
-                    :class="currentStep >= 2 ? 'bg-[#00236f]' : 'bg-[#e3e1e9]'"
+                    :class="currentStep >= 2 ? 'bg-primary' : 'bg-muted'"
                 />
             </div>
         </div>
 
         <div v-show="currentStep === 1" class="grid gap-5">
             <div class="grid gap-3">
-                <Label class="text-sm font-semibold text-[#1a1b21]">
+                <Label class="text-sm font-semibold text-foreground">
                     I am registering as
                 </Label>
                 <div class="grid grid-cols-2 gap-3">
                     <button
                         type="button"
-                        class="flex min-h-24 items-start gap-3 rounded-lg border p-4 text-left text-sm transition hover:border-[#00236f]"
+                        class="flex min-h-24 items-start gap-3 rounded-lg border p-4 text-left text-sm transition hover:border-primary"
                         :class="
                             selectedRole === 'student'
-                                ? 'border-[#00236f] bg-[#dce1ff] text-[#00164e]'
-                                : 'border-[#c5c5d3] bg-white text-[#444651]'
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border bg-card text-muted-foreground'
                         "
                         @click="selectedRole = 'student'"
                     >
@@ -134,7 +134,7 @@ defineOptions({
                         <span>
                             <span class="block font-semibold">Student</span>
                             <span
-                                class="mt-1 block text-xs leading-5 text-[#444651]"
+                                class="mt-1 block text-xs leading-5 text-muted-foreground"
                             >
                                 Register with a student email.
                             </span>
@@ -142,11 +142,11 @@ defineOptions({
                     </button>
                     <button
                         type="button"
-                        class="flex min-h-24 items-start gap-3 rounded-lg border p-4 text-left text-sm transition hover:border-[#00236f]"
+                        class="flex min-h-24 items-start gap-3 rounded-lg border p-4 text-left text-sm transition hover:border-primary"
                         :class="
                             selectedRole === 'alumni'
-                                ? 'border-[#00236f] bg-[#dce1ff] text-[#00164e]'
-                                : 'border-[#c5c5d3] bg-white text-[#444651]'
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border bg-card text-muted-foreground'
                         "
                         @click="selectedRole = 'alumni'"
                     >
@@ -154,7 +154,7 @@ defineOptions({
                         <span>
                             <span class="block font-semibold">Alumni</span>
                             <span
-                                class="mt-1 block text-xs leading-5 text-[#444651]"
+                                class="mt-1 block text-xs leading-5 text-muted-foreground"
                             >
                                 Register with graduate details.
                             </span>
@@ -169,7 +169,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="first_name"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         First name
                     </Label>
@@ -181,7 +181,7 @@ defineOptions({
                         autocomplete="given-name"
                         name="first_name"
                         placeholder="First name"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.first_name" />
                 </div>
@@ -189,7 +189,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="last_name"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         Last name
                     </Label>
@@ -200,14 +200,14 @@ defineOptions({
                         autocomplete="family-name"
                         name="last_name"
                         placeholder="Last name"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.last_name" />
                 </div>
             </div>
 
             <div class="grid gap-2">
-                <Label for="email" class="text-sm font-semibold text-[#1a1b21]">
+                <Label for="email" class="text-sm font-semibold text-foreground">
                     Email address
                 </Label>
                 <Input
@@ -221,14 +221,14 @@ defineOptions({
                             ? 'studentid@student.mmu.edu.my'
                             : 'email@example.com'
                     "
-                    class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                    class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <Button
                 type="button"
-                class="h-13 w-full rounded-lg bg-[#00236f] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e3a8a]"
+                class="h-13 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
                 @click="goToStepTwo"
             >
                 Continue
@@ -244,7 +244,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="graduation_year"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         Graduation year
                     </Label>
@@ -256,7 +256,7 @@ defineOptions({
                         :max="new Date().getFullYear() + 1"
                         name="graduation_year"
                         placeholder="e.g. 2024"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.graduation_year" />
                 </div>
@@ -264,7 +264,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="national_id"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         National ID
                     </Label>
@@ -274,7 +274,7 @@ defineOptions({
                         name="national_id"
                         maxlength="64"
                         placeholder="Enter National ID"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.national_id" />
                 </div>
@@ -282,7 +282,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="passport_number"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         Passport number
                     </Label>
@@ -292,14 +292,14 @@ defineOptions({
                         name="passport_number"
                         maxlength="64"
                         placeholder="Enter passport number"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.passport_number" />
                 </div>
             </div>
             <p
                 v-if="selectedRole === 'alumni'"
-                class="-mt-3 text-xs font-medium text-[#444651]"
+                class="-mt-3 text-xs font-medium text-muted-foreground"
             >
                 Alumni must provide either National ID or Passport number.
             </p>
@@ -308,7 +308,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="password"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         Password
                     </Label>
@@ -318,7 +318,7 @@ defineOptions({
                         autocomplete="new-password"
                         name="password"
                         placeholder="Password"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.password" />
                 </div>
@@ -326,7 +326,7 @@ defineOptions({
                 <div class="grid gap-2">
                     <Label
                         for="password_confirmation"
-                        class="text-sm font-semibold text-[#1a1b21]"
+                        class="text-sm font-semibold text-foreground"
                     >
                         Confirm password
                     </Label>
@@ -336,7 +336,7 @@ defineOptions({
                         autocomplete="new-password"
                         name="password_confirmation"
                         placeholder="Confirm password"
-                        class="h-13 rounded-lg border-[#757682] bg-white text-base text-[#1a1b21] placeholder:text-[#444651]/50 focus-visible:border-[#00236f] focus-visible:ring-2 focus-visible:ring-[#00236f]"
+                        class="h-13 rounded-lg border-input bg-background text-base text-foreground placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
                     <InputError :message="errors.password_confirmation" />
                 </div>
@@ -346,7 +346,7 @@ defineOptions({
                 <Button
                     type="button"
                     variant="secondary"
-                    class="h-13 rounded-lg border border-[#c5c5d3] bg-white text-sm font-semibold text-[#00164e] hover:bg-[#f4f3fa]"
+                    class="h-13 rounded-lg border border-border bg-card text-sm font-semibold text-primary hover:bg-secondary"
                     @click="goToStepOne"
                 >
                     <ArrowLeft class="size-4" />
@@ -355,7 +355,7 @@ defineOptions({
                 <Button
                     type="submit"
                     :disabled="processing"
-                    class="h-13 rounded-lg bg-[#00236f] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e3a8a]"
+                    class="h-13 rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
                     data-test="register-user-button"
                 >
                     <Spinner v-if="processing" />
@@ -365,19 +365,19 @@ defineOptions({
             </div>
         </div>
 
-        <div class="rounded-lg border border-[#c5c5d3] bg-white p-4 text-sm">
+        <div class="rounded-lg border border-border bg-card p-4 text-sm">
             <div class="flex items-start gap-3">
-                <Building2 class="mt-0.5 size-5 text-[#0051d5]" />
+                <Building2 class="mt-0.5 size-5 text-primary" />
                 <div>
-                    <p class="font-semibold text-[#1a1b21]">
+                    <p class="font-semibold text-foreground">
                         Registering as an employer?
                     </p>
-                    <p class="mt-1 text-[#444651]">
+                    <p class="mt-1 text-muted-foreground">
                         Use the company verification form for employer access.
                     </p>
                     <Link
                         href="/register/employer"
-                        class="mt-2 inline-block font-bold text-[#00236f] underline underline-offset-4 transition hover:text-[#00164e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00236f]"
+                        class="mt-2 inline-block font-bold text-primary underline underline-offset-4 transition hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                     >
                         Go to employer registration
                     </Link>
@@ -385,11 +385,11 @@ defineOptions({
             </div>
         </div>
 
-        <div class="text-center text-sm text-[#444651]">
+        <div class="text-center text-sm text-muted-foreground">
             Already have an account?
             <Link
                 :href="login()"
-                class="font-bold text-[#00236f] underline underline-offset-4 transition hover:text-[#00164e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00236f]"
+                class="font-bold text-primary underline underline-offset-4 transition hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
                 Log in
             </Link>

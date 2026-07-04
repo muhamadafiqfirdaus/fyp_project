@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import {
-    AlertTriangle,
-    BarChart3,
-    CheckCircle2,
-    Clock3,
-    MessageCircle,
-    Timer,
-    TrendingUp,
-    UserRound,
-    UsersRound,
-    XCircle,
-} from 'lucide-vue-next';
+import { UserRound } from 'lucide-vue-next';
 import { computed } from 'vue';
-import Heading from '@/components/Heading.vue';
-import { Badge } from '@/components/ui/badge';
+import {
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatCard,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 
 type CountMap = Record<string, number>;
 
@@ -97,46 +92,6 @@ defineOptions({
     },
 });
 
-const statusCards = [
-    {
-        label: 'Pending',
-        status: 'pending',
-        icon: Clock3,
-    },
-    {
-        label: 'Accepted',
-        status: 'accepted',
-        icon: CheckCircle2,
-    },
-    {
-        label: 'Completion pending',
-        status: 'completion_pending',
-        icon: Clock3,
-    },
-    {
-        label: 'Completed',
-        status: 'completed',
-        icon: CheckCircle2,
-    },
-    {
-        label: 'Rejected',
-        status: 'rejected',
-        icon: XCircle,
-    },
-];
-
-const statusVariant = (status: string) => {
-    if (['accepted', 'completed'].includes(status)) {
-        return 'default';
-    }
-
-    if (status === 'rejected') {
-        return 'destructive';
-    }
-
-    return 'secondary';
-};
-
 const formatLabel = (value: string) =>
     value
         .replaceAll('_', ' ')
@@ -194,119 +149,53 @@ const changePage = (url: string | null) => {
 <template>
     <Head title="Admin mentorship" />
 
-    <div class="space-y-6 p-4">
-        <Heading
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader
+            eyebrow="Admin"
             title="Mentorship"
-            description="Read-only overview of student and alumni mentorship activity."
+            subtitle="Read-only overview of student and alumni mentorship activity."
         />
 
-        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">Total requests</p>
-                    <UsersRound class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ summary.total }}
-                </p>
-            </div>
-
-            <div class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">Messages sent</p>
-                    <MessageCircle class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ summary.messages }}
-                </p>
-            </div>
-
-            <div
-                v-for="item in statusCards.slice(0, 2)"
-                :key="item.status"
-                class="surface-card p-5"
-            >
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">
-                        {{ item.label }}
-                    </p>
-                    <component :is="item.icon" class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ summary.by_status[item.status] ?? 0 }}
-                </p>
-            </div>
+        <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="Total requests" :value="summary.total" />
+            <StatCard label="Messages sent" :value="summary.messages" />
+            <StatCard
+                label="Pending"
+                :value="summary.by_status['pending'] ?? 0"
+            />
+            <StatCard
+                label="Accepted"
+                :value="summary.by_status['accepted'] ?? 0"
+            />
         </section>
 
-        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">
-                        Active mentorships
-                    </p>
-                    <TrendingUp class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ analytics.active_mentorships }}
-                </p>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Accepted or waiting for completion
-                </p>
-            </div>
-
-            <div class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">Completion rate</p>
-                    <CheckCircle2 class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ analytics.completion_rate }}%
-                </p>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Completed from all requests
-                </p>
-            </div>
-
-            <div class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">Avg response</p>
-                    <Timer class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ formatResponseTime(analytics.average_response_hours) }}
-                </p>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    From request to alumni response
-                </p>
-            </div>
-
-            <div class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">
-                        Pending over 7 days
-                    </p>
-                    <AlertTriangle class="size-5 text-primary" />
-                </div>
-                <p class="mt-4 text-3xl font-semibold">
-                    {{ analytics.stale_pending }}
-                </p>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    Requests that may need follow-up
-                </p>
-            </div>
+        <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+                label="Active mentorships"
+                :value="analytics.active_mentorships"
+                hint="Accepted or waiting for completion"
+            />
+            <StatCard
+                label="Completion rate"
+                :value="`${analytics.completion_rate}%`"
+                hint="Completed from all requests"
+            />
+            <StatCard
+                label="Avg response"
+                :value="formatResponseTime(analytics.average_response_hours)"
+                hint="From request to alumni response"
+            />
+            <StatCard
+                label="Pending over 7 days"
+                :value="analytics.stale_pending"
+                hint="Requests that may need follow-up"
+            />
         </section>
 
-        <section class="grid gap-4 xl:grid-cols-2">
-            <article class="surface-card p-5">
-                <div class="flex items-center gap-3">
-                    <BarChart3 class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">
-                        Monthly request trend
-                    </h2>
-                </div>
-
+        <section class="grid gap-6 xl:grid-cols-2">
+            <SectionCard title="Monthly request trend">
                 <div
-                    class="mt-5 flex h-48 items-end gap-3 border-b border-l border-border/80 px-2 pt-4"
+                    class="flex h-48 items-end gap-3 border-b border-l border-border/80 px-2 pt-4"
                 >
                     <div
                         v-for="month in analytics.monthly_requests"
@@ -337,7 +226,7 @@ const changePage = (url: string | null) => {
                     <div
                         v-for="month in analytics.monthly_requests"
                         :key="`${month.label}-detail`"
-                        class="rounded-md border px-3 py-2"
+                        class="rounded-md border border-border px-3 py-2"
                     >
                         <div class="flex items-center justify-between gap-2">
                             <p class="font-medium">{{ month.label }}</p>
@@ -349,19 +238,14 @@ const changePage = (url: string | null) => {
                         </p>
                     </div>
                 </div>
-            </article>
+            </SectionCard>
 
-            <article class="surface-card p-5">
-                <div class="flex items-center gap-3">
-                    <UsersRound class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">Top active mentors</h2>
-                </div>
-
-                <div class="mt-5 space-y-4">
+            <SectionCard title="Top active mentors">
+                <div class="space-y-4">
                     <div
                         v-for="mentor in analytics.top_mentors"
                         :key="mentor.id ?? mentor.name"
-                        class="space-y-2 rounded-md border px-3 py-3"
+                        class="space-y-2 rounded-md border border-border px-3 py-3"
                     >
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
@@ -374,9 +258,9 @@ const changePage = (url: string | null) => {
                                     {{ mentor.email ?? '-' }}
                                 </p>
                             </div>
-                            <Badge variant="secondary">
+                            <StatusBadge tone="neutral">
                                 {{ mentor.active_requests }} active
-                            </Badge>
+                            </StatusBadge>
                         </div>
 
                         <div
@@ -400,32 +284,23 @@ const changePage = (url: string | null) => {
                         </p>
                     </div>
 
-                    <p
+                    <EmptyState
                         v-if="analytics.top_mentors.length === 0"
-                        class="rounded-md border px-3 py-4 text-center text-sm text-muted-foreground"
-                    >
-                        No mentor activity recorded yet.
-                    </p>
+                        message="No mentor activity recorded yet."
+                    />
                 </div>
-            </article>
+            </SectionCard>
         </section>
 
-        <section class="space-y-4">
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-lg font-semibold">
-                    Recent mentorship requests
-                </h2>
-                <p class="text-sm text-muted-foreground">
-                    Showing {{ requests.from ?? 0 }}-{{ requests.to ?? 0 }} of
-                    {{ requests.total }} requests
-                </p>
-            </div>
-
+        <SectionCard
+            title="Recent mentorship requests"
+            :description="`Showing ${requests.from ?? 0}–${requests.to ?? 0} of ${requests.total} requests`"
+        >
             <div v-if="requests.data.length > 0" class="space-y-4">
                 <article
                     v-for="request in requests.data"
                     :key="request.id"
-                    class="surface-card overflow-hidden"
+                    class="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
                 >
                     <div
                         class="grid divide-y divide-border lg:grid-cols-[minmax(0,1fr)_300px] lg:divide-x lg:divide-y-0"
@@ -448,12 +323,12 @@ const changePage = (url: string | null) => {
                                     </h3>
                                 </div>
 
-                                <Badge
-                                    class="w-fit shrink-0"
-                                    :variant="statusVariant(request.status)"
+                                <StatusBadge
+                                    :tone="statusTone(request.status)"
+                                    class="shrink-0"
                                 >
                                     {{ formatLabel(request.status) }}
-                                </Badge>
+                                </StatusBadge>
                             </div>
 
                             <p
@@ -575,22 +450,21 @@ const changePage = (url: string | null) => {
                 </article>
             </div>
 
-            <div
+            <EmptyState
                 v-else
-                class="surface-card p-8 text-center text-muted-foreground"
-            >
-                No mentorship requests found.
-            </div>
+                message="No mentorship requests found."
+            />
 
             <section
-                class="flex flex-col gap-3 rounded-lg border border-border/80 bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                v-if="requests.last_page > 1"
+                class="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
             >
                 <p class="text-sm text-muted-foreground">
                     Page {{ requests.current_page }} of
                     {{ requests.last_page }} ({{ requests.total }} records)
                 </p>
 
-                <div v-if="requests.last_page > 1" class="flex gap-2">
+                <div class="flex gap-2">
                     <button
                         type="button"
                         class="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
@@ -609,6 +483,6 @@ const changePage = (url: string | null) => {
                     </button>
                 </div>
             </section>
-        </section>
+        </SectionCard>
     </div>
 </template>

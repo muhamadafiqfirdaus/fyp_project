@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    Award,
-    CheckCircle2,
-    Clock3,
-    Medal,
-    Sparkles,
-    Trophy,
-} from 'lucide-vue-next';
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatCard,
+} from '@/components/patterns';
 
 type Level = {
     name: string;
@@ -94,130 +92,76 @@ const formatAction = (value: string) =>
 <template>
     <Head title="Engagement" />
 
-    <div class="space-y-5 p-5 md:p-6">
-        <section
-            class="flex flex-col gap-4 border-b border-border/70 pb-5 lg:flex-row lg:items-end lg:justify-between"
-        >
-            <div class="min-w-0">
-                <p class="text-sm font-medium text-muted-foreground">
-                    Alumni gamification
-                </p>
-                <h1
-                    class="mt-1 text-2xl font-semibold tracking-tight md:text-3xl"
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader eyebrow="Alumni gamification" title="Engagement">
+            <template #actions>
+                <Link
+                    href="/dashboard"
+                    class="inline-flex h-9 items-center justify-center rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary"
                 >
-                    Engagement
-                </h1>
+                    Back to dashboard
+                </Link>
+            </template>
+        </PageHeader>
+
+        <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+                label="Total points"
+                :value="engagement.summary.total_points"
+            />
+            <StatCard
+                label="This month"
+                :value="engagement.summary.points_this_month"
+            />
+            <StatCard
+                label="Today"
+                :value="engagement.summary.points_today"
+            />
+            <StatCard
+                label="Leaderboard rank"
+                :value="
+                    engagement.current_user_rank === null
+                        ? '-'
+                        : `#${engagement.current_user_rank}`
+                "
+            />
+        </section>
+
+        <SectionCard
+            :title="engagement.level.current.name"
+            :description="
+                engagement.level.next
+                    ? `${engagement.level.progress.points_to_next} points to ${engagement.level.next.name}.`
+                    : 'Highest engagement level reached.'
+            "
+        >
+            <div class="h-2 overflow-hidden rounded-full bg-secondary">
+                <div
+                    class="h-full rounded-full bg-primary"
+                    :style="{
+                        width: `${engagement.level.progress.percentage}%`,
+                    }"
+                ></div>
             </div>
-            <Link
-                href="/dashboard"
-                class="inline-flex h-9 items-center justify-center rounded-md border border-border px-3 text-sm font-medium"
-            >
-                Back to dashboard
-            </Link>
-        </section>
-
-        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <article class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">Total points</p>
-                    <Sparkles class="size-5 text-primary" />
-                </div>
-                <p class="mt-3 text-3xl font-semibold">
-                    {{ engagement.summary.total_points }}
-                </p>
-            </article>
-
-            <article class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">This month</p>
-                    <Clock3 class="size-5 text-primary" />
-                </div>
-                <p class="mt-3 text-3xl font-semibold">
-                    {{ engagement.summary.points_this_month }}
-                </p>
-            </article>
-
-            <article class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">Today</p>
-                    <CheckCircle2 class="size-5 text-primary" />
-                </div>
-                <p class="mt-3 text-3xl font-semibold">
-                    {{ engagement.summary.points_today }}
-                </p>
-            </article>
-
-            <article class="surface-card p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <p class="text-sm text-muted-foreground">
-                        Leaderboard rank
-                    </p>
-                    <Trophy class="size-5 text-primary" />
-                </div>
-                <p class="mt-3 text-3xl font-semibold">
-                    {{
-                        engagement.current_user_rank === null
-                            ? '-'
-                            : `#${engagement.current_user_rank}`
-                    }}
-                </p>
-            </article>
-        </section>
-
-        <section class="surface-card p-5">
             <div
-                class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+                class="mt-2 flex items-center justify-between text-xs text-muted-foreground"
             >
-                <div class="min-w-0">
-                    <div class="flex items-center gap-3">
-                        <Medal class="size-5 text-primary" />
-                        <h2 class="text-base font-semibold">
-                            {{ engagement.level.current.name }}
-                        </h2>
-                    </div>
-                    <p class="mt-2 text-sm text-muted-foreground">
-                        <span v-if="engagement.level.next">
-                            {{ engagement.level.progress.points_to_next }}
-                            points to
-                            {{ engagement.level.next.name }}.
-                        </span>
-                        <span v-else> Highest engagement level reached. </span>
-                    </p>
-                </div>
-                <div class="w-full lg:max-w-md">
-                    <div class="h-2 overflow-hidden rounded-full bg-secondary">
-                        <div
-                            class="h-full rounded-full bg-primary"
-                            :style="{
-                                width: `${engagement.level.progress.percentage}%`,
-                            }"
-                        ></div>
-                    </div>
-                    <div
-                        class="mt-2 flex items-center justify-between text-xs text-muted-foreground"
-                    >
-                        <span>
-                            {{ engagement.level.progress.current_points }} pts
-                        </span>
-                        <span>
-                            {{ engagement.level.progress.next_points }} pts
-                        </span>
-                    </div>
-                </div>
+                <span>
+                    {{ engagement.level.progress.current_points }} pts
+                </span>
+                <span>
+                    {{ engagement.level.progress.next_points }} pts
+                </span>
             </div>
-        </section>
+        </SectionCard>
 
-        <section class="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
-            <article class="surface-card p-5">
-                <div class="flex items-center gap-3">
-                    <Award class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">Earning rules</h2>
-                </div>
-                <div class="mt-4 space-y-3">
+        <section class="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+            <SectionCard title="Earning rules">
+                <div class="space-y-3">
                     <div
                         v-for="rule in engagement.rules"
                         :key="rule.label"
-                        class="border-t border-border/70 pt-3"
+                        class="border-t border-border pt-3 first:border-t-0 first:pt-0"
                     >
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
@@ -236,18 +180,14 @@ const formatAction = (value: string) =>
                         </div>
                     </div>
                 </div>
-            </article>
+            </SectionCard>
 
-            <article class="surface-card p-5">
-                <div class="flex items-center gap-3">
-                    <Clock3 class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">Recent points</h2>
-                </div>
-                <div class="mt-4 space-y-3">
+            <SectionCard title="Recent points">
+                <div class="space-y-3">
                     <div
                         v-for="log in engagement.recent"
                         :key="`${log.action}-${log.awarded_on}-${log.points}`"
-                        class="flex items-start justify-between gap-4 border-t border-border/70 pt-3 text-sm"
+                        class="flex items-start justify-between gap-4 border-t border-border pt-3 text-sm first:border-t-0 first:pt-0"
                     >
                         <div class="min-w-0">
                             <p class="font-medium">
@@ -263,26 +203,20 @@ const formatAction = (value: string) =>
                             +{{ log.points }}
                         </span>
                     </div>
-                    <p
+                    <EmptyState
                         v-if="engagement.recent.length === 0"
-                        class="border-t border-border/70 pt-4 text-sm text-muted-foreground"
-                    >
-                        No points earned yet.
-                    </p>
+                        message="No points earned yet."
+                    />
                 </div>
-            </article>
+            </SectionCard>
         </section>
 
-        <section class="surface-card p-5">
-            <div class="flex items-center gap-3">
-                <Trophy class="size-5 text-primary" />
-                <h2 class="text-base font-semibold">Leaderboard</h2>
-            </div>
-            <div class="mt-4 divide-y divide-border/70">
+        <SectionCard title="Leaderboard">
+            <div class="space-y-3">
                 <div
                     v-for="entry in engagement.leaderboard"
                     :key="entry.id ?? entry.name"
-                    class="grid gap-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_140px] md:items-center"
+                    class="grid gap-3 border-t border-border pt-3 text-sm first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_140px] md:items-center"
                 >
                     <div class="flex min-w-0 items-center gap-3">
                         <p class="w-9 shrink-0 font-semibold">
@@ -308,13 +242,11 @@ const formatAction = (value: string) =>
                         {{ entry.total_points }} pts
                     </p>
                 </div>
-                <p
+                <EmptyState
                     v-if="engagement.leaderboard.length === 0"
-                    class="py-4 text-sm text-muted-foreground"
-                >
-                    No alumni engagement points recorded yet.
-                </p>
+                    message="No alumni engagement points recorded yet."
+                />
             </div>
-        </section>
+        </SectionCard>
     </div>
 </template>

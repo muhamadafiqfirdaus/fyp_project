@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import AvailableMentorCard from '@/components/mentorship/AvailableMentorCard.vue';
 import RequestCard from '@/components/mentorship/RequestCard.vue';
 import RequestForm from '@/components/mentorship/RequestForm.vue';
+import { EmptyState, PageHeader, SectionCard } from '@/components/patterns';
 import {
     Dialog,
     DialogContent,
@@ -194,11 +194,10 @@ defineOptions({
 </script>
 
 <template>
-    <div class="space-y-6 px-4 py-6 md:px-6">
-        <Heading
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader
             title="Mentorship"
-            description="Connect students with alumni mentors."
-            variant="small"
+            subtitle="Connect students with alumni mentors."
         />
 
         <p
@@ -262,33 +261,20 @@ defineOptions({
             </button>
         </div>
 
-        <section v-if="role === 'alumni'" class="rounded-lg border bg-card p-5">
-            <div
-                class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
-            >
-                <div class="space-y-1">
-                    <p class="text-sm font-medium text-muted-foreground">
-                        Mentor workspace
-                    </p>
-                    <h2 class="text-xl font-semibold">
-                        Review requests and continue accepted mentorships.
-                    </h2>
-                </div>
-                <Link
-                    href="/settings/profile"
-                    class="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium"
-                >
-                    Edit availability
-                </Link>
-            </div>
-        </section>
+        <SectionCard
+            v-if="role === 'alumni'"
+            title="Mentor workspace"
+            description="Review requests and continue accepted mentorships."
+            link-href="/settings/profile"
+            link-label="Edit availability"
+        />
 
         <section
             v-if="role === 'student' && activeStudentSection === 'available'"
             class="space-y-3"
         >
             <h2 class="text-base font-medium">Available alumni mentors</h2>
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 <AvailableMentorCard
                     v-for="item in available_alumni"
                     :key="item.id"
@@ -297,12 +283,10 @@ defineOptions({
                     @select="openRequestDialog"
                 />
             </div>
-            <p
+            <EmptyState
                 v-if="available_alumni.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                No alumni are currently marked as available for mentorship.
-            </p>
+                message="No alumni are currently marked as available for mentorship."
+            />
         </section>
 
         <Dialog v-if="role === 'student'" v-model:open="requestDialogOpen">
@@ -333,12 +317,10 @@ defineOptions({
                 :item="item"
                 :role="role"
             />
-            <p
+            <EmptyState
                 v-if="requestedItems.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                You have no pending or rejected requests.
-            </p>
+                message="You have no pending or rejected requests."
+            />
         </section>
 
         <section
@@ -353,12 +335,10 @@ defineOptions({
                 :role="role"
                 @cancel="openCancelDialog"
             />
-            <p
+            <EmptyState
                 v-if="acceptedItems.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                You do not have accepted mentors yet.
-            </p>
+                message="You do not have accepted mentors yet."
+            />
         </section>
 
         <section
@@ -372,12 +352,10 @@ defineOptions({
                 :item="item"
                 :role="role"
             />
-            <p
+            <EmptyState
                 v-if="completedItems.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                You do not have completed mentorships yet.
-            </p>
+                message="You do not have completed mentorships yet."
+            />
         </section>
 
         <section
@@ -385,7 +363,7 @@ defineOptions({
             class="space-y-3"
         >
             <h2 class="text-base font-medium">Cancelled mentorships</h2>
-            <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 <article
                     v-for="item in cancelledItems"
                     :key="item.id"
@@ -419,7 +397,7 @@ defineOptions({
 
         <section
             v-if="role === 'alumni'"
-            class="grid items-start gap-5 xl:grid-cols-3"
+            class="grid items-start gap-6 xl:grid-cols-3"
         >
             <div class="space-y-3">
                 <div class="flex items-center justify-between gap-3">
@@ -434,12 +412,10 @@ defineOptions({
                     :item="item"
                     :role="role"
                 />
-                <p
+                <EmptyState
                     v-if="incomingItems.length === 0"
-                    class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-                >
-                    You have no incoming requests.
-                </p>
+                    message="You have no incoming requests."
+                />
             </div>
 
             <aside class="space-y-3">
@@ -456,12 +432,10 @@ defineOptions({
                     :role="role"
                     @cancel="openCancelDialog"
                 />
-                <p
+                <EmptyState
                     v-if="acceptedIncomingItems.length === 0"
-                    class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-                >
-                    You do not have active mentorships yet.
-                </p>
+                    message="You do not have active mentorships yet."
+                />
             </aside>
 
             <aside class="space-y-3">
@@ -477,12 +451,10 @@ defineOptions({
                     :item="item"
                     :role="role"
                 />
-                <p
+                <EmptyState
                     v-if="completedIncomingItems.length === 0"
-                    class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-                >
-                    You do not have completed mentorships yet.
-                </p>
+                    message="You do not have completed mentorships yet."
+                />
             </aside>
         </section>
 
@@ -491,7 +463,7 @@ defineOptions({
             class="space-y-3"
         >
             <h2 class="text-base font-medium">Cancelled mentorships</h2>
-            <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 <article
                     v-for="item in cancelledItems"
                     :key="item.id"
@@ -562,7 +534,7 @@ defineOptions({
                         <button
                             type="submit"
                             :disabled="cancelSubmitting"
-                            class="rounded-md bg-[#dc2626] px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+                            class="rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground disabled:opacity-60"
                         >
                             {{
                                 cancelSubmitting

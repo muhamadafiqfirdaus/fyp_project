@@ -20,15 +20,15 @@ withDefaults(
 <template>
     <div
         v-if="variant === 'split-image'"
-        class="flex min-h-svh flex-col bg-[#faf8ff] text-[#1a1b21]"
+        class="flex min-h-svh flex-col bg-background text-foreground"
     >
         <header
-            class="sticky top-0 z-50 w-full border-b border-[#c5c5d3] bg-[#faf8ff]"
+            class="sticky top-0 z-50 w-full border-b border-border bg-background"
         >
             <div class="flex h-16 items-center px-8 lg:px-12">
                 <Link
                     :href="home()"
-                    class="inline-flex items-center text-[#00236f]"
+                    class="inline-flex items-center text-primary"
                 >
                     <span class="text-xl font-bold">MMU Connect</span>
                 </Link>
@@ -37,7 +37,7 @@ withDefaults(
 
         <main class="flex w-full flex-grow">
             <section
-                class="relative hidden w-1/2 bg-[#f4f3fa] lg:block"
+                class="relative hidden w-1/2 bg-secondary lg:block"
                 aria-hidden="true"
             >
                 <img
@@ -60,7 +60,7 @@ withDefaults(
                         >
                             {{ title }}
                         </h1>
-                        <p class="text-base leading-6 text-[#444651]">
+                        <p class="text-base leading-6 text-muted-foreground">
                             {{ description }}
                         </p>
                     </div>

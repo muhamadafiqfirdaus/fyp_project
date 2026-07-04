@@ -46,7 +46,7 @@ const triggerClasses = computed(() => {
 
 const badgeClasses = computed(() => {
     if (props.variant === 'header') {
-        return 'absolute -top-1 -right-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#dc2626] px-1 text-[10px] font-semibold text-white';
+        return 'absolute -top-1 -right-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground';
     }
 
     return 'absolute -top-1 -right-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground';
@@ -189,7 +189,7 @@ function markAllRead(): void {
                             class="mt-1 inline-block size-2 shrink-0 rounded-full"
                             :class="
                                 notification.read_at === null
-                                    ? 'bg-[#dc2626]'
+                                    ? 'bg-primary'
                                     : 'bg-transparent'
                             "
                             aria-hidden="true"

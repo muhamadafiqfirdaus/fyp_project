@@ -77,7 +77,7 @@ const emit = defineEmits<{
         <div class="mt-4 flex items-center justify-between gap-2">
             <Link
                 :href="alumni.show_url"
-                class="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+                class="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground transition hover:bg-secondary"
             >
                 View profile
             </Link>

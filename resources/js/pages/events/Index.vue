@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { CalendarDays, MapPin, Monitor, SearchX, Users } from 'lucide-vue-next';
+import { CalendarDays, MapPin, Monitor, Users } from 'lucide-vue-next';
 import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
-import Heading from '@/components/Heading.vue';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState, PageHeader, StatusBadge, statusTone } from '@/components/patterns';
 
 type EventItem = {
     id: number;
@@ -66,17 +65,17 @@ const seatsLabel = (event: EventItem) => {
 <template>
     <Head title="Events" />
 
-    <div class="space-y-6 p-4">
-        <Heading
+    <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <PageHeader
             title="Events"
-            description="Browse and join published online and offline events."
+            subtitle="Browse and join published online and offline events."
         />
 
-        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             <article
                 v-for="event in events"
                 :key="event.id"
-                class="interactive-card group overflow-hidden rounded-lg border"
+                class="interactive-card group flex flex-col overflow-hidden rounded-lg border"
             >
                 <div class="h-36 bg-muted">
                     <img
@@ -94,15 +93,17 @@ const seatsLabel = (event: EventItem) => {
                     </div>
                 </div>
 
-                <div class="space-y-4 p-4">
+                <div class="flex flex-1 flex-col space-y-4 p-4">
                     <div class="flex flex-wrap gap-2">
-                        <Badge variant="secondary" class="capitalize">
+                        <StatusBadge :tone="statusTone(event.mode)">
                             {{ event.mode }}
-                        </Badge>
-                        <Badge v-if="event.is_registered">Joined</Badge>
-                        <Badge v-else-if="event.is_full" variant="destructive">
+                        </StatusBadge>
+                        <StatusBadge v-if="event.is_registered" tone="success">
+                            Joined
+                        </StatusBadge>
+                        <StatusBadge v-else-if="event.is_full" tone="danger">
                             Full
-                        </Badge>
+                        </StatusBadge>
                     </div>
 
                     <div class="space-y-2">
@@ -117,7 +118,7 @@ const seatsLabel = (event: EventItem) => {
                     <div class="grid gap-2 text-sm">
                         <div class="flex items-start gap-2">
                             <CalendarDays
-                                class="interactive-icon mt-0.5 size-4 text-muted-foreground transition-colors"
+                                class="mt-0.5 size-4 text-muted-foreground"
                             />
                             <span>{{ formatDateTime(event.starts_at) }}</span>
                         </div>
@@ -126,16 +127,14 @@ const seatsLabel = (event: EventItem) => {
                                 :is="
                                     event.mode === 'offline' ? MapPin : Monitor
                                 "
-                                class="interactive-icon mt-0.5 size-4 text-muted-foreground transition-colors"
+                                class="mt-0.5 size-4 text-muted-foreground"
                             />
                             <span class="line-clamp-2">{{
                                 eventVenue(event)
                             }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Users
-                                class="interactive-icon size-4 text-muted-foreground transition-colors"
-                            />
+                            <Users class="size-4 text-muted-foreground" />
                             <span>
                                 {{ event.attendees_count }} attending ·
                                 {{ seatsLabel(event) }}
@@ -145,27 +144,18 @@ const seatsLabel = (event: EventItem) => {
 
                     <Link
                         :href="event.show_url"
-                        class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                        class="mt-auto inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                         View details
                     </Link>
                 </div>
             </article>
 
-            <div
+            <EmptyState
                 v-if="events.length === 0"
-                class="col-span-full flex flex-col items-center gap-3 rounded-lg border border-dashed p-8 text-center"
-            >
-                <SearchX class="size-8 text-muted-foreground" />
-                <div>
-                    <p class="font-medium">
-                        No published events available yet.
-                    </p>
-                    <p class="text-sm text-muted-foreground">
-                        Check back later for upcoming events.
-                    </p>
-                </div>
-            </div>
+                message="No published events available yet."
+                class="col-span-full"
+            />
         </section>
     </div>
 </template>
