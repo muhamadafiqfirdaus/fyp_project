@@ -16,7 +16,10 @@ defineProps<{
                 <h2 class="text-base font-semibold text-foreground">
                     {{ title }}
                 </h2>
-                <p v-if="description" class="mt-1 text-sm text-muted-foreground">
+                <p
+                    v-if="description"
+                    class="mt-1 text-sm text-muted-foreground"
+                >
                     {{ description }}
                 </p>
             </div>

@@ -200,7 +200,9 @@ const footerLinks = [
                     >
                         Who is MMU Connect For?
                     </h2>
-                    <p class="mx-auto mt-2 max-w-2xl text-base text-muted-foreground">
+                    <p
+                        class="mx-auto mt-2 max-w-2xl text-base text-muted-foreground"
+                    >
                         Tailored resources and networks for every member of our
                         university community.
                     </p>
@@ -223,7 +225,9 @@ const footerLinks = [
                         >
                             {{ audience.title }}
                         </h3>
-                        <ul class="space-y-2 text-sm leading-5 text-muted-foreground">
+                        <ul
+                            class="space-y-2 text-sm leading-5 text-muted-foreground"
+                        >
                             <li
                                 v-for="benefit in audience.benefits"
                                 :key="benefit"
@@ -276,7 +280,9 @@ const footerLinks = [
                                 >
                                     {{ feature.title }}
                                 </h3>
-                                <p class="text-sm leading-5 text-muted-foreground">
+                                <p
+                                    class="text-sm leading-5 text-muted-foreground"
+                                >
                                     {{ feature.description }}
                                 </p>
                             </div>

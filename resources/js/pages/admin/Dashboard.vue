@@ -13,10 +13,13 @@ import {
     Users,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
+import ApexChart from '@/components/ApexChart.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 
 type CountMap = Record<string, number>;
+
+type GrowthMetric = { value: number; change_pct: number | null };
 
 type Summary = {
     pending_users: number;
@@ -69,8 +72,29 @@ type UserRegistrationPoint = {
     admin: number;
 };
 
+type MonthlyActivityPoint = {
+    label: string;
+    postings: number;
+    events: number;
+    mentorship_requests: number;
+};
+
+type EngagementDailyPoint = { label: string; points: number };
+
 const props = defineProps<{
     summary: Summary;
+    growth: {
+        new_users: GrowthMetric;
+        new_postings: GrowthMetric;
+        new_events: GrowthMetric;
+        new_mentorship_requests: GrowthMetric;
+    };
+    rates: {
+        mentorship_acceptance: number | null;
+        posting_approval: number | null;
+        event_fill: number | null;
+        email_verification: number | null;
+    };
     users: {
         total: number;
         by_status: CountMap;
@@ -99,9 +123,13 @@ const props = defineProps<{
         points_today: number;
         points_this_week: number;
         top_contributors: TopContributor[];
+        points_by_action: { action: string; points: number }[];
+        active_alumni_30d: number;
     };
     charts: {
         user_registrations: UserRegistrationPoint[];
+        monthly_activity: MonthlyActivityPoint[];
+        engagement_daily: EngagementDailyPoint[];
     };
     recent: {
         users: RecentUser[];
@@ -177,10 +205,6 @@ const formatDate = (value: string | null) => {
 
 const countEntries = (counts: CountMap) => Object.entries(counts);
 
-const maxRegistrationTotal = computed(() =>
-    Math.max(...props.charts.user_registrations.map((item) => item.total), 1),
-);
-
 const postingStatusTotal = computed(() =>
     Math.max(
         Object.values(props.postings.by_status).reduce(
@@ -210,6 +234,88 @@ const topContributorMax = computed(() =>
 
 const percentageWidth = (value: number, max: number) =>
     `${Math.max(Math.round((value / max) * 100), value > 0 ? 3 : 0)}%`;
+
+// Chart series computeds
+const registrationSeries = computed(() => [
+    {
+        name: 'Registrations',
+        data: props.charts.user_registrations.map((point) => point.total),
+    },
+]);
+
+const registrationCategories = computed(() =>
+    props.charts.user_registrations.map((point) => point.label),
+);
+
+const engagementSeries = computed(() => [
+    {
+        name: 'Points awarded',
+        data: props.charts.engagement_daily.map((point) => point.points),
+    },
+]);
+
+const engagementCategories = computed(() =>
+    props.charts.engagement_daily.map((point) => point.label),
+);
+
+const activitySeries = computed(() => [
+    {
+        name: 'Postings',
+        data: props.charts.monthly_activity.map((p) => p.postings),
+    },
+    {
+        name: 'Events',
+        data: props.charts.monthly_activity.map((p) => p.events),
+    },
+    {
+        name: 'Mentorship',
+        data: props.charts.monthly_activity.map((p) => p.mentorship_requests),
+    },
+]);
+
+const activityCategories = computed(() =>
+    props.charts.monthly_activity.map((point) => point.label),
+);
+
+const rateCards = computed(() => [
+    {
+        label: 'Mentorship acceptance',
+        value: props.rates.mentorship_acceptance,
+    },
+    { label: 'Posting approval', value: props.rates.posting_approval },
+    { label: 'Event fill', value: props.rates.event_fill },
+    { label: 'Email verification', value: props.rates.email_verification },
+]);
+
+const growthCards = computed(() => [
+    {
+        label: 'New users this month',
+        metric: props.growth.new_users,
+        icon: Users,
+    },
+    {
+        label: 'New postings',
+        metric: props.growth.new_postings,
+        icon: BriefcaseBusiness,
+    },
+    {
+        label: 'New events',
+        metric: props.growth.new_events,
+        icon: CalendarDays,
+    },
+    {
+        label: 'New mentorship requests',
+        metric: props.growth.new_mentorship_requests,
+        icon: MessageCircle,
+    },
+]);
+
+const formatAction = (action: string) =>
+    action.replaceAll('_', ' ').replace(/^\w/, (c) => c.toUpperCase());
+
+const maxActionPoints = computed(() =>
+    Math.max(...props.engagement.points_by_action.map((e) => e.points), 1),
+);
 </script>
 
 <template>
@@ -221,6 +327,46 @@ const percentageWidth = (value: number, max: number) =>
             description="Monitor approvals, platform activity, and engagement from one operating view."
         />
 
+        <!-- 1. Growth cards -->
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div
+                v-for="card in growthCards"
+                :key="card.label"
+                class="rounded-lg border border-border bg-card p-5"
+            >
+                <div class="flex items-center justify-between">
+                    <span class="rounded-md bg-primary/10 p-2">
+                        <component
+                            :is="card.icon"
+                            class="size-5 text-primary"
+                        />
+                    </span>
+                    <Badge
+                        v-if="card.metric.change_pct !== null"
+                        :class="
+                            card.metric.change_pct >= 0
+                                ? 'bg-success/10 text-success'
+                                : 'bg-destructive/10 text-destructive'
+                        "
+                        variant="secondary"
+                    >
+                        {{ card.metric.change_pct >= 0 ? '↑' : '↓' }}
+                        {{ Math.abs(card.metric.change_pct) }}%
+                    </Badge>
+                    <Badge v-else-if="card.metric.value > 0" variant="secondary"
+                        >New</Badge
+                    >
+                </div>
+                <p class="mt-4 text-3xl font-semibold text-foreground">
+                    {{ card.metric.value }}
+                </p>
+                <p class="mt-1 text-sm font-medium text-muted-foreground">
+                    {{ card.label }}
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. Needs-attention cards -->
         <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <Link
                 v-for="item in actionCards"
@@ -244,100 +390,198 @@ const percentageWidth = (value: number, max: number) =>
             </Link>
         </section>
 
-        <section class="grid gap-4 xl:grid-cols-3">
+        <!-- 3. Chart row 1: registrations area + engagement line -->
+        <section class="grid gap-4 xl:grid-cols-2">
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">
                     <TrendingUp class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">User registrations</h2>
+                    <h2 class="text-base font-semibold">
+                        User registrations (6 months)
+                    </h2>
                 </div>
-                <div
-                    class="mt-5 flex h-48 items-end gap-3 border-b border-l border-border/80 px-2 pt-4"
-                >
-                    <div
-                        v-for="month in charts.user_registrations"
-                        :key="month.label"
-                        class="flex min-w-0 flex-1 flex-col items-center gap-2"
-                    >
-                        <div class="flex h-36 w-full items-end justify-center">
-                            <div
-                                class="w-full max-w-10 rounded-t-md bg-primary"
-                                :style="{
-                                    height: percentageWidth(
-                                        month.total,
-                                        maxRegistrationTotal,
-                                    ),
-                                }"
-                                :title="`${month.total} registrations`"
-                            ></div>
-                        </div>
-                        <p
-                            class="w-full truncate text-center text-xs text-muted-foreground"
-                        >
-                            {{ month.label }}
-                        </p>
-                    </div>
-                </div>
-                <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
-                    <div class="rounded-md border px-3 py-2">
-                        <p class="text-muted-foreground">Students</p>
-                        <p class="font-semibold">
-                            {{
-                                charts.user_registrations.reduce(
-                                    (sum, item) => sum + item.student,
-                                    0,
-                                )
-                            }}
-                        </p>
-                    </div>
-                    <div class="rounded-md border px-3 py-2">
-                        <p class="text-muted-foreground">Alumni</p>
-                        <p class="font-semibold">
-                            {{
-                                charts.user_registrations.reduce(
-                                    (sum, item) => sum + item.alumni,
-                                    0,
-                                )
-                            }}
-                        </p>
-                    </div>
+                <div class="mt-4">
+                    <ApexChart
+                        type="area"
+                        :series="registrationSeries"
+                        :options="{
+                            xaxis: { categories: registrationCategories },
+                        }"
+                    />
                 </div>
             </article>
 
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">
+                    <Sparkles class="size-5 text-primary" />
+                    <h2 class="text-base font-semibold">
+                        Engagement points (30 days)
+                    </h2>
+                </div>
+                <div class="mt-4">
+                    <ApexChart
+                        type="line"
+                        :series="engagementSeries"
+                        :options="{
+                            xaxis: {
+                                categories: engagementCategories,
+                                tickAmount: 6,
+                            },
+                        }"
+                    />
+                </div>
+            </article>
+        </section>
+
+        <!-- 4. Chart row 2: activity bar + rates radial -->
+        <section class="grid gap-4 xl:grid-cols-2">
+            <article class="surface-card p-5">
+                <div class="flex items-center gap-3">
                     <BarChart3 class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">Posting status</h2>
+                    <h2 class="text-base font-semibold">
+                        Platform activity (6 months)
+                    </h2>
+                </div>
+                <div class="mt-4">
+                    <ApexChart
+                        type="bar"
+                        :series="activitySeries"
+                        :options="{
+                            xaxis: { categories: activityCategories },
+                            plotOptions: {
+                                bar: { columnWidth: '60%', borderRadius: 3 },
+                            },
+                        }"
+                    />
+                </div>
+            </article>
+
+            <article class="surface-card p-5">
+                <div class="flex items-center gap-3">
+                    <ShieldCheck class="size-5 text-primary" />
+                    <h2 class="text-base font-semibold">Health rates</h2>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                    <div
+                        v-for="rate in rateCards"
+                        :key="rate.label"
+                        class="flex flex-col items-center"
+                    >
+                        <ApexChart
+                            type="radialBar"
+                            :height="140"
+                            :series="[rate.value ?? 0]"
+                            :options="{
+                                plotOptions: {
+                                    radialBar: {
+                                        hollow: { size: '55%' },
+                                        dataLabels: {
+                                            name: { show: false },
+                                            value: {
+                                                fontSize: '14px',
+                                                offsetY: 5,
+                                            },
+                                        },
+                                    },
+                                },
+                                labels: [rate.label],
+                            }"
+                        />
+                        <p
+                            class="text-center text-xs font-medium text-muted-foreground"
+                        >
+                            {{ rate.label }}
+                            <span v-if="rate.value === null" class="block"
+                                >No data yet</span
+                            >
+                        </p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- 5. Engagement breakdown -->
+        <section class="grid gap-4 xl:grid-cols-2">
+            <article class="surface-card p-5">
+                <div class="flex items-center gap-3">
+                    <Sparkles class="size-5 text-primary" />
+                    <h2 class="text-base font-semibold">Points by activity</h2>
                 </div>
                 <div class="mt-5 space-y-4">
                     <div
-                        v-for="row in postingStatusRows"
-                        :key="row.status"
-                        class="space-y-2"
+                        v-for="entry in engagement.points_by_action"
+                        :key="entry.action"
+                        class="space-y-1"
                     >
-                        <div
-                            class="flex items-center justify-between gap-3 text-sm"
-                        >
-                            <span class="text-muted-foreground">
-                                {{ formatLabel(row.status) }}
-                            </span>
-                            <span class="font-medium">
-                                {{ row.count }}
-                                {{ row.count === 1 ? 'posting' : 'postings' }}
-                                · {{ row.percentage }}%
-                            </span>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-muted-foreground">{{
+                                formatAction(entry.action)
+                            }}</span>
+                            <span class="font-medium"
+                                >{{ entry.points }} pts</span
+                            >
                         </div>
                         <div
                             class="h-2 overflow-hidden rounded-full bg-secondary"
                         >
                             <div
                                 class="h-full rounded-full bg-primary"
-                                :style="{ width: `${row.percentage}%` }"
+                                :style="{
+                                    width:
+                                        (entry.points / maxActionPoints) * 100 +
+                                        '%',
+                                }"
                             ></div>
                         </div>
                     </div>
+                    <p
+                        v-if="engagement.points_by_action.length === 0"
+                        class="rounded-md border px-3 py-4 text-center text-sm text-muted-foreground"
+                    >
+                        No engagement recorded yet.
+                    </p>
                 </div>
             </article>
 
+            <article class="surface-card p-5">
+                <div class="flex items-center gap-3">
+                    <TrendingUp class="size-5 text-primary" />
+                    <h2 class="text-base font-semibold">Engagement stats</h2>
+                </div>
+                <div class="mt-5 grid grid-cols-2 gap-3">
+                    <div class="rounded-md border px-4 py-3">
+                        <p class="text-sm text-muted-foreground">
+                            Active alumni (30d)
+                        </p>
+                        <p class="mt-1 text-2xl font-semibold">
+                            {{ engagement.active_alumni_30d }}
+                        </p>
+                    </div>
+                    <div class="rounded-md border px-4 py-3">
+                        <p class="text-sm text-muted-foreground">
+                            Total points
+                        </p>
+                        <p class="mt-1 text-2xl font-semibold">
+                            {{ engagement.total_points }}
+                        </p>
+                    </div>
+                    <div class="rounded-md border px-4 py-3">
+                        <p class="text-sm text-muted-foreground">Today</p>
+                        <p class="mt-1 text-2xl font-semibold">
+                            {{ engagement.points_today }}
+                        </p>
+                    </div>
+                    <div class="rounded-md border px-4 py-3">
+                        <p class="text-sm text-muted-foreground">This week</p>
+                        <p class="mt-1 text-2xl font-semibold">
+                            {{ engagement.points_this_week }}
+                        </p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- 6. Top contributors + supporting stats -->
+        <section class="grid gap-4 xl:grid-cols-3">
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">
                     <Sparkles class="size-5 text-primary" />
@@ -381,9 +625,42 @@ const percentageWidth = (value: number, max: number) =>
                     </p>
                 </div>
             </article>
-        </section>
 
-        <section class="grid gap-4 xl:grid-cols-3">
+            <article class="surface-card p-5">
+                <div class="flex items-center gap-3">
+                    <BarChart3 class="size-5 text-primary" />
+                    <h2 class="text-base font-semibold">Posting status</h2>
+                </div>
+                <div class="mt-5 space-y-4">
+                    <div
+                        v-for="row in postingStatusRows"
+                        :key="row.status"
+                        class="space-y-2"
+                    >
+                        <div
+                            class="flex items-center justify-between gap-3 text-sm"
+                        >
+                            <span class="text-muted-foreground">
+                                {{ formatLabel(row.status) }}
+                            </span>
+                            <span class="font-medium">
+                                {{ row.count }}
+                                {{ row.count === 1 ? 'posting' : 'postings' }}
+                                · {{ row.percentage }}%
+                            </span>
+                        </div>
+                        <div
+                            class="h-2 overflow-hidden rounded-full bg-secondary"
+                        >
+                            <div
+                                class="h-full rounded-full bg-primary"
+                                :style="{ width: `${row.percentage}%` }"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">
                     <ShieldCheck class="size-5 text-primary" />
@@ -423,7 +700,10 @@ const percentageWidth = (value: number, max: number) =>
                     </div>
                 </div>
             </article>
+        </section>
 
+        <!-- Additional stats: jobs, events, mentorship -->
+        <section class="grid gap-4 xl:grid-cols-3">
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">
                     <BriefcaseBusiness class="size-5 text-primary" />
@@ -454,12 +734,12 @@ const percentageWidth = (value: number, max: number) =>
                 <div
                     class="mt-5 flex items-center justify-between rounded-md border px-3 py-2 text-sm"
                 >
-                    <span class="text-muted-foreground">
-                        Renewed in 30 days
-                    </span>
-                    <span class="font-semibold">
-                        {{ postings.renewed_recently }}
-                    </span>
+                    <span class="text-muted-foreground"
+                        >Renewed in 30 days</span
+                    >
+                    <span class="font-semibold">{{
+                        postings.renewed_recently
+                    }}</span>
                 </div>
             </article>
 
@@ -509,9 +789,7 @@ const percentageWidth = (value: number, max: number) =>
                     </div>
                 </div>
             </article>
-        </section>
 
-        <section class="grid gap-4 xl:grid-cols-2">
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">
                     <MessageCircle class="size-5 text-primary" />
@@ -537,58 +815,9 @@ const percentageWidth = (value: number, max: number) =>
                     {{ mentorship.messages }} mentorship messages sent.
                 </p>
             </article>
-
-            <article class="surface-card p-5">
-                <div class="flex items-center gap-3">
-                    <Sparkles class="size-5 text-primary" />
-                    <h2 class="text-base font-semibold">Alumni engagement</h2>
-                </div>
-                <div class="mt-5 grid gap-3 md:grid-cols-3">
-                    <div class="rounded-md border px-4 py-3">
-                        <p class="text-muted-foreground">Total points</p>
-                        <p class="mt-1 text-2xl font-semibold">
-                            {{ engagement.total_points }}
-                        </p>
-                    </div>
-                    <div class="rounded-md border px-4 py-3">
-                        <p class="text-muted-foreground">Today</p>
-                        <p class="mt-1 text-2xl font-semibold">
-                            {{ engagement.points_today }}
-                        </p>
-                    </div>
-                    <div class="rounded-md border px-4 py-3">
-                        <p class="text-muted-foreground">This week</p>
-                        <p class="mt-1 text-2xl font-semibold">
-                            {{ engagement.points_this_week }}
-                        </p>
-                    </div>
-                </div>
-                <div class="mt-5 space-y-2">
-                    <div
-                        v-for="contributor in engagement.top_contributors"
-                        :key="contributor.id ?? contributor.name"
-                        class="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
-                    >
-                        <div>
-                            <p class="font-medium">{{ contributor.name }}</p>
-                            <p class="text-xs text-muted-foreground">
-                                {{ contributor.email ?? '-' }}
-                            </p>
-                        </div>
-                        <Badge variant="secondary">
-                            {{ contributor.total_points }} pts
-                        </Badge>
-                    </div>
-                    <p
-                        v-if="engagement.top_contributors.length === 0"
-                        class="rounded-md border px-3 py-4 text-center text-sm text-muted-foreground"
-                    >
-                        No alumni engagement points recorded yet.
-                    </p>
-                </div>
-            </article>
         </section>
 
+        <!-- Recent tables -->
         <section class="grid gap-4 xl:grid-cols-3">
             <article class="surface-card p-5">
                 <div class="flex items-center gap-3">

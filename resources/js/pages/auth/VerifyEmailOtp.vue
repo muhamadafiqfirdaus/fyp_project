@@ -61,7 +61,9 @@ defineOptions({
             <div class="flex items-start gap-3 text-sm">
                 <MailCheck class="mt-0.5 size-5 text-primary" />
                 <div>
-                    <p class="font-semibold text-foreground">Check your email</p>
+                    <p class="font-semibold text-foreground">
+                        Check your email
+                    </p>
                     <p class="mt-1 leading-6 text-muted-foreground">
                         We sent a 6-digit verification code to
                         <span class="font-semibold text-foreground">{{

@@ -2,7 +2,12 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { CalendarDays, MapPin, Monitor, Users } from 'lucide-vue-next';
 import GeneratedEventCover from '@/components/GeneratedEventCover.vue';
-import { EmptyState, PageHeader, StatusBadge, statusTone } from '@/components/patterns';
+import {
+    EmptyState,
+    PageHeader,
+    StatusBadge,
+    statusTone,
+} from '@/components/patterns';
 
 type EventItem = {
     id: number;

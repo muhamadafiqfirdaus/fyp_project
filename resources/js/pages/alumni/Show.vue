@@ -133,7 +133,9 @@ const canRequestMentorship = computed(
         </SectionCard>
 
         <SectionCard title="Overview">
-            <p class="max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground">
+            <p
+                class="max-w-3xl text-sm leading-7 whitespace-pre-wrap text-muted-foreground"
+            >
                 {{ alumni.bio || 'No bio added yet.' }}
             </p>
         </SectionCard>
@@ -197,10 +199,7 @@ const canRequestMentorship = computed(
         </SectionCard>
 
         <SectionCard title="Skills">
-            <div
-                v-if="alumni.skills.length"
-                class="flex flex-wrap gap-2"
-            >
+            <div v-if="alumni.skills.length" class="flex flex-wrap gap-2">
                 <span
                     v-for="skill in alumni.skills"
                     :key="skill"

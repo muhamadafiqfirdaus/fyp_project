@@ -11,7 +11,16 @@
       "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://fyp_project.test\" -TimeoutSec 5 -UseBasicParsing; \"Status: $\\($r.StatusCode\\)\" } catch { \"Error: $_\" })",
       "PowerShell(npx playwright install chromium --with-deps 2>&1 | Select-Object -Last 3)",
       "PowerShell(cd C:\\\\Users\\\\acer\\\\Herd\\\\fyp_project && php artisan tinker --execute=\"App\\\\Models\\\\User::select\\('email','role','status'\\)->take\\(6\\)->get\\(\\)->each\\(fn\\(\\\\$u\\) => print\\(\\\\$u->email.' | '.\\\\$u->role->value.' | '.\\\\$u->status->value.PHP_EOL\\)\\);\" 2>&1)",
-      "PowerShell(php \"C:\\\\Users\\\\acer\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-acer-Herd-fyp-project\\\\d5d4cebe-c453-4220-9032-ccd201f71b89\\\\scratchpad\\\\get_users.php\" 2>&1)"
+      "PowerShell(php \"C:\\\\Users\\\\acer\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-acer-Herd-fyp-project\\\\d5d4cebe-c453-4220-9032-ccd201f71b89\\\\scratchpad\\\\get_users.php\" 2>&1)",
+      "PowerShell(php artisan test tests/Feature/Admin/DashboardTest.php --filter=\"growth deltas\" 2>&1)",
+      "PowerShell(php artisan test tests/Feature/Admin/DashboardTest.php 2>&1)",
+      "PowerShell(composer run *)",
+      "Bash(php artisan *)",
+      "PowerShell(php artisan test tests/Feature/Admin/DashboardTest.php --filter=\"monthly activity\" 2>&1)",
+      "PowerShell(git checkout *)",
+      "PowerShell(php artisan test tests/Feature/Admin/DashboardTest.php --filter=\"engagement analytics\" 2>&1)",
+      "PowerShell(php artisan test tests/Feature/Admin/DashboardTest.php --filter=\"rate\" 2>&1)",
+      "PowerShell(php artisan test 2>&1)"
     ]
   }
 }

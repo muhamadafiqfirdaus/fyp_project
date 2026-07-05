@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 import { cn } from '@/lib/utils';
-import { statusBadgeVariants  } from './statusBadge';
-import type {StatusBadgeVariants} from './statusBadge';
+import { statusBadgeVariants } from './statusBadge';
+import type { StatusBadgeVariants } from './statusBadge';
 
 const props = defineProps<{
     tone?: StatusBadgeVariants['tone'];

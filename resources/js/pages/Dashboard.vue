@@ -384,7 +384,9 @@ defineOptions({
 
                 <SectionCard
                     title="Engagement points"
-                    :link-href="engagement?.engagement_href ?? '/alumni/engagement'"
+                    :link-href="
+                        engagement?.engagement_href ?? '/alumni/engagement'
+                    "
                 >
                     <div class="grid grid-cols-3 gap-3">
                         <StatCard
@@ -466,7 +468,9 @@ defineOptions({
                         />
                         <StatCard
                             label="Pending completion"
-                            :value="alumniDashboard.mentorship.completion_pending"
+                            :value="
+                                alumniDashboard.mentorship.completion_pending
+                            "
                         />
                         <StatCard
                             label="Completed"
@@ -478,7 +482,9 @@ defineOptions({
                         :href="alumniDashboard.mentorship.latest.href"
                         class="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm"
                     >
-                        <MessageCircle class="mt-0.5 size-4 text-muted-foreground" />
+                        <MessageCircle
+                            class="mt-0.5 size-4 text-muted-foreground"
+                        />
                         <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
@@ -632,7 +638,9 @@ defineOptions({
 
                 <SectionCard
                     title="Alumni engagement ranking"
-                    :link-href="engagement?.engagement_href ?? '/alumni/engagement'"
+                    :link-href="
+                        engagement?.engagement_href ?? '/alumni/engagement'
+                    "
                 >
                     <p class="-mt-2 mb-3 text-sm text-muted-foreground">
                         Your current rank:
@@ -722,7 +730,9 @@ defineOptions({
                         />
                         <StatCard
                             label="Pending completion"
-                            :value="studentDashboard.mentorship.completion_pending"
+                            :value="
+                                studentDashboard.mentorship.completion_pending
+                            "
                         />
                         <StatCard
                             label="Completed"
@@ -734,7 +744,9 @@ defineOptions({
                         :href="studentDashboard.mentorship.latest.href"
                         class="mt-4 flex items-start gap-3 border-t border-border pt-4 text-sm"
                     >
-                        <MessageCircle class="mt-0.5 size-4 text-muted-foreground" />
+                        <MessageCircle
+                            class="mt-0.5 size-4 text-muted-foreground"
+                        />
                         <div class="min-w-0">
                             <span class="block font-medium">
                                 {{
@@ -783,7 +795,9 @@ defineOptions({
                             </p>
                         </Link>
                         <EmptyState
-                            v-if="studentDashboard.mentors.featured.length === 0"
+                            v-if="
+                                studentDashboard.mentors.featured.length === 0
+                            "
                             message="No mentors available right now."
                         />
                     </div>
@@ -893,7 +907,9 @@ defineOptions({
             <PageHeader
                 eyebrow="Employer dashboard"
                 :title="`Welcome back, ${user.name}`"
-                :subtitle="employerDashboard.profile.company_name || 'Company profile'"
+                :subtitle="
+                    employerDashboard.profile.company_name || 'Company profile'
+                "
             >
                 <template #actions>
                     <Link
@@ -1070,7 +1086,9 @@ defineOptions({
                             </div>
                         </Link>
                         <EmptyState
-                            v-if="employerDashboard.postings.latest.length === 0"
+                            v-if="
+                                employerDashboard.postings.latest.length === 0
+                            "
                             message="No postings yet."
                         />
                     </div>
@@ -1087,7 +1105,9 @@ defineOptions({
                         />
                         <StatCard
                             label="From postings"
-                            :value="employerDashboard.messages.posting_conversations"
+                            :value="
+                                employerDashboard.messages.posting_conversations
+                            "
                         />
                     </div>
                     <p
@@ -1116,7 +1136,9 @@ defineOptions({
                     href="/postings"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                    <div
+                        class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary"
+                    >
                         <BriefcaseBusiness class="size-5" />
                     </div>
                     <p class="font-medium">Jobs & internships</p>
@@ -1125,7 +1147,9 @@ defineOptions({
                     href="/events"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                    <div
+                        class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary"
+                    >
                         <CalendarDays class="size-5" />
                     </div>
                     <p class="font-medium">Events</p>
@@ -1134,7 +1158,9 @@ defineOptions({
                     href="/mentorship"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                    <div
+                        class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary"
+                    >
                         <MessageCircle class="size-5" />
                     </div>
                     <p class="font-medium">Mentorship</p>
@@ -1144,7 +1170,9 @@ defineOptions({
                     href="/admin/dashboard"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                    <div
+                        class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary"
+                    >
                         <Award class="size-5" />
                     </div>
                     <p class="font-medium">Admin analytics</p>
@@ -1154,7 +1182,9 @@ defineOptions({
                     href="/employer/postings"
                     class="rounded-xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 hover:bg-secondary/40"
                 >
-                    <div class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary">
+                    <div
+                        class="mb-3 inline-flex rounded-lg bg-primary/10 p-2 text-primary"
+                    >
                         <Clock3 class="size-5" />
                     </div>
                     <p class="font-medium">Employer postings</p>

@@ -595,7 +595,8 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         v-if="createLatitude && createLongitude"
                                         class="text-xs text-muted-foreground"
                                     >
-                                        Pinned coordinates: {{ createLatitude }},
+                                        Pinned coordinates:
+                                        {{ createLatitude }},
                                         {{ createLongitude }}
                                     </p>
                                 </div>
@@ -628,10 +629,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
         </PageHeader>
 
         <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            <StatCard
-                label="Published"
-                :value="eventCounts('published')"
-            />
+            <StatCard label="Published" :value="eventCounts('published')" />
             <StatCard label="Upcoming" :value="upcomingEvents" />
             <StatCard label="Registrations" :value="totalRegistrations" />
             <StatCard label="Full events" :value="fullEvents" />
@@ -688,9 +686,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                 <h2 class="truncate text-base font-semibold">
                                     {{ event.title }}
                                 </h2>
-                                <StatusBadge
-                                    :tone="statusTone(event.status)"
-                                >
+                                <StatusBadge :tone="statusTone(event.status)">
                                     {{ event.status }}
                                 </StatusBadge>
                                 <StatusBadge :tone="statusTone(event.mode)">
@@ -727,7 +723,9 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                     </span>
                                 </span>
                                 <span class="flex items-center gap-2">
-                                    <Users class="size-4 text-muted-foreground" />
+                                    <Users
+                                        class="size-4 text-muted-foreground"
+                                    />
                                     {{ capacityLabel(event) }}
                                 </span>
                             </div>
@@ -735,7 +733,10 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
 
                         <Dialog
                             :open="openEditEventId === event.id"
-                            @update:open="(open) => (openEditEventId = open ? event.id : null)"
+                            @update:open="
+                                (open) =>
+                                    (openEditEventId = open ? event.id : null)
+                            "
                         >
                             <DialogTrigger as-child>
                                 <Button type="button" variant="secondary">
@@ -768,9 +769,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
 
                                     <div class="grid gap-4 md:grid-cols-2">
                                         <div class="grid gap-2 md:col-span-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Title
                                             </label>
                                             <Input
@@ -784,9 +783,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2 md:col-span-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Description
                                             </label>
                                             <textarea
@@ -802,9 +799,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Mode
                                             </label>
                                             <select
@@ -825,9 +820,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Status
                                             </label>
                                             <select
@@ -851,9 +844,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Starts at
                                             </label>
                                             <Input
@@ -870,9 +861,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Ends at
                                             </label>
                                             <Input
@@ -888,9 +877,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Capacity
                                             </label>
                                             <Input
@@ -908,9 +895,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Meeting URL
                                             </label>
                                             <Input
@@ -1033,9 +1018,7 @@ const pickEditLocation = (eventId: number, result: LocationSearchResult) => {
                                         </div>
 
                                         <div class="grid gap-2 md:col-span-2">
-                                            <label
-                                                class="text-sm font-medium"
-                                            >
+                                            <label class="text-sm font-medium">
                                                 Replace poster image
                                             </label>
                                             <Input

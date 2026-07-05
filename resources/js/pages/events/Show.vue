@@ -159,7 +159,9 @@ const seatsLabel = () => {
                     class="mt-5 grid gap-4 border-y border-border py-5 text-sm"
                 >
                     <div class="grid grid-cols-[1rem_1fr] items-start gap-3">
-                        <CalendarDays class="mt-0.5 size-4 text-muted-foreground" />
+                        <CalendarDays
+                            class="mt-0.5 size-4 text-muted-foreground"
+                        />
                         <div>
                             <p class="font-medium">Date & time</p>
                             <p class="text-muted-foreground">
