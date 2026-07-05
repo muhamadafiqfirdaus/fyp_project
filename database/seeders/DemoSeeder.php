@@ -442,7 +442,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'sender_id' => $studentIds[0],
-                'message' => "Saturday 10am works perfectly! I will prepare by reading up on consistent hashing and database sharding before then. Thank you so much Dr. Sarah, this is incredibly helpful!",
+                'message' => 'Saturday 10am works perfectly! I will prepare by reading up on consistent hashing and database sharding before then. Thank you so much Dr. Sarah, this is incredibly helpful!',
                 'created_at' => $now->copy()->subDays(6),
             ],
         ];

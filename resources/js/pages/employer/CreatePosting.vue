@@ -324,7 +324,7 @@ defineOptions({
                     </div>
                     <div class="mt-4 space-y-4">
                         <div>
-                            <h3 class="text-lg font-semibold leading-snug">
+                            <h3 class="text-lg leading-snug font-semibold">
                                 {{ createPreviewTitle }}
                             </h3>
                             <div

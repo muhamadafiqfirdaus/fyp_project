@@ -300,7 +300,7 @@ const changePage = (url: string | null) => {
                 <article
                     v-for="request in requests.data"
                     :key="request.id"
-                    class="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
+                    class="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
                 >
                     <div
                         class="grid divide-y divide-border lg:grid-cols-[minmax(0,1fr)_300px] lg:divide-x lg:divide-y-0"
@@ -450,10 +450,7 @@ const changePage = (url: string | null) => {
                 </article>
             </div>
 
-            <EmptyState
-                v-else
-                message="No mentorship requests found."
-            />
+            <EmptyState v-else message="No mentorship requests found." />
 
             <section
                 v-if="requests.last_page > 1"

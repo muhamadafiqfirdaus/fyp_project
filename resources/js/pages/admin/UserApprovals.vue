@@ -218,10 +218,7 @@ const openReview = (user: UserApproval) => {
                     </tbody>
                 </table>
             </div>
-            <EmptyState
-                v-else
-                message="No users available for moderation."
-            />
+            <EmptyState v-else message="No users available for moderation." />
         </SectionCard>
 
         <Dialog :open="isReviewOpen" @update:open="isReviewOpen = $event">

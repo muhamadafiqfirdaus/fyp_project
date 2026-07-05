@@ -197,7 +197,7 @@ defineOptions({
                 >
                     <div class="space-y-1.5">
                         <p
-                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                         >
                             <Wallet class="size-3.5 text-muted-foreground" />
                             Salary range
@@ -219,35 +219,29 @@ defineOptions({
                         class="space-y-1.5"
                     >
                         <p
-                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                         >
                             <MapPin class="size-3.5 text-muted-foreground" />
                             Location
                         </p>
                         <p class="font-medium text-foreground">
-                            {{
-                                posting.location ||
-                                'Location not specified'
-                            }}
+                            {{ posting.location || 'Location not specified' }}
                         </p>
                     </a>
                     <div v-else class="space-y-1.5">
                         <p
-                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                         >
                             <MapPin class="size-3.5 text-muted-foreground" />
                             Location
                         </p>
                         <p class="font-medium text-foreground">
-                            {{
-                                posting.location ||
-                                'Location not specified'
-                            }}
+                            {{ posting.location || 'Location not specified' }}
                         </p>
                     </div>
                     <div class="space-y-1.5">
                         <p
-                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                         >
                             <BriefcaseBusiness
                                 class="size-3.5 text-muted-foreground"
@@ -260,7 +254,7 @@ defineOptions({
                     </div>
                     <div class="space-y-1.5">
                         <p
-                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                         >
                             <CalendarDays
                                 class="size-3.5 text-muted-foreground"
@@ -275,10 +269,7 @@ defineOptions({
             </div>
         </SectionCard>
 
-        <SectionCard
-            v-if="posting.shared_by"
-            title="Shared by alumni"
-        >
+        <SectionCard v-if="posting.shared_by" title="Shared by alumni">
             <div class="space-y-2 text-sm">
                 <p class="font-semibold text-foreground">
                     {{ posting.shared_by.name }}
@@ -310,9 +301,7 @@ defineOptions({
             v-if="posting.company_description"
             title="About the company"
         >
-            <p
-                class="text-sm leading-7 whitespace-pre-wrap text-foreground"
-            >
+            <p class="text-sm leading-7 whitespace-pre-wrap text-foreground">
                 {{ posting.company_description }}
             </p>
         </SectionCard>

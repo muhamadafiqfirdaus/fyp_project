@@ -270,7 +270,7 @@ defineOptions({
                         </span>
                     </div>
                     <span
-                        class="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium capitalize tracking-normal text-secondary-foreground"
+                        class="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium tracking-normal text-secondary-foreground capitalize"
                     >
                         {{ formatPostingType(posting.type) }}
                     </span>
@@ -286,7 +286,7 @@ defineOptions({
                             }}
                         </p>
                         <h2
-                            class="line-clamp-2 text-xl font-semibold leading-tight text-foreground"
+                            class="line-clamp-2 text-xl leading-tight font-semibold text-foreground"
                         >
                             {{ posting.title }}
                         </h2>

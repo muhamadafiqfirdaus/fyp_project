@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import {
-    Building2,
-    Factory,
-    GraduationCap,
-    MapPin,
-} from 'lucide-vue-next';
+import { Building2, Factory, GraduationCap, MapPin } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import AlumniCard from '@/components/alumni/AlumniCard.vue';
 import SearchFilters from '@/components/alumni/SearchFilters.vue';
@@ -297,7 +292,9 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
-                                    <Building2 class="size-4 text-muted-foreground" />
+                                    <Building2
+                                        class="size-4 text-muted-foreground"
+                                    />
                                     Company
                                 </p>
                                 <p class="font-medium">
@@ -308,7 +305,9 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
-                                    <Factory class="size-4 text-muted-foreground" />
+                                    <Factory
+                                        class="size-4 text-muted-foreground"
+                                    />
                                     Industry
                                 </p>
                                 <p class="font-medium">
@@ -334,7 +333,9 @@ defineOptions({
                                 <p
                                     class="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
                                 >
-                                    <MapPin class="size-4 text-muted-foreground" />
+                                    <MapPin
+                                        class="size-4 text-muted-foreground"
+                                    />
                                     Location
                                 </p>
                                 <p class="font-medium">

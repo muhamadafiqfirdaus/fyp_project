@@ -113,10 +113,7 @@ const formatAction = (value: string) =>
                 label="This month"
                 :value="engagement.summary.points_this_month"
             />
-            <StatCard
-                label="Today"
-                :value="engagement.summary.points_today"
-            />
+            <StatCard label="Today" :value="engagement.summary.points_today" />
             <StatCard
                 label="Leaderboard rank"
                 :value="
@@ -149,9 +146,7 @@ const formatAction = (value: string) =>
                 <span>
                     {{ engagement.level.progress.current_points }} pts
                 </span>
-                <span>
-                    {{ engagement.level.progress.next_points }} pts
-                </span>
+                <span> {{ engagement.level.progress.next_points }} pts </span>
             </div>
         </SectionCard>
 

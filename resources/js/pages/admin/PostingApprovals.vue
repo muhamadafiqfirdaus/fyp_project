@@ -160,7 +160,7 @@ const formatDate = (value: string | null) => {
         </PageHeader>
 
         <template v-if="postings.length > 0">
-            <section class="grid gap-6 grid-cols-2 sm:grid-cols-5">
+            <section class="grid grid-cols-2 gap-6 sm:grid-cols-5">
                 <StatCard
                     v-for="tab in statusTabs"
                     :key="tab.value"
@@ -172,7 +172,7 @@ const formatDate = (value: string | null) => {
             <article
                 v-for="posting in filteredPostings"
                 :key="posting.id"
-                class="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
+                class="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
             >
                 <div
                     class="grid gap-0 divide-y divide-border lg:grid-cols-[minmax(0,1fr)_340px] lg:divide-x lg:divide-y-0"
@@ -283,9 +283,7 @@ const formatDate = (value: string | null) => {
                                 >
                                     Submitted by
                                 </p>
-                                <StatusBadge
-                                    :tone="statusTone(posting.status)"
-                                >
+                                <StatusBadge :tone="statusTone(posting.status)">
                                     {{ posting.status }}
                                 </StatusBadge>
                             </div>
