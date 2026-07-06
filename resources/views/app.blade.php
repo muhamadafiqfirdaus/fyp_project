@@ -30,7 +30,8 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+        <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+        <link rel="icon" href="/favicon.ico?v=3" sizes="any">
         
 
         <link rel="preconnect" href="https://fonts.bunny.net">
